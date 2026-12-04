@@ -1,0 +1,45 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Shifting Rail. All colors come from tokens. */
+
+  .thesa-shifting-rail {
+    position: absolute;
+    inset: -24px;
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-shifting-rail__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-shifting-rail[data-status="ready"] .thesa-shifting-rail__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: a lit strip below the selected tab. */
+  .thesa-shifting-rail__fallback {
+    position: absolute;
+    left: var(--rail-x, 0);
+    bottom: 21px;
+    width: var(--rail-w, 0);
+    height: 5px;
+    border-radius: 999px;
+    background: var(--foreground);
+    box-shadow:
+      0 0 14px color-mix(in srgb, var(--foreground) 45%, transparent),
+      0 10px 0 -2px color-mix(in srgb, var(--foreground) 18%, transparent);
+  }
+
+  .thesa-shifting-rail[data-status="ready"] .thesa-shifting-rail__fallback {
+    visibility: hidden;
+  }
+}

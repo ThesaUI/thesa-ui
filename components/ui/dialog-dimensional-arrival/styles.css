@@ -1,0 +1,58 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Dimensional Arrival. The light derives from the dialog's own text color, so it needs no palette. */
+
+  .thesa-dimensional-arrival {
+    --arrival-bleed: 56px;
+    position: absolute;
+    inset: calc(var(--arrival-bleed) * -1);
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-dimensional-arrival__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-dimensional-arrival[data-status="ready"] .thesa-dimensional-arrival__canvas {
+    opacity: 1;
+  }
+
+  /* Static depth for no WebGL, a lost context and reduced motion. */
+  .thesa-dimensional-arrival__fallback {
+    position: absolute;
+    inset: var(--arrival-bleed);
+  }
+
+  .thesa-dimensional-arrival__fallback::before,
+  .thesa-dimensional-arrival__fallback::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-radius: calc(var(--radius-dialog) + 8px);
+  }
+
+  .thesa-dimensional-arrival__fallback::after {
+    inset: -14px -18px -20px;
+    border-color: color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: calc(var(--radius-dialog) + 16px);
+  }
+
+  .thesa-dimensional-arrival[data-state="confirmed"] .thesa-dimensional-arrival__fallback::before {
+    border-width: 2px;
+    border-color: color-mix(in srgb, currentColor 80%, transparent);
+  }
+
+  .thesa-dimensional-arrival[data-status="ready"] .thesa-dimensional-arrival__fallback {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,78 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-menu) {
+    --menu-active-y: 0px;
+    --menu-active-h: 36px;
+  }
+
+  /* Folded Space. One ink colour from the tokens, so the effect reads on light and dark. */
+
+  .thesa-folded-space {
+    --folded-space-bleed: 36px;
+    position: absolute;
+    inset: calc(var(--folded-space-bleed) * -1);
+    display: block;
+    color: var(--foreground);
+    pointer-events: none;
+  }
+
+  .thesa-folded-space__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-folded-space[data-status="ready"] .thesa-folded-space__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: two planes below and a bar by the row. */
+  .thesa-folded-space__fallback {
+    position: absolute;
+    inset: var(--folded-space-bleed);
+  }
+
+  .thesa-folded-space__fallback::before {
+    content: "";
+    position: absolute;
+    top: calc(100% + 1px);
+    right: var(--space-4);
+    left: var(--space-4);
+    height: 8px;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-5) var(--radius-5);
+    box-shadow: 0 6px 0 -3px color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .thesa-folded-space[data-side="top"] .thesa-folded-space__fallback::before {
+    top: auto;
+    bottom: calc(100% + 1px);
+    border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-bottom: 0;
+    border-radius: var(--radius-5) var(--radius-5) 0 0;
+    box-shadow: 0 -6px 0 -3px color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .thesa-folded-space[data-row] .thesa-folded-space__fallback::after {
+    content: "";
+    position: absolute;
+    top: var(--menu-active-y, 0);
+    right: -7px;
+    left: -7px;
+    height: var(--menu-active-h, 36px);
+    border: solid currentColor;
+    border-width: 0 3px;
+  }
+
+  .thesa-folded-space[data-status="ready"] .thesa-folded-space__fallback {
+    visibility: hidden;
+  }
+}

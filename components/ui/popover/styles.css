@@ -1,0 +1,94 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Popover. A native popover in the top layer; position is written by the component, motion by Anime.js. */
+
+  .thesa-popover-anchor {
+    display: inline-flex;
+  }
+
+  /* No display rule here: the popover's own hidden state must keep working. */
+  .thesa-popover {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(18rem, calc(100vw - 16px));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-5);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    text-align: start;
+  }
+
+  .thesa-popover:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .thesa-popover[data-state="closed"] {
+    pointer-events: none;
+  }
+
+  .thesa-popover__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-popover__body {
+    position: relative;
+    max-height: calc(100vh - 16px);
+    overflow: auto;
+    padding: var(--space-5);
+    border-radius: inherit;
+  }
+
+  .thesa-popover__pointer {
+    position: absolute;
+    top: 0;
+    left: var(--popover-arrow, 50%);
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin: -6px 0 0 -5px;
+    border: solid var(--border);
+    border-width: 1px 0 0 1px;
+    background: var(--card);
+    rotate: 45deg;
+    pointer-events: none;
+  }
+
+  .thesa-popover[data-side="top"] .thesa-popover__pointer {
+    top: 100%;
+    margin-top: -4px;
+    rotate: 225deg;
+  }
+
+  .thesa-popover[data-side="right"] .thesa-popover__pointer {
+    top: var(--popover-arrow, 50%);
+    left: 0;
+    margin: -5px 0 0 -6px;
+    rotate: -45deg;
+  }
+
+  .thesa-popover[data-side="left"] .thesa-popover__pointer {
+    top: var(--popover-arrow, 50%);
+    left: 100%;
+    margin: -5px 0 0 -4px;
+    rotate: 135deg;
+  }
+
+  /* An effect that draws its own connection (data-owns-pointer) replaces the arrow. */
+  .thesa-popover:has([data-owns-pointer]) .thesa-popover__pointer {
+    visibility: hidden;
+  }
+}

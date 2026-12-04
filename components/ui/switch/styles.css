@@ -1,0 +1,152 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Switch. Colors come from tokens. Anime.js plays the trip; both resting positions are declared here,
+     so interrupted animations always end in the right place. */
+
+  .thesa-switch {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: 56px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 12%, var(--background));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--foreground) 52%, transparent),
+      inset 0 2px 4px color-mix(in srgb, var(--foreground) 16%, transparent);
+    vertical-align: middle;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thesa-switch[data-state="checked"] {
+    background: var(--foreground);
+    box-shadow:
+      inset 0 0 0 1px var(--foreground),
+      inset 0 2px 4px color-mix(in srgb, var(--background) 22%, transparent);
+  }
+
+  .thesa-switch:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  .thesa-switch__effect,
+  .thesa-switch__channel,
+  .thesa-switch__mark,
+  .thesa-switch__thumb {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-switch__effect {
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+  }
+
+  /* The shallow groove the thumb orbits through. */
+  .thesa-switch__channel {
+    inset: 13px 10px;
+    z-index: -2;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+    overflow: hidden;
+  }
+
+  .thesa-switch__trail {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--background));
+    transform-origin: left center;
+    opacity: 0;
+  }
+
+  /* A bar for on and a ring for off, uncovered by the thumb. */
+  .thesa-switch__mark--on {
+    z-index: -2;
+    top: 11px;
+    left: 15px;
+    width: 2px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--background);
+    opacity: 0;
+  }
+
+  .thesa-switch__mark--off {
+    z-index: -2;
+    top: 12px;
+    right: 11px;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--muted-foreground);
+    border-radius: 50%;
+  }
+
+  .thesa-switch[data-state="checked"] .thesa-switch__mark--on {
+    opacity: 1;
+  }
+
+  .thesa-switch[data-state="checked"] .thesa-switch__mark--off {
+    opacity: 0;
+  }
+
+  .thesa-switch__thumb {
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+    box-shadow:
+      inset 0 1px 1px color-mix(in srgb, var(--background) 45%, transparent),
+      var(--shadow-md);
+  }
+
+  .thesa-switch[data-state="checked"] .thesa-switch__thumb {
+    background: var(--background);
+    transform: translateX(24px);
+  }
+
+  .thesa-switch[data-pressed] .thesa-switch__thumb {
+    scale: 0.9;
+  }
+
+  .thesa-switch:has([data-owns-thumb][data-status="ready"]) .thesa-switch__thumb {
+    opacity: 0;
+  }
+
+  .thesa-switch:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .thesa-switch:disabled .thesa-switch__thumb {
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    .thesa-switch {
+      outline: 1px solid ButtonText;
+    }
+
+    .thesa-switch__thumb {
+      background: ButtonText;
+    }
+
+    .thesa-switch[data-state="checked"] .thesa-switch__thumb {
+      background: Highlight;
+    }
+  }
+}

@@ -1,0 +1,156 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Icon Button. Colors come from tokens. The resting arrangement of both toggle states is declared here. */
+
+  .thesa-icon-button {
+    --icon-button-bg: var(--background);
+    --icon-button-fg: var(--foreground);
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--icon-button-fg);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thesa-icon-button[data-state="on"] {
+    --icon-button-bg: var(--foreground);
+    --icon-button-fg: var(--background);
+  }
+
+  /* The face is a separate layer, so an effect can sit between the page and the shell. */
+  .thesa-icon-button__face {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+    border-radius: inherit;
+    background: var(--icon-button-bg);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--icon-button-fg) 16%, transparent),
+      inset 0 -2px 0 color-mix(in srgb, var(--icon-button-fg) 10%, transparent),
+      var(--shadow-md);
+    pointer-events: none;
+  }
+
+  .thesa-icon-button__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-icon-button__ring {
+    position: absolute;
+    inset: -5px;
+    z-index: 0;
+    border: 1px dashed color-mix(in srgb, var(--foreground) 60%, transparent);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-icon-button:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .thesa-icon-button:focus-visible .thesa-icon-button__ring {
+    opacity: 1;
+  }
+
+  .thesa-icon-button__glyph {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .thesa-icon-button__glyph [data-part],
+  .thesa-icon-button__piece {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+  }
+
+  .thesa-icon-button__piece,
+  .thesa-icon-button[data-icon="settings"] circle {
+    transition: transform var(--motion-panel) var(--ease-out);
+  }
+
+  .thesa-icon-button__glyph circle {
+    fill: var(--icon-button-bg);
+  }
+
+  .thesa-icon-button[data-icon="more"] circle,
+  .thesa-icon-button[data-icon="share"][data-state="on"] circle,
+  .thesa-icon-button[data-icon="favourite"][data-state="on"] path {
+    fill: currentColor;
+  }
+
+  /* Second arrangement of each glyph. */
+  .thesa-icon-button[data-icon="close"][data-state="on"] .thesa-icon-button__piece {
+    transform: rotate(45deg);
+  }
+
+  .thesa-icon-button[data-icon="settings"][data-state="on"] [data-part]:nth-child(1) circle {
+    transform: translateX(6px);
+  }
+
+  .thesa-icon-button[data-icon="settings"][data-state="on"] [data-part]:nth-child(2) circle {
+    transform: translateX(-6px);
+  }
+
+  .thesa-icon-button[data-icon="more"][data-state="on"] [data-part]:nth-child(1) .thesa-icon-button__piece {
+    transform: translate(6.5px, -6.5px);
+  }
+
+  .thesa-icon-button[data-icon="more"][data-state="on"] [data-part]:nth-child(3) .thesa-icon-button__piece {
+    transform: translate(-6.5px, 6.5px);
+  }
+
+  @media (hover: hover) {
+    .thesa-icon-button:hover:not(:disabled) .thesa-icon-button__face {
+      border-color: color-mix(in srgb, var(--foreground) 55%, transparent);
+    }
+  }
+
+  .thesa-icon-button:disabled {
+    color: color-mix(in srgb, var(--icon-button-fg) 40%, var(--icon-button-bg));
+    cursor: not-allowed;
+  }
+
+  .thesa-icon-button:disabled .thesa-icon-button__face {
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-icon-button__piece,
+    .thesa-icon-button[data-icon="settings"] circle {
+      transition: none;
+    }
+
+    .thesa-icon-button[data-pressed] .thesa-icon-button__face {
+      box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--icon-button-fg) 35%, transparent);
+    }
+  }
+}

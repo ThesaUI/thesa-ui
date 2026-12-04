@@ -1,0 +1,61 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-avatar) {
+    --thesa-avatar-size: 48px;
+  }
+
+  /* Orbit Halo. All colors derive from the host's own text color, so the effect needs no palette. */
+
+  .thesa-orbit-halo {
+    --orbit-halo-bleed: calc(var(--thesa-avatar-size, 48px) * 0.2 + 12px);
+    position: absolute;
+    inset: calc(var(--orbit-halo-bleed) * -1);
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-orbit-halo__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-orbit-halo[data-status="ready"] .thesa-orbit-halo__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: a ring outside the face. */
+  .thesa-orbit-halo__fallback {
+    --orbit-halo-line: var(--orbit-halo-ink, var(--foreground));
+    position: absolute;
+    inset: calc(var(--orbit-halo-bleed) - 6px);
+    border: 1px solid color-mix(in srgb, var(--orbit-halo-line) 40%, transparent);
+    border-radius: 50%;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--orbit-halo-line) 22%, transparent);
+  }
+
+  .thesa-orbit-halo[data-presence="away"] .thesa-orbit-halo__fallback,
+  .thesa-orbit-halo[data-presence="offline"] .thesa-orbit-halo__fallback {
+    border-style: dashed;
+  }
+
+  .thesa-orbit-halo[data-presence="busy"] .thesa-orbit-halo__fallback {
+    border-style: double;
+    border-width: 4px;
+  }
+
+  .thesa-orbit-halo[data-selected] .thesa-orbit-halo__fallback {
+    border: 2px solid var(--orbit-halo-line);
+  }
+
+  .thesa-orbit-halo[data-status="ready"] .thesa-orbit-halo__fallback {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,243 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Progress. Colors come from tokens. --progress (0..1) is the displayed value, --sweep the
+     indeterminate loop; both only drive transforms and the SVG dash offset. */
+
+  .thesa-progress {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+  }
+
+  .thesa-progress[data-shape="circular"] {
+    width: max-content;
+    justify-items: center;
+  }
+
+  .thesa-progress__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .thesa-progress[data-shape="circular"] .thesa-progress__head {
+    order: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .thesa-progress__value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+
+  .thesa-progress__track {
+    --progress-accent: var(--foreground);
+    --progress-bed: color-mix(in srgb, var(--foreground) 14%, var(--background));
+    position: relative;
+    isolation: isolate;
+    height: 12px;
+    border-radius: 999px;
+  }
+
+  .thesa-progress__track[data-state="error"] {
+    --progress-accent: var(--destructive-text);
+  }
+
+  .thesa-progress__track[data-state="canceled"] {
+    --progress-accent: var(--muted-foreground);
+  }
+
+  .thesa-progress__track[data-shape="circular"] {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+  }
+
+  .thesa-progress__effect,
+  .thesa-progress__rail,
+  .thesa-progress__ring,
+  .thesa-progress__orbit {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-progress__effect {
+    z-index: 0;
+  }
+
+  .thesa-progress__rail {
+    z-index: 1;
+    overflow: hidden;
+    background: var(--progress-bed);
+  }
+
+  .thesa-progress__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--progress-accent);
+    transform: translateX(calc((var(--progress) - 1) * 100%));
+  }
+
+  .thesa-progress__track[data-state="indeterminate"] .thesa-progress__fill {
+    right: auto;
+    width: 34%;
+    transform: translateX(calc(var(--sweep, 0.5) * 394% - 100%));
+  }
+
+  /* A stopped task shows a broken fill, so the state never rests on color alone. */
+  .thesa-progress__track:is([data-state="error"], [data-state="canceled"]) .thesa-progress__fill {
+    background: repeating-linear-gradient(135deg, var(--progress-accent) 0 5px, transparent 5px 8px);
+  }
+
+  .thesa-progress__ring {
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform: rotate(-90deg);
+  }
+
+  .thesa-progress__ring circle {
+    fill: none;
+    stroke-width: 9;
+  }
+
+  .thesa-progress__ring-track {
+    stroke: var(--progress-bed);
+  }
+
+  .thesa-progress__ring-fill {
+    stroke: var(--progress-accent);
+    stroke-linecap: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: calc(100 - var(--progress) * 100);
+  }
+
+  .thesa-progress__track[data-ratio="0"] .thesa-progress__ring-fill {
+    stroke-opacity: 0;
+  }
+
+  .thesa-progress__track[data-state="indeterminate"] .thesa-progress__ring-fill {
+    stroke-dasharray: 26 74;
+    stroke-dashoffset: calc(var(--sweep, 0) * -100);
+  }
+
+  .thesa-progress__track:is([data-state="error"], [data-state="canceled"]) .thesa-progress__ring-fill {
+    stroke-linecap: butt;
+  }
+
+  /* The marker travels by moving a full-size carrier, never by animating left or top. */
+  .thesa-progress__orbit {
+    z-index: 2;
+    transform: translateX(calc(var(--progress) * 100%));
+  }
+
+  .thesa-progress__marker {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 4px solid var(--progress-accent);
+    border-radius: 50%;
+    background: var(--background);
+  }
+
+  .thesa-progress__track[data-shape="circular"] .thesa-progress__orbit {
+    transform: rotate(calc(var(--progress) * 360deg));
+  }
+
+  .thesa-progress__track[data-shape="circular"] .thesa-progress__marker {
+    top: 5%;
+    left: 50%;
+  }
+
+  .thesa-progress__track:is([data-state="error"], [data-state="canceled"]) .thesa-progress__marker {
+    border-width: 2px;
+    border-radius: var(--radius-1);
+  }
+
+  .thesa-progress__track[data-state="indeterminate"] .thesa-progress__marker {
+    visibility: hidden;
+  }
+
+  .thesa-progress__track[data-state="complete"] .thesa-progress__marker {
+    background: var(--progress-accent);
+  }
+
+  .thesa-progress__pulse {
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--progress-accent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .thesa-progress__glyph {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    fill: none;
+    stroke: var(--background);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Linear: the glyph sits in the marker at the point where the task ended. */
+  .thesa-progress__track[data-shape="linear"] .thesa-progress__glyph {
+    left: calc(var(--progress) * 100% - 8px);
+  }
+
+  .thesa-progress__track[data-shape="linear"]:is([data-state="error"], [data-state="canceled"]) .thesa-progress__glyph {
+    stroke: var(--progress-accent);
+  }
+
+  .thesa-progress__track[data-shape="circular"] .thesa-progress__glyph {
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    stroke: var(--progress-accent);
+  }
+
+  .thesa-progress__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Reduced motion: no loop. Unknown progress is an even dashed pattern over the whole track. */
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-progress__track[data-state="indeterminate"] .thesa-progress__fill {
+      width: 100%;
+      transform: none;
+      background: repeating-linear-gradient(90deg, var(--progress-accent) 0 6px, transparent 6px 14px);
+    }
+
+    .thesa-progress__track[data-state="indeterminate"] .thesa-progress__ring-fill {
+      stroke-dasharray: 2 3;
+      stroke-linecap: butt;
+    }
+  }
+}

@@ -1,0 +1,156 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Checkbox. Colors come from tokens. The resting look of every state is declared here, so interrupted
+     animations always end in the right place. The native input sits invisibly on top of the drawn box. */
+
+  .thesa-checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-height: 32px;
+    padding-block: 5px;
+    box-sizing: border-box;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    line-height: 22px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thesa-checkbox__control {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-1);
+  }
+
+  .thesa-checkbox__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-checkbox__box {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 1.5px solid color-mix(in srgb, var(--foreground) 55%, var(--background));
+    border-radius: inherit;
+    background: var(--background);
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+  }
+
+  .thesa-checkbox__mark {
+    position: absolute;
+    inset: -1.5px;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .thesa-checkbox__check {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+
+  .thesa-checkbox__bar {
+    opacity: 0;
+    transform-origin: 11px 11px;
+  }
+
+  .thesa-checkbox__control:not([data-state="unchecked"]) .thesa-checkbox__box {
+    border-color: var(--foreground);
+    background: var(--foreground);
+  }
+
+  .thesa-checkbox__control:not([data-state="unchecked"]) .thesa-checkbox__mark {
+    stroke: var(--background);
+  }
+
+  .thesa-checkbox__control[data-state="checked"] .thesa-checkbox__check,
+  .thesa-checkbox__control[data-state="indeterminate"] .thesa-checkbox__bar {
+    opacity: 1;
+  }
+
+  .thesa-checkbox__input {
+    position: absolute;
+    inset: -5px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .thesa-checkbox__control:has(:focus-visible) .thesa-checkbox__box {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .thesa-checkbox:hover .thesa-checkbox__control[data-state="unchecked"] .thesa-checkbox__box {
+      border-color: var(--foreground);
+    }
+  }
+
+  .thesa-checkbox__text {
+    display: grid;
+  }
+
+  .thesa-checkbox__label {
+    font-weight: var(--thesa-ui-weight);
+  }
+
+  .thesa-checkbox__description {
+    color: var(--muted-foreground);
+    font-size: var(--text-caption);
+    line-height: 1.5;
+  }
+
+  .thesa-checkbox:has(:disabled) {
+    cursor: not-allowed;
+  }
+
+  .thesa-checkbox:has(:disabled) .thesa-checkbox__box {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+
+  .thesa-checkbox:has(:disabled) .thesa-checkbox__text {
+    color: var(--muted-foreground);
+  }
+
+  .thesa-checkbox-group {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .thesa-checkbox-group__legend {
+    margin-bottom: var(--space-3);
+    padding: 0;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+  }
+}

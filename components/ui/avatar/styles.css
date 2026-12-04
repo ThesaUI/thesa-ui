@@ -1,0 +1,179 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Initials are decoration of the accessible name, drawn as generated content. */
+  .thesa-avatar__initials[data-initials]::before {
+    content: attr(data-initials);
+  }
+
+  /* Avatar. Colors come from tokens. Anime.js plays the transitions; the resting look is declared here. */
+
+  .thesa-avatar {
+    --thesa-avatar-size: 48px;
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--thesa-avatar-size);
+    height: var(--thesa-avatar-size);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thesa-avatar[data-size="sm"] {
+    --thesa-avatar-size: 32px;
+  }
+
+  .thesa-avatar[data-size="lg"] {
+    --thesa-avatar-size: 72px;
+  }
+
+  button.thesa-avatar {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-avatar:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 7px;
+  }
+
+  .thesa-avatar__effect,
+  .thesa-avatar__face,
+  .thesa-avatar__veil,
+  .thesa-avatar__image {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .thesa-avatar__effect {
+    z-index: 0;
+  }
+
+  .thesa-avatar__face {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--foreground) 10%, var(--background));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+
+  .thesa-avatar__initials {
+    font-size: calc(var(--thesa-avatar-size) * 0.34);
+    font-weight: var(--thesa-ui-weight);
+    line-height: 1;
+  }
+
+  .thesa-avatar__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .thesa-avatar[data-state="loading"] .thesa-avatar__image {
+    opacity: 0;
+  }
+
+  .thesa-avatar__veil {
+    background: color-mix(in srgb, var(--foreground) 10%, var(--background));
+    opacity: 0;
+  }
+
+  .thesa-avatar__ring {
+    position: absolute;
+    z-index: 2;
+    top: -5px;
+    left: -5px;
+    width: calc(100% + 10px);
+    height: calc(100% + 10px);
+    rotate: -90deg;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .thesa-avatar__ring circle {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+  }
+
+  .thesa-avatar[data-selected] .thesa-avatar__ring circle {
+    opacity: 1;
+  }
+
+  /* An effect that draws its own selection ring replaces this one while it is live. */
+  .thesa-avatar:has([data-owns-ring][data-status="ready"]) .thesa-avatar__ring {
+    visibility: hidden;
+  }
+
+  /* Presence badge: each presence has its own glyph and fill, never color alone. */
+  .thesa-avatar__presence {
+    position: absolute;
+    z-index: 3;
+    right: -2px;
+    bottom: -2px;
+    display: grid;
+    place-items: center;
+    width: max(12px, calc(var(--thesa-avatar-size) * 0.3));
+    height: max(12px, calc(var(--thesa-avatar-size) * 0.3));
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: 0 0 0 2px var(--background);
+    pointer-events: none;
+  }
+
+  .thesa-avatar[data-presence="away"] .thesa-avatar__presence,
+  .thesa-avatar[data-presence="offline"] .thesa-avatar__presence {
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow:
+      inset 0 0 0 1.5px var(--foreground),
+      0 0 0 2px var(--background);
+  }
+
+  .thesa-avatar__presence svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .thesa-avatar__pulse {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--foreground);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  .thesa-avatar-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thesa-avatar-group > .thesa-avatar + .thesa-avatar {
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+
+  .thesa-avatar-group > .thesa-avatar:hover,
+  .thesa-avatar-group > .thesa-avatar:focus-visible {
+    z-index: 1;
+  }
+}

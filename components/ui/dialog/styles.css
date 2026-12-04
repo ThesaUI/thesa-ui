@@ -1,0 +1,192 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Dialog. Colors come from tokens. Anime.js plays the transitions; the resting look is declared here. */
+
+  .thesa-dialog-trigger,
+  .thesa-dialog__cancel,
+  .thesa-dialog__confirm {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: var(--space-2) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--thesa-btn-radius);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-dialog__confirm {
+    position: relative;
+    padding-inline: var(--space-7);
+    border-color: var(--foreground);
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  .thesa-dialog-trigger:focus-visible,
+  .thesa-dialog__cancel:focus-visible,
+  .thesa-dialog__confirm:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  /* The check sits in the padding, so confirming never changes the width. */
+  .thesa-dialog__confirm svg {
+    position: absolute;
+    left: var(--space-3);
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+
+  .thesa-dialog__confirm path {
+    stroke-dasharray: 1;
+  }
+
+  .thesa-dialog[data-state="confirmed"] .thesa-dialog__confirm svg {
+    opacity: 1;
+  }
+
+  /* The element itself is an unpainted box the size of the panel, so an effect can reach past it. */
+  .thesa-dialog {
+    box-sizing: border-box;
+    width: min(28rem, calc(100vw - 2 * var(--space-5)));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-dialog);
+    background: transparent;
+    color: var(--foreground);
+    overflow: visible;
+    perspective: 900px;
+  }
+
+  .thesa-dialog[data-inline] {
+    position: relative;
+    margin: 0;
+    inset: auto;
+  }
+
+  .thesa-dialog::backdrop {
+    background: radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--background) 72%, transparent) 25%,
+      color-mix(in srgb, var(--foreground) 22%, color-mix(in srgb, var(--background) 92%, transparent)) 130%
+    );
+    opacity: 1;
+    transition: opacity var(--motion-panel) var(--ease-out);
+  }
+
+  .thesa-dialog[open]::backdrop {
+    animation: thesa-dialog-veil var(--motion-panel) var(--ease-out);
+  }
+
+  .thesa-dialog[data-state="closing"]::backdrop {
+    opacity: 0;
+  }
+
+  @keyframes thesa-dialog-veil {
+    from {
+      opacity: 0;
+    }
+  }
+
+  html:has(.thesa-dialog:modal) {
+    overflow: hidden;
+  }
+
+  .thesa-dialog__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-dialog__panel {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    display: grid;
+    gap: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-7));
+    overflow: auto;
+    padding: var(--space-7) var(--space-6) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    background: var(--card);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    transform-origin: 50% 0;
+  }
+
+  /* The lit fold the panel opens from. */
+  .thesa-dialog__seam {
+    position: absolute;
+    top: 0;
+    left: var(--space-7);
+    right: var(--space-7);
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--foreground), transparent);
+    opacity: 0.35;
+  }
+
+  .thesa-dialog__title {
+    margin: 0;
+    font-size: var(--text-h3);
+    font-weight: var(--text-h3--font-weight);
+    line-height: var(--text-h3--line-height);
+    letter-spacing: var(--text-h3--letter-spacing);
+  }
+
+  .thesa-dialog__description {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-body-s);
+    line-height: var(--text-body-s--line-height);
+  }
+
+  .thesa-dialog__body {
+    font-size: var(--text-body-s);
+  }
+
+  .thesa-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  .thesa-dialog__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-dialog::backdrop,
+    .thesa-dialog[open]::backdrop {
+      animation: none;
+      transition: none;
+    }
+  }
+}

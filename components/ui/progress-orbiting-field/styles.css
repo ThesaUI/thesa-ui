@@ -1,0 +1,55 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-progress__track) {
+    --progress-accent: var(--foreground);
+  }
+
+  /* Orbiting Progress Field. The color is the host's accent, so the effect needs no palette. */
+
+  .thesa-orbit-field {
+    --orbit-bleed: 32px;
+    position: absolute;
+    inset: calc(var(--orbit-bleed) * -1);
+    display: block;
+    color: var(--progress-accent, var(--foreground));
+    pointer-events: none;
+  }
+
+  .thesa-orbit-field__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-orbit-field[data-status="ready"] .thesa-orbit-field__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: an outline around the track. */
+  .thesa-orbit-field__fallback {
+    position: absolute;
+    inset: calc(var(--orbit-bleed) - 8px);
+    border: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: 999px;
+  }
+
+  .thesa-orbit-field[data-state="complete"] .thesa-orbit-field__fallback {
+    border: 2px solid currentColor;
+  }
+
+  .thesa-orbit-field:is([data-state="error"], [data-state="canceled"]) .thesa-orbit-field__fallback {
+    border-style: dotted;
+    border-width: 2px;
+  }
+
+  .thesa-orbit-field[data-status="ready"] .thesa-orbit-field__fallback {
+    visibility: hidden;
+  }
+}

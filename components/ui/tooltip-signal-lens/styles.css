@@ -1,0 +1,83 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-tooltip) {
+    --tooltip-arrow: 50%;
+    --tooltip-gap: 24px;
+  }
+
+  /* Signal Lens. All colors derive from the tooltip's own background, so the effect needs no palette. */
+
+  .thesa-signal-lens {
+    --signal-lens-bleed: 32px;
+    position: absolute;
+    inset: calc(var(--signal-lens-bleed) * -1);
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-signal-lens__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-signal-lens[data-status="ready"] .thesa-signal-lens__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: rim, lens and its centre. */
+  .thesa-signal-lens__fallback {
+    --signal-lens-ink: var(--signal-lens-shell, var(--foreground));
+    position: absolute;
+    inset: var(--signal-lens-bleed);
+    border-radius: var(--radius-3);
+  }
+
+  .thesa-signal-lens__fallback::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 1px solid color-mix(in srgb, var(--signal-lens-ink) 40%, transparent);
+    border-radius: var(--radius-5);
+  }
+
+  .thesa-signal-lens__fallback::after {
+    content: "";
+    position: absolute;
+    top: calc(100% + var(--tooltip-gap, 24px) - 19px);
+    left: calc(var(--tooltip-arrow, 50%) - 8px);
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--signal-lens-ink);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--signal-lens-ink) 2px, transparent 3px);
+  }
+
+  .thesa-signal-lens[data-side="bottom"] .thesa-signal-lens__fallback::after {
+    top: auto;
+    bottom: calc(100% + var(--tooltip-gap, 24px) - 19px);
+  }
+
+  .thesa-signal-lens[data-side="left"] .thesa-signal-lens__fallback::after {
+    top: calc(var(--tooltip-arrow, 50%) - 8px);
+    left: calc(100% + var(--tooltip-gap, 24px) - 19px);
+  }
+
+  .thesa-signal-lens[data-side="right"] .thesa-signal-lens__fallback::after {
+    top: calc(var(--tooltip-arrow, 50%) - 8px);
+    right: calc(100% + var(--tooltip-gap, 24px) - 19px);
+    left: auto;
+  }
+
+  .thesa-signal-lens[data-status="ready"] .thesa-signal-lens__fallback {
+    visibility: hidden;
+  }
+}

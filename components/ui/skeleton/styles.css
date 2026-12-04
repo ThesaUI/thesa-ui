@@ -1,0 +1,154 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Skeleton. Silhouette and content share one grid cell, so swapping them never moves the page. */
+
+  .thesa-skeleton {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    color: var(--foreground);
+  }
+
+  .thesa-skeleton__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .thesa-skeleton__shapes,
+  .thesa-skeleton__content,
+  .thesa-skeleton__error {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .thesa-skeleton__content,
+  .thesa-skeleton__error {
+    position: relative;
+    z-index: 2;
+  }
+
+  .thesa-skeleton__shapes {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .thesa-skeleton__shape {
+    position: relative;
+    display: block;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--foreground) 11%, transparent);
+    border-radius: var(--radius-1);
+  }
+
+  .thesa-skeleton__shape[data-kind="line"] {
+    height: 14px;
+  }
+
+  .thesa-skeleton__shape[data-kind="line"]:last-child:not(:first-child) {
+    width: 64%;
+  }
+
+  .thesa-skeleton__shape[data-kind="image"] {
+    height: 144px;
+    border-radius: var(--radius-2);
+  }
+
+  .thesa-skeleton__shape[data-kind="avatar"] {
+    grid-column: 1;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+  }
+
+  /* Avatar and card presets: the circle beside two lines. */
+  .thesa-skeleton[data-shape="avatar"] .thesa-skeleton__shape[data-kind="avatar"] {
+    grid-row: 1 / span 2;
+  }
+
+  .thesa-skeleton[data-shape="card"] .thesa-skeleton__shape[data-kind="avatar"] {
+    grid-row: 2 / span 2;
+  }
+
+  .thesa-skeleton:is([data-shape="avatar"], [data-shape="card"]) .thesa-skeleton__shape[data-kind="line"] {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  /* The calm light: one band per shape, travelling at a constant pace. */
+  .thesa-skeleton[data-state="loading"] .thesa-skeleton__shape::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--foreground) 14%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: thesa-skeleton-scan calc(var(--motion-reveal) * 4) var(--ease-linear) infinite;
+  }
+
+  @keyframes thesa-skeleton-scan {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* A live scan effect replaces the built-in band, so the two never drift apart. */
+  .thesa-skeleton:has([data-owns-scan][data-status="ready"]) .thesa-skeleton__shape::after {
+    display: none;
+  }
+
+  .thesa-skeleton[data-state="loaded"] .thesa-skeleton__shapes {
+    visibility: hidden;
+    transition: visibility 0s linear var(--motion-reveal);
+  }
+
+  .thesa-skeleton[data-state="error"] .thesa-skeleton__shape {
+    opacity: 0.35;
+  }
+
+  .thesa-skeleton__error {
+    place-self: center;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    max-width: 100%;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--destructive);
+    border-radius: var(--radius-2);
+    background: var(--background);
+    font-size: var(--text-caption);
+    text-align: center;
+  }
+
+  .thesa-skeleton__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-skeleton[data-state="loading"] .thesa-skeleton__shape::after {
+      content: none;
+    }
+
+    .thesa-skeleton[data-state="loaded"] .thesa-skeleton__shapes {
+      transition: none;
+    }
+  }
+}

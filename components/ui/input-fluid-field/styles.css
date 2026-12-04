@@ -1,0 +1,61 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Fluid Field. The membrane color follows the host state through tokens. */
+
+  .thesa-fluid-field {
+    --fluid-field-bleed: 24px;
+    --fluid-field-color: var(--foreground);
+    position: absolute;
+    inset: calc(var(--fluid-field-bleed) * -1);
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-fluid-field[data-state="error"] {
+    --fluid-field-color: var(--destructive);
+  }
+
+  .thesa-fluid-field[data-state="success"] {
+    --fluid-field-color: var(--success);
+  }
+
+  .thesa-fluid-field__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-fluid-field[data-status="ready"] .thesa-fluid-field__canvas {
+    opacity: 1;
+  }
+
+  /* Static ring for no WebGL, a lost context and reduced motion. */
+  .thesa-fluid-field__fallback {
+    position: absolute;
+    inset: calc(var(--fluid-field-bleed) - 5px);
+    border: 1px solid color-mix(in srgb, var(--fluid-field-color) 30%, transparent);
+    border-radius: calc(var(--radius-3) + 5px);
+  }
+
+  .thesa-fluid-field[data-focused] .thesa-fluid-field__fallback,
+  .thesa-fluid-field:not([data-state="idle"]) .thesa-fluid-field__fallback {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--fluid-field-color) 65%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--fluid-field-color) 25%, transparent);
+  }
+
+  .thesa-fluid-field[data-disabled] .thesa-fluid-field__fallback {
+    opacity: 0.35;
+  }
+
+  .thesa-fluid-field[data-status="ready"] .thesa-fluid-field__fallback {
+    visibility: hidden;
+  }
+}

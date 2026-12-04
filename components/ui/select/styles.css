@@ -1,0 +1,193 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Select. A native popover in the top layer; position is written by the component, motion by Anime.js. */
+
+  .thesa-select {
+    position: relative;
+    display: inline-grid;
+    gap: var(--space-2);
+    min-width: 14rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    text-align: start;
+  }
+
+  .thesa-select__label {
+    color: var(--foreground);
+    font-weight: var(--thesa-ui-weight);
+  }
+
+  .thesa-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-4) 0 var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--thesa-btn-radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-select__trigger:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  .thesa-select__trigger:disabled {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-select__value[data-placeholder] {
+    color: var(--muted-foreground);
+  }
+
+  .thesa-select__native {
+    position: relative;
+    display: block;
+  }
+
+  .thesa-select__native select {
+    appearance: none;
+    padding-right: var(--space-9);
+    font-size: var(--text-body);
+  }
+
+  .thesa-select__native .thesa-select__chevron {
+    position: absolute;
+    top: calc(50% - 8px);
+    right: var(--space-4);
+    pointer-events: none;
+  }
+
+  .thesa-select__chevron,
+  .thesa-select__check {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .thesa-select__trigger[data-state="open"] .thesa-select__chevron {
+    rotate: 180deg;
+  }
+
+  /* No display rule here: the popover's own hidden state must keep working. */
+  .thesa-select__panel {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(22rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--space-2) 0;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-5);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+  }
+
+  .thesa-select__panel[data-state="closed"] {
+    pointer-events: none;
+  }
+
+  .thesa-select__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-select__list {
+    position: relative;
+    max-height: min(18rem, 50vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-2);
+    outline: none;
+  }
+
+  .thesa-select__marker {
+    position: absolute;
+    top: 0;
+    right: var(--space-2);
+    left: var(--space-2);
+    box-sizing: border-box;
+    border-radius: var(--radius-3);
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-select__group-label {
+    padding: var(--space-3) var(--space-4) var(--space-2);
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+  }
+
+  .thesa-select__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-3);
+    line-height: 1.2;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .thesa-select__option {
+      min-height: 44px;
+    }
+  }
+
+  .thesa-select__option[data-active] {
+    outline: 1px solid color-mix(in srgb, var(--foreground) 55%, transparent);
+    outline-offset: -1px;
+  }
+
+  .thesa-select__option[aria-disabled="true"] {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-select__option .thesa-select__check {
+    opacity: 0;
+  }
+
+  .thesa-select__option[aria-selected="true"] .thesa-select__check {
+    opacity: 1;
+  }
+
+  /* Carries the value and `required` into forms without being seen. */
+  .thesa-select__form {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+}

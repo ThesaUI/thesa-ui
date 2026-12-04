@@ -1,0 +1,120 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Tabs. Colors come from tokens. Anime.js moves the indicator; its resting transform is set inline. */
+
+  .thesa-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    font-family: var(--font-sans);
+    color: var(--foreground);
+  }
+
+  .thesa-tabs__rail {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .thesa-tabs__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .thesa-tabs__list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* The baseline sits under the effect layer, so an effect's rail is never crossed by it. */
+  .thesa-tabs__rail::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .thesa-tabs__tab {
+    flex: none;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-frame);
+    background: transparent;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thesa-tabs__tab[aria-selected="true"] {
+    color: var(--foreground);
+  }
+
+  /* Keyboard focus is a dashed ring around the tab; selection is the indicator underneath. */
+  .thesa-tabs__tab:focus-visible {
+    outline: 2px dashed var(--foreground);
+    outline-offset: -4px;
+  }
+
+  .thesa-tabs__tab:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) {
+    .thesa-tabs__tab:hover:not(:disabled) {
+      color: var(--foreground);
+    }
+  }
+
+  .thesa-tabs__indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100px;
+    height: 3px;
+    background: var(--foreground);
+    transform: scaleX(0);
+    transform-origin: left bottom;
+    pointer-events: none;
+  }
+
+  .thesa-tabs__rail:has([data-owns-indicator][data-status="ready"]) .thesa-tabs__indicator {
+    opacity: 0;
+  }
+
+  .thesa-tabs__panel {
+    overflow-x: clip;
+    border-radius: var(--radius-frame);
+    font-size: var(--text-body-s);
+    line-height: 1.6;
+  }
+
+  .thesa-tabs__panel[hidden] {
+    display: none;
+  }
+
+  .thesa-tabs__panel > * {
+    display: block;
+    margin: 0 0 var(--space-2);
+  }
+
+  .thesa-tabs__panel:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+}

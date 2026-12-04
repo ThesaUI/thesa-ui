@@ -1,0 +1,121 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Tooltip. A native popover in the top layer; position is written by the component, motion by Anime.js. */
+
+  .thesa-tooltip-anchor {
+    display: inline-flex;
+    -webkit-touch-callout: none;
+  }
+
+  @media (pointer: coarse) {
+    .thesa-tooltip-anchor {
+      user-select: none;
+    }
+  }
+
+  /* No display rule here: the popover's own hidden state must keep working. */
+  .thesa-tooltip {
+    --tooltip-bg: var(--foreground);
+    --tooltip-fg: var(--background);
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(16rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    overflow: visible;
+    border: 0;
+    border-radius: var(--radius-3);
+    background: var(--tooltip-bg);
+    color: var(--tooltip-fg);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: var(--text-caption--font-weight);
+    line-height: var(--text-caption--line-height);
+    text-align: center;
+  }
+
+  /* Bridges the gap on the trigger side, so a hovering pointer can reach the bubble. */
+  .thesa-tooltip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: var(--tooltip-gap);
+  }
+
+  .thesa-tooltip[data-side="bottom"]::after {
+    top: auto;
+    bottom: 100%;
+  }
+
+  .thesa-tooltip[data-side="left"]::after {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 100%;
+    width: var(--tooltip-gap);
+    height: auto;
+  }
+
+  .thesa-tooltip[data-side="right"]::after {
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    left: auto;
+    width: var(--tooltip-gap);
+    height: auto;
+  }
+
+  .thesa-tooltip[data-state="closed"] {
+    pointer-events: none;
+  }
+
+  .thesa-tooltip__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-tooltip__text {
+    position: relative;
+    display: block;
+  }
+
+  .thesa-tooltip__pointer {
+    position: absolute;
+    top: 100%;
+    left: var(--tooltip-arrow, 50%);
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    background: var(--tooltip-bg);
+    rotate: 45deg;
+    pointer-events: none;
+  }
+
+  .thesa-tooltip[data-side="bottom"] .thesa-tooltip__pointer {
+    top: 0;
+  }
+
+  .thesa-tooltip[data-side="left"] .thesa-tooltip__pointer {
+    top: var(--tooltip-arrow, 50%);
+    left: 100%;
+  }
+
+  .thesa-tooltip[data-side="right"] .thesa-tooltip__pointer {
+    top: var(--tooltip-arrow, 50%);
+    left: 0;
+  }
+
+  /* An effect that draws its own connection (data-owns-pointer) replaces the arrow. */
+  .thesa-tooltip:has([data-owns-pointer]) .thesa-tooltip__pointer {
+    visibility: hidden;
+  }
+}

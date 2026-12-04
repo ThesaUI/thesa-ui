@@ -1,0 +1,54 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Living Artifact. All colors derive from the host's own text color, so the effect needs no palette. */
+
+  .thesa-living-artifact {
+    --living-artifact-bleed: 44px;
+    position: absolute;
+    inset: calc(var(--living-artifact-bleed) * -1);
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-living-artifact__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-living-artifact[data-status="ready"] .thesa-living-artifact__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: two depth edges outside the card. */
+  .thesa-living-artifact__fallback {
+    position: absolute;
+    inset: var(--living-artifact-bleed);
+    border-radius: inherit;
+    background:
+      radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--foreground) 14%, transparent), transparent 70%),
+      repeating-radial-gradient(circle at 100% 0%, transparent 0 15px, color-mix(in srgb, var(--foreground) 6%, transparent) 16px, transparent 17px);
+    box-shadow:
+      0 5px 0 -1px color-mix(in srgb, var(--foreground) 22%, transparent),
+      0 10px 0 -3px color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  .thesa-living-artifact__fallback::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid color-mix(in srgb, var(--foreground) 24%, transparent);
+    border-radius: calc(var(--radius-card) + 5px);
+  }
+
+  .thesa-living-artifact[data-status="ready"] .thesa-living-artifact__fallback {
+    visibility: hidden;
+  }
+}

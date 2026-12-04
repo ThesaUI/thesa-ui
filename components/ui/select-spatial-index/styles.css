@@ -1,0 +1,69 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-select__panel) {
+    --select-active-y: 0px;
+    --select-active-h: 36px;
+  }
+
+  /* Spatial Index. One ink colour from the tokens, so the effect reads on light and dark. */
+
+  .thesa-spatial-index {
+    --spatial-index-bleed: 36px;
+    position: absolute;
+    inset: calc(var(--spatial-index-bleed) * -1);
+    display: block;
+    color: var(--foreground);
+    pointer-events: none;
+  }
+
+  .thesa-spatial-index__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-spatial-index[data-status="ready"] .thesa-spatial-index__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: two card edges and brackets by the row. */
+  .thesa-spatial-index__fallback {
+    position: absolute;
+    inset: var(--spatial-index-bleed);
+  }
+
+  .thesa-spatial-index__fallback::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: -9px;
+    bottom: 8px;
+    left: 8px;
+    border: solid color-mix(in srgb, currentColor 45%, transparent);
+    border-width: 1px 1px 0 0;
+    border-radius: 0 var(--radius-5) 0 0;
+    box-shadow: 7px -7px 0 -6px color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .thesa-spatial-index[data-row] .thesa-spatial-index__fallback::after {
+    content: "";
+    position: absolute;
+    top: var(--select-active-y, 0);
+    right: -9px;
+    left: -9px;
+    height: var(--select-active-h, 36px);
+    border: solid currentColor;
+    border-width: 0 3px;
+  }
+
+  .thesa-spatial-index[data-status="ready"] .thesa-spatial-index__fallback {
+    visibility: hidden;
+  }
+}

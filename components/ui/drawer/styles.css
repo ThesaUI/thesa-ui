@@ -1,0 +1,214 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Drawer. Colors come from tokens. Anime.js slides the panel; the resting position of every state is
+     plain layout, so no transform stays on the text. */
+
+  .thesa-drawer-trigger,
+  .thesa-drawer__close {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-drawer-trigger {
+    min-height: 40px;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--thesa-btn-radius);
+  }
+
+  .thesa-drawer-trigger:focus-visible,
+  .thesa-drawer__close:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+
+  .thesa-drawer {
+    --drawer-size: 22rem;
+    --drawer-radius: var(--radius-card);
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 50;
+    box-sizing: border-box;
+    width: min(var(--drawer-size), calc(100% - var(--space-7)));
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--drawer-radius) 0 0 var(--drawer-radius);
+    background: transparent;
+    color: var(--foreground);
+  }
+
+  .thesa-drawer:not([open]) {
+    display: none;
+  }
+
+  .thesa-drawer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .thesa-drawer:focus {
+    outline: none;
+  }
+
+  .thesa-drawer:focus-visible .thesa-drawer__panel {
+    outline: 2px solid var(--foreground);
+    outline-offset: -4px;
+  }
+
+  .thesa-drawer[data-side="left"] {
+    inset: 0 auto 0 0;
+    border-radius: 0 var(--drawer-radius) var(--drawer-radius) 0;
+  }
+
+  .thesa-drawer[data-side="top"],
+  .thesa-drawer[data-side="bottom"] {
+    width: 100%;
+    height: auto;
+    max-height: calc(100% - var(--space-7));
+  }
+
+  .thesa-drawer[data-side="top"] {
+    inset: 0 0 auto 0;
+    border-radius: 0 0 var(--drawer-radius) var(--drawer-radius);
+  }
+
+  .thesa-drawer[data-side="bottom"] {
+    inset: auto 0 0 0;
+    border-radius: var(--drawer-radius) var(--drawer-radius) 0 0;
+  }
+
+  .thesa-drawer__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-drawer__panel {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-sans);
+  }
+
+  .thesa-drawer__header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .thesa-drawer[data-dragging] .thesa-drawer__header {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .thesa-drawer__grip {
+    display: none;
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border);
+  }
+
+  .thesa-drawer[data-side="bottom"] .thesa-drawer__grip {
+    display: block;
+  }
+
+  .thesa-drawer__title {
+    margin: 0;
+    font-size: var(--text-body);
+    font-weight: var(--thesa-ui-weight);
+  }
+
+  .thesa-drawer__description {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--text-body-s);
+    color: var(--muted-foreground);
+  }
+
+  .thesa-drawer__close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .thesa-drawer__close svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+
+  .thesa-drawer__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: var(--text-body-s);
+  }
+
+  .thesa-drawer__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  /* Restrained depth: the page falls away behind a soft shade. */
+  .thesa-drawer::backdrop {
+    background: color-mix(in srgb, var(--shadow-tint) 28%, transparent);
+    opacity: 0;
+    transition: opacity var(--motion-panel) var(--ease-out);
+  }
+
+  .thesa-drawer[data-state="open"]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .thesa-drawer[data-state="open"]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-drawer::backdrop {
+      transition: none;
+    }
+  }
+}

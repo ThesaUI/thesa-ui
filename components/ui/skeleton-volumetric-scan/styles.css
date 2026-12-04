@@ -1,0 +1,57 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Volumetric Scan. The canvas bleeds past the skeleton; colors are tokens only. */
+
+  .thesa-volumetric-scan {
+    --volumetric-scan-bleed: 24px;
+    position: absolute;
+    inset: calc(var(--volumetric-scan-bleed) * -1);
+    display: block;
+    pointer-events: none;
+  }
+
+  .thesa-volumetric-scan__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-volumetric-scan[data-status="ready"] .thesa-volumetric-scan__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: survey corners and shape contours. */
+  .thesa-volumetric-scan__fallback {
+    --volumetric-scan-mark: linear-gradient(var(--gold), var(--gold));
+    position: absolute;
+    inset: calc(var(--volumetric-scan-bleed) - 10px);
+    background:
+      var(--volumetric-scan-mark) left top / 14px 2px,
+      var(--volumetric-scan-mark) left top / 2px 14px,
+      var(--volumetric-scan-mark) right top / 14px 2px,
+      var(--volumetric-scan-mark) right top / 2px 14px,
+      var(--volumetric-scan-mark) left bottom / 14px 2px,
+      var(--volumetric-scan-mark) left bottom / 2px 14px,
+      var(--volumetric-scan-mark) right bottom / 14px 2px,
+      var(--volumetric-scan-mark) right bottom / 2px 14px;
+    background-repeat: no-repeat;
+  }
+
+  [data-state="loading"]:has(.thesa-volumetric-scan:not([data-status="ready"])) [data-skeleton-shape] {
+    box-shadow:
+      3px 3px 0 0 color-mix(in srgb, var(--foreground) 35%, transparent),
+      6px 6px 0 0 color-mix(in srgb, var(--foreground) 18%, transparent);
+  }
+
+  .thesa-volumetric-scan[data-status="ready"] .thesa-volumetric-scan__fallback,
+  .thesa-volumetric-scan[data-state="loaded"] .thesa-volumetric-scan__fallback,
+  .thesa-volumetric-scan[data-state="error"] .thesa-volumetric-scan__fallback {
+    visibility: hidden;
+  }
+}

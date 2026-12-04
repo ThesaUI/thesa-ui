@@ -1,0 +1,85 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Defaults for the variables read from the host; the base component's own values win. */
+  :where(.thesa-popover) {
+    --popover-arrow: 50%;
+    --popover-gap: 32px;
+  }
+
+  /* Orbiting Surface. One ink, the foreground token, so it reads on light and dark. */
+
+  .thesa-orbiting-surface {
+    --orbit-bleed: 40px;
+    position: absolute;
+    inset: calc(var(--orbit-bleed) * -1);
+    display: block;
+    color: var(--foreground);
+    pointer-events: none;
+  }
+
+  .thesa-orbiting-surface__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-orbiting-surface[data-status="ready"] .thesa-orbiting-surface__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: depth edge, orbit and marker. */
+  .thesa-orbiting-surface__fallback {
+    position: absolute;
+    inset: var(--orbit-bleed);
+    border-radius: var(--radius-5);
+    box-shadow: 8px 8px 0 -1px color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  .thesa-orbiting-surface__fallback::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: calc(var(--radius-5) + 14px);
+  }
+
+  .thesa-orbiting-surface__fallback::after {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: calc(var(--popover-arrow, 50%) - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .thesa-orbiting-surface[data-side="top"] .thesa-orbiting-surface__fallback::after {
+    top: calc(100% + 10px);
+    bottom: auto;
+  }
+
+  .thesa-orbiting-surface[data-side="left"] .thesa-orbiting-surface__fallback::after {
+    top: calc(var(--popover-arrow, 50%) - 4px);
+    bottom: auto;
+    left: calc(100% + 10px);
+  }
+
+  .thesa-orbiting-surface[data-side="right"] .thesa-orbiting-surface__fallback::after {
+    top: calc(var(--popover-arrow, 50%) - 4px);
+    right: calc(100% + 10px);
+    bottom: auto;
+    left: auto;
+  }
+
+  .thesa-orbiting-surface[data-status="ready"] .thesa-orbiting-surface__fallback {
+    visibility: hidden;
+  }
+}

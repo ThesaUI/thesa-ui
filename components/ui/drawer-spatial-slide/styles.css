@@ -1,0 +1,91 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Spatial Slide. A strip just outside the drawer's inner edge. The tint is a token. */
+
+  .thesa-spatial-slide {
+    --drawer-slide-tint: var(--foreground);
+    --drawer-slide-reach: 56px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    display: block;
+    width: var(--drawer-slide-reach);
+    pointer-events: none;
+  }
+
+  .thesa-spatial-slide[data-side="left"] {
+    right: auto;
+    left: 100%;
+  }
+
+  .thesa-spatial-slide[data-side="top"],
+  .thesa-spatial-slide[data-side="bottom"] {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: var(--drawer-slide-reach);
+  }
+
+  .thesa-spatial-slide[data-side="top"] {
+    top: 100%;
+    bottom: auto;
+  }
+
+  .thesa-spatial-slide[data-side="bottom"] {
+    top: auto;
+    bottom: 100%;
+  }
+
+  .thesa-spatial-slide__canvas,
+  .thesa-spatial-slide__fallback {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .thesa-spatial-slide__canvas {
+    opacity: 0;
+  }
+
+  .thesa-spatial-slide[data-status="ready"] .thesa-spatial-slide__canvas {
+    opacity: 1;
+  }
+
+  /* Static seam and two side layers for no WebGL, a lost context and reduced motion. */
+  .thesa-spatial-slide__fallback {
+    --drawer-slide-toward: to left;
+    background:
+      linear-gradient(var(--drawer-slide-toward), var(--drawer-slide-tint) 0 2px, transparent 2px),
+      linear-gradient(
+        var(--drawer-slide-toward),
+        color-mix(in srgb, var(--drawer-slide-tint) 18%, transparent) 0 20px,
+        color-mix(in srgb, var(--drawer-slide-tint) 8%, transparent) 20px 36px,
+        transparent 36px
+      );
+    clip-path: inset(var(--space-5) 0);
+  }
+
+  .thesa-spatial-slide[data-side="left"] .thesa-spatial-slide__fallback {
+    --drawer-slide-toward: to right;
+  }
+
+  .thesa-spatial-slide[data-side="top"] .thesa-spatial-slide__fallback {
+    --drawer-slide-toward: to bottom;
+    clip-path: inset(0 var(--space-5));
+  }
+
+  .thesa-spatial-slide[data-side="bottom"] .thesa-spatial-slide__fallback {
+    --drawer-slide-toward: to top;
+    clip-path: inset(0 var(--space-5));
+  }
+
+  .thesa-spatial-slide[data-status="ready"] .thesa-spatial-slide__fallback {
+    visibility: hidden;
+  }
+}

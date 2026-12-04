@@ -1,0 +1,66 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Portal Trace. Colors derive from the link's own text color, so the effect needs no palette. */
+
+  .thesa-portal-trace {
+    --portal-trace-tail: 12px;
+    --portal-trace-lead: 36px;
+    --portal-trace-bleed: 14px;
+    position: absolute;
+    top: calc(var(--portal-trace-bleed) * -1);
+    bottom: calc(var(--portal-trace-bleed) * -1);
+    left: calc(var(--portal-trace-tail) * -1);
+    right: calc(var(--portal-trace-lead) * -1);
+    display: block;
+    pointer-events: none;
+  }
+
+  /* The whole layer is mirrored when the destination lies behind. */
+  .thesa-portal-trace[data-direction="back"] {
+    left: calc(var(--portal-trace-lead) * -1);
+    right: calc(var(--portal-trace-tail) * -1);
+    transform: scaleX(-1);
+  }
+
+  .thesa-portal-trace__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-portal-trace[data-status="ready"] .thesa-portal-trace__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: a small portal ring past the end. */
+  .thesa-portal-trace__fallback {
+    position: absolute;
+    right: calc(var(--portal-trace-lead) * 0.4);
+    bottom: calc(var(--portal-trace-bleed) - 2px);
+    width: 8px;
+    height: 20px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.25;
+  }
+
+  .thesa-portal-trace[data-hover] .thesa-portal-trace__fallback,
+  .thesa-portal-trace[data-state="active"] .thesa-portal-trace__fallback {
+    box-shadow: 0 0 10px color-mix(in srgb, currentColor 50%, transparent);
+    opacity: 0.85;
+  }
+
+  .thesa-portal-trace[data-state="active"] .thesa-portal-trace__fallback {
+    border-width: 2px;
+  }
+
+  .thesa-portal-trace[data-status="ready"] .thesa-portal-trace__fallback {
+    visibility: hidden;
+  }
+}

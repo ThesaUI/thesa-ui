@@ -1,0 +1,157 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Dropdown Menu. A native popover in the top layer; position is written by the component, motion by Anime.js. */
+
+  .thesa-menu-anchor {
+    display: inline-flex;
+  }
+
+  .thesa-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--thesa-btn-radius);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-menu-trigger:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: 3px;
+  }
+
+  .thesa-menu-trigger:disabled {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-menu-trigger__chevron {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .thesa-menu-trigger[data-state="open"] .thesa-menu-trigger__chevron {
+    rotate: 180deg;
+  }
+
+  /* No display rule here: the popover's own hidden state must keep working. */
+  .thesa-menu {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 13rem;
+    max-width: min(20rem, calc(100vw - 16px));
+    margin: 0;
+    padding: var(--space-2);
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-5);
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+  }
+
+  .thesa-menu:focus {
+    outline: none;
+  }
+
+  .thesa-menu[data-state="closed"] {
+    pointer-events: none;
+  }
+
+  .thesa-menu__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-menu__marker {
+    position: absolute;
+    top: 0;
+    right: var(--space-2);
+    left: var(--space-2);
+    border-radius: var(--radius-3);
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-menu__marker[data-destructive] {
+    background: color-mix(in srgb, var(--destructive-text) 12%, transparent);
+  }
+
+  .thesa-menu__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-7);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-3);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .thesa-menu__item {
+      min-height: 44px;
+    }
+  }
+
+  .thesa-menu__item:focus {
+    outline: none;
+  }
+
+  .thesa-menu__item:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
+  }
+
+  .thesa-menu__item[data-destructive] {
+    color: var(--destructive-text);
+  }
+
+  .thesa-menu__item[aria-disabled="true"] {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-menu__shortcut {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+  }
+
+  .thesa-menu__separator {
+    height: 1px;
+    margin: var(--space-2) var(--space-4);
+    background: var(--border);
+  }
+}

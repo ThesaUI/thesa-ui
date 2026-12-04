@@ -1,0 +1,147 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Badge. Colors come from tokens. The resting look of every status is declared here; Anime.js only
+     plays the transitions. Warning is mixed from the destructive and success tokens (no amber token). */
+
+  .thesa-badge,
+  .thesa-badge__wipe {
+    --badge-tone: var(--muted-foreground);
+    --badge-ink: var(--foreground);
+    --badge-fill: color-mix(in srgb, var(--badge-tone) 12%, var(--card));
+  }
+
+  .thesa-badge[data-state="success"],
+  .thesa-badge__wipe[data-from="success"] {
+    --badge-tone: var(--success);
+    --badge-ink: color-mix(in srgb, var(--success-text) 90%, var(--foreground));
+  }
+
+  .thesa-badge[data-state="warning"],
+  .thesa-badge__wipe[data-from="warning"] {
+    --badge-tone: color-mix(in oklch, var(--destructive), var(--success));
+    --badge-ink: color-mix(in oklch, var(--destructive-text), var(--success-text));
+  }
+
+  .thesa-badge[data-state="danger"],
+  .thesa-badge__wipe[data-from="danger"] {
+    --badge-tone: var(--destructive);
+    --badge-ink: var(--destructive-text);
+  }
+
+  /* The wipe inherits from the badge, so a neutral "from" has to be restated. */
+  .thesa-badge__wipe[data-from="neutral"] {
+    --badge-tone: var(--muted-foreground);
+  }
+
+  .thesa-badge {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    height: 26px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-2);
+    background: var(--badge-fill);
+    color: var(--badge-ink);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--badge-tone) 34%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--card) 70%, transparent),
+      inset 0 -2px 0 color-mix(in srgb, var(--badge-tone) 22%, transparent);
+    font-family: var(--font-sans);
+    font-size: var(--text-caption);
+    font-weight: var(--thesa-ui-weight);
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .thesa-badge__effect,
+  .thesa-badge__material {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-badge__effect {
+    z-index: 0;
+  }
+
+  .thesa-badge__material {
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* The outgoing material: hidden at rest, slid across on a status change. */
+  .thesa-badge__wipe {
+    position: absolute;
+    inset: 0;
+    background: var(--badge-fill);
+    border-left: 3px solid var(--badge-tone);
+    opacity: 0;
+  }
+
+  .thesa-badge__glyph {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .thesa-badge[data-state="neutral"] .thesa-badge__glyph {
+    color: var(--muted-foreground);
+  }
+
+  .thesa-badge__label {
+    position: relative;
+    z-index: 2;
+  }
+
+  .thesa-badge__count {
+    position: relative;
+    z-index: 2;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-sizing: content-box;
+    margin-right: -4px;
+    padding-left: 4px;
+    border-left: 1px solid color-mix(in srgb, var(--badge-tone) 34%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thesa-badge__value,
+  .thesa-badge__ghost {
+    grid-area: 1 / 1;
+  }
+
+  .thesa-badge__ghost {
+    opacity: 0;
+  }
+
+  .thesa-badge__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .thesa-badge {
+      border: 1px solid CanvasText;
+    }
+  }
+}

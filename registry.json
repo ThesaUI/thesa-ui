@@ -1,0 +1,1919 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "thesa",
+  "homepage": "https://github.com/ThesaUI/thesa-ui",
+  "items": [
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "gl-kit",
+      "title": "GL Kit",
+      "description": "Shared WebGL helpers for THESA components: context lifecycle, shader and renderer, token colours and the useRaf/useGLContext hooks.",
+      "files": [
+        {
+          "path": "thesa-gl/color.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/color.ts"
+        },
+        {
+          "path": "thesa-gl/context.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/context.ts"
+        },
+        {
+          "path": "thesa-gl/hooks.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/hooks.ts"
+        },
+        {
+          "path": "thesa-gl/index.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/index.ts"
+        },
+        {
+          "path": "thesa-gl/renderer.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/renderer.ts"
+        },
+        {
+          "path": "thesa-gl/shader.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/shader.ts"
+        }
+      ],
+      "meta": {
+        "version": "1.1.4",
+        "license": "MIT",
+        "hash": "c33f4e4bc667aba585a1ebe330aa1512b3e508c2eea4b893c16c0d1482359692"
+      },
+      "type": "registry:lib",
+      "dependencies": []
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "gl-kit-three",
+      "title": "GL Kit three.js adapter",
+      "description": "The three.js adapter for GL Kit (createThreeRenderer, disposeObject3D, createStageView). Installs three.",
+      "dependencies": [
+        "three@0.187.0"
+      ],
+      "devDependencies": [
+        "@types/three@0.187.0"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit"
+      ],
+      "files": [
+        {
+          "path": "thesa-gl/stage.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/stage.ts"
+        },
+        {
+          "path": "thesa-gl/three.ts",
+          "type": "registry:lib",
+          "target": "@lib/thesa-gl/three.ts"
+        }
+      ],
+      "meta": {
+        "version": "1.1.4",
+        "license": "MIT",
+        "hash": "7b82295e479f093aac73a57317f977949d965a90b5dc19e47d9f0a7eff07fcc6"
+      },
+      "type": "registry:lib"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "button",
+      "title": "Button",
+      "description": "A semantic button with a perimeter sweep, elastic press, loading and success choreography, and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/button/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "shadow-lg": "0 28px 68px -20px color-mix(in srgb, var(--shadow-tint) 28%, transparent)",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-2": "8px",
+          "space-7": "32px",
+          "text-body-s": "14px",
+          "thesa-btn-radius": "9999px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "button-energy-core",
+      "title": "Button Energy Core",
+      "description": "A Three.js layer for Button: corona, energy shells, a travelling light and outward press waves, tinted by the button's background.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button-energy-core/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/button-energy-core/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/button-energy-core/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {},
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "icon-button",
+      "title": "Icon Button",
+      "description": "An icon-only button with five built-in glyphs whose parts shift and rearrange between toggle states, with a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-button/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/icon-button/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "motion-panel": "180ms",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "icon-button-glyph-mechanism",
+      "title": "Icon Button Glyph Mechanism",
+      "description": "A Three.js layer for Icon Button: an extruded gear and bracket ring that ratchet, sink and spark in the foreground color.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icon-button-glyph-mechanism/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/icon-button-glyph-mechanism/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/icon-button-glyph-mechanism/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "link",
+      "title": "Link",
+      "description": "A real anchor whose underline draws like a moving trace, with an external-link treatment and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/link/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/link/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-1": "4px",
+          "space-1": "4px",
+          "space-2": "8px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "foreground": "#09090b",
+          "gold": "#52525b"
+        },
+        "dark": {
+          "foreground": "#fafafa",
+          "gold": "#d4d4d8"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "link-portal-trace",
+      "title": "Link Portal Trace",
+      "description": "A Three.js layer for Link: a light trail and particles running into a small portal, tinted by the link's text color.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/link-portal-trace/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/link-portal-trace/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/link-portal-trace/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms"
+        },
+        "light": {},
+        "dark": {}
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "input",
+      "title": "Input",
+      "description": "A native input with a settling label, focus trace, error and success choreography, plus a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/input/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "motion-panel": "180ms",
+          "radius-3": "12px",
+          "space-1": "4px",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "space-6": "24px",
+          "space-8": "64px",
+          "text-body": "16px",
+          "text-caption": "12px"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "border": "#d4d4d8",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "success-text": "#15803d"
+        },
+        "dark": {
+          "background": "#09090b",
+          "border": "#27272a",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "success-text": "#4ade80"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "input-fluid-field",
+      "title": "Input Fluid Field",
+      "description": "A Three.js layer for Input: a liquid membrane around the field with a focus wave, typing pulses, error tension and a success trace.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input-fluid-field/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/input-fluid-field/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/input-fluid-field/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-3": "12px"
+        },
+        "light": {
+          "destructive": "#dc2626",
+          "foreground": "#09090b",
+          "success": "#16a34a"
+        },
+        "dark": {
+          "destructive": "#ef4444",
+          "foreground": "#fafafa",
+          "success": "#22c55e"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "textarea",
+      "title": "Textarea",
+      "description": "A native textarea with auto resize, a focus line that draws in, a character limit arc, error and success states, plus a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/textarea/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/textarea/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-3": "12px",
+          "space-1": "4px",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "text-body": "16px",
+          "text-caption": "12px"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "border": "#d4d4d8",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "success-text": "#15803d"
+        },
+        "dark": {
+          "background": "#09090b",
+          "border": "#27272a",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "success-text": "#4ade80"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "textarea-expanding-canvas",
+      "title": "Textarea Expanding Canvas",
+      "description": "A Three.js layer for Textarea: layered sheets under the field with a contour wave on focus and a depth that follows the field height.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/textarea-expanding-canvas/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/textarea-expanding-canvas/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/textarea-expanding-canvas/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-3": "12px"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "destructive": "#dc2626",
+          "foreground": "#09090b",
+          "success": "#16a34a"
+        },
+        "dark": {
+          "background": "#09090b",
+          "destructive": "#ef4444",
+          "foreground": "#fafafa",
+          "success": "#22c55e"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "checkbox",
+      "title": "Checkbox",
+      "description": "A native checkbox with drawn check, retract and indeterminate bar choreography, a group fieldset and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/checkbox/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/checkbox/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-1": "4px",
+          "shadow-sm": "0 3px 10px -2px color-mix(in srgb, var(--shadow-tint) 11%, transparent)",
+          "space-3": "8px",
+          "space-4": "12px",
+          "text-body-s": "14px",
+          "text-caption": "12px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "checkbox-particle-assembly",
+      "title": "Checkbox Particle Assembly",
+      "description": "A Three.js layer for Checkbox: geometric fragments assemble around the box when checked and disperse when cleared.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/checkbox-particle-assembly/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/checkbox-particle-assembly/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/checkbox-particle-assembly/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms",
+          "radius-1": "4px",
+          "space-5": "16px",
+          "space-6": "24px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "switch",
+      "title": "Switch",
+      "description": "A native switch whose thumb travels a shallow orbital channel, with bar and ring marks and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/switch/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "switch-orbit-toggle",
+      "title": "Switch Orbit Toggle",
+      "description": "A Three.js layer for Switch: a lit 3D thumb and an outer orbit that carries a satellite across on every change.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch-orbit-toggle/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/switch-orbit-toggle/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/switch-orbit-toggle/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {},
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "select",
+      "title": "Select",
+      "description": "A single-choice select with groups and type-ahead, an unfolding panel, a gliding focus marker and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/select/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/select/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-mono": "\"Geist Mono Variable\", ui-monospace, monospace",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-3": "12px",
+          "radius-5": "16px",
+          "shadow-lg": "0 28px 68px -20px color-mix(in srgb, var(--shadow-tint) 28%, transparent)",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "space-6": "24px",
+          "space-9": "96px",
+          "text-body": "16px",
+          "text-body-s": "14px",
+          "text-caption": "12px",
+          "thesa-btn-radius": "9999px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "card": "#141417",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "select-spatial-index",
+      "title": "Select Spatial Index",
+      "description": "A Three.js layer for Select: index cards stacked in depth with restrained parallax, an edge ruler and a focus plane with brackets that lock on the chosen row.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/select-spatial-index/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/select-spatial-index/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/select-spatial-index/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-5": "16px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tabs",
+      "title": "Tabs",
+      "description": "Accessible tabs with automatic or manual activation, a compressing travel indicator and a directional panel transition.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tabs/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/tabs/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-frame": "8px",
+          "space-1": "4px",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "text-body-s": "14px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tabs-shifting-rail",
+      "title": "Tabs Shifting Rail",
+      "description": "A Three.js layer for Tabs: a liquid metal rail that squeezes as it travels and splashes as it lands under the selected tab.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tabs-shifting-rail/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/tabs-shifting-rail/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/tabs-shifting-rail/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "dropdown-menu",
+      "title": "Dropdown Menu",
+      "description": "An action menu on the native popover: perspective unfold, staggered rows, a gliding focus marker and a compressing select, with a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dropdown-menu/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/dropdown-menu/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-mono": "\"Geist Mono Variable\", ui-monospace, monospace",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-3": "12px",
+          "radius-5": "16px",
+          "shadow-lg": "0 28px 68px -20px color-mix(in srgb, var(--shadow-tint) 28%, transparent)",
+          "space-2": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "space-7": "32px",
+          "text-body-s": "14px",
+          "text-caption": "12px",
+          "thesa-btn-radius": "9999px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "card": "#141417",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "dropdown-menu-folded-space",
+      "title": "Dropdown Menu Folded Space",
+      "description": "A Three.js layer for Dropdown Menu: depth planes that unfold behind the panel, a refractive edge and a light wake beside the active row.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dropdown-menu-folded-space/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/dropdown-menu-folded-space/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/dropdown-menu-folded-space/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-5": "16px",
+          "space-4": "12px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "accordion",
+      "title": "Accordion",
+      "description": "An accessible disclosure list with single or multiple open panels, a shutter reveal, staggered content and a rotating iris indicator.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/accordion/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/accordion/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "motion-reveal": "500ms",
+          "radius-4": "12px",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-4": "12px",
+          "space-5": "16px",
+          "text-body-s": "14px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "accordion-layered-aperture",
+      "title": "Accordion Layered Aperture",
+      "description": "A Three.js layer for Accordion: shutter blades and stepped boundary layers that open around the active section.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/accordion-layered-aperture/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/accordion-layered-aperture/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/accordion-layered-aperture/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-4": "12px"
+        },
+        "light": {},
+        "dark": {}
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "dialog",
+      "title": "Dialog",
+      "description": "A native modal dialog that unfolds from a lit seam, staggers its content in, folds away on close and acknowledges confirm.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/dialog/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "motion-panel": "180ms",
+          "radius-dialog": "28px",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "space-6": "24px",
+          "space-7": "32px",
+          "text-body-s": "14px",
+          "text-body-s--line-height": "1.55",
+          "text-h3": "22px",
+          "text-h3--font-weight": "600",
+          "text-h3--letter-spacing": "-0.01em",
+          "text-h3--line-height": "1.25",
+          "thesa-btn-radius": "9999px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "border": "#27272a",
+          "card": "#141417",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "dialog-dimensional-arrival",
+      "title": "Dialog Dimensional Arrival",
+      "description": "A Three.js layer for Dialog: a point of light opens into depth frames around the panel, with a wave on confirm.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/dialog-dimensional-arrival/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/dialog-dimensional-arrival/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/dialog-dimensional-arrival/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-dialog": "28px"
+        },
+        "light": {},
+        "dark": {}
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "popover",
+      "title": "Popover",
+      "description": "A click-activated popover that unfolds from its trigger, flips at viewport edges and closes on Escape or an outside press, with a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/popover/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/popover/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-5": "16px",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-5": "16px",
+          "text-body-s": "14px"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "foreground": "#09090b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "card": "#141417",
+          "foreground": "#fafafa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "popover-orbiting-surface",
+      "title": "Popover Orbiting Surface",
+      "description": "A Three.js layer for Popover: a shallow back plate, an orbiting marker that settles facing the trigger and an anchor tether.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/popover-orbiting-surface/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/popover-orbiting-surface/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/popover-orbiting-surface/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-5": "16px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tooltip",
+      "title": "Tooltip",
+      "description": "A native popover tooltip for hover, keyboard focus and long press, with a precise pointer and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tooltip/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/tooltip/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-3": "12px",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-2": "8px",
+          "space-4": "12px",
+          "text-caption": "12px",
+          "text-caption--font-weight": "500",
+          "text-caption--line-height": "1.4"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tooltip-signal-lens",
+      "title": "Tooltip Signal Lens",
+      "description": "A Three.js layer for Tooltip: a small optical lens beside the trigger, a hairline connection and a brief refractive edge.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/tooltip-signal-lens/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/tooltip-signal-lens/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/tooltip-signal-lens/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-3": "12px",
+          "radius-5": "16px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "drawer",
+      "title": "Drawer",
+      "description": "A native dialog panel for any edge, with sequenced sections, drag to dismiss, modal and non-modal modes and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/drawer/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/drawer/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "motion-panel": "180ms",
+          "radius-card": "22px",
+          "shadow-lg": "0 28px 68px -20px color-mix(in srgb, var(--shadow-tint) 28%, transparent)",
+          "space-1": "4px",
+          "space-2": "8px",
+          "space-3": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "space-7": "32px",
+          "text-body": "16px",
+          "text-body-s": "14px",
+          "thesa-btn-radius": "9999px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "card": "#141417",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "drawer-spatial-slide",
+      "title": "Drawer Spatial Slide",
+      "description": "A Three.js layer for Drawer: shallow side planes behind the panel and a light seam that travels along its inner edge.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/drawer-spatial-slide/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/drawer-spatial-slide/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/drawer-spatial-slide/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "space-5": "16px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "card",
+      "title": "Card",
+      "description": "A content surface with header, content and footer parts, slight pointer tilt, a corner edge light and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/card/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/card/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-card": "22px",
+          "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+          "space-2": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "space-6": "24px",
+          "text-body-s": "14px"
+        },
+        "light": {
+          "border": "#d4d4d8",
+          "card": "#ffffff",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "shadow-tint": "#09090b"
+        },
+        "dark": {
+          "border": "#27272a",
+          "card": "#141417",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "shadow-tint": "#000000"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "card-living-artifact",
+      "title": "Card Living Artifact",
+      "description": "A Three.js layer for Card: material strata, depth edges, a travelling edge light and a press wave, tinted by the card's text color.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/card-living-artifact/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/card-living-artifact/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/card-living-artifact/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-card": "22px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "badge",
+      "title": "Badge",
+      "description": "A compact status or count label that stamps into place, sweeps to a new material on status change and rolls its count, with a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/badge/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/badge/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-2": "8px",
+          "space-3": "8px",
+          "text-caption": "12px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "card": "#ffffff",
+          "destructive": "#dc2626",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b",
+          "success": "#16a34a",
+          "success-text": "#15803d"
+        },
+        "dark": {
+          "card": "#141417",
+          "destructive": "#ef4444",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa",
+          "success": "#22c55e",
+          "success-text": "#4ade80"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "badge-material-stamp",
+      "title": "Badge Material Stamp",
+      "description": "A Three.js layer for Badge: bevel edge, perforated stamp frame, ink flecks and foil bands, tinted by the badge's text color.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/badge-material-stamp/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/badge-material-stamp/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/badge-material-stamp/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "radius-2": "8px"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "avatar",
+      "title": "Avatar",
+      "description": "A person or account avatar with image, initials, shaped presence badge, selection ring and group, plus a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/avatar/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "space-2": "8px",
+          "thesa-ui-weight": "600"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "avatar-orbit-halo",
+      "title": "Avatar Orbit Halo",
+      "description": "A Three.js layer for Avatar: a tilted orbit, particle halo and depth rim that react to presence, selection and hover.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/avatar-orbit-halo/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/avatar-orbit-halo/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/avatar-orbit-halo/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {},
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "progress",
+      "title": "Progress",
+      "description": "Linear and circular progress with determinate, indeterminate, complete, error and canceled states, plus a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/progress/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/progress/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "font-mono": "\"Geist Mono Variable\", ui-monospace, monospace",
+          "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+          "radius-1": "4px",
+          "space-1": "4px",
+          "space-4": "12px",
+          "text-body-s": "14px"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "destructive-text": "#b91c1c",
+          "foreground": "#09090b",
+          "muted-foreground": "#52525b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "destructive-text": "#f87171",
+          "foreground": "#fafafa",
+          "muted-foreground": "#a1a1aa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "progress-orbiting-field",
+      "title": "Progress Orbiting Field",
+      "description": "A Three.js layer for Progress: an energy object orbiting the track, winding tighter near completion and locking into a closed outline at 100%.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/progress-orbiting-field/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/progress-orbiting-field/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/progress-orbiting-field/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms"
+        },
+        "light": {
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "skeleton",
+      "title": "Skeleton",
+      "description": "A loading placeholder shaped like text, an image, an avatar row or a card, with assemble, scan, handover and error states and a slot for a visual effect.",
+      "dependencies": [
+        "cn@0.2.6",
+        "animejs@5.0.0"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton/component.tsx"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/skeleton/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "ease-linear": "linear",
+          "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+          "motion-reveal": "500ms",
+          "radius-1": "4px",
+          "radius-2": "8px",
+          "space-4": "12px",
+          "space-5": "16px",
+          "text-caption": "12px"
+        },
+        "light": {
+          "background": "#f5f5f5",
+          "destructive": "#dc2626",
+          "foreground": "#09090b"
+        },
+        "dark": {
+          "background": "#09090b",
+          "destructive": "#ef4444",
+          "foreground": "#fafafa"
+        }
+      },
+      "type": "registry:ui"
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "skeleton-volumetric-scan",
+      "title": "Skeleton Volumetric Scan",
+      "description": "A Three.js layer for Skeleton: a scanning plane crosses the placeholder and raises depth contours around each shape.",
+      "dependencies": [
+        "cn@0.2.6"
+      ],
+      "registryDependencies": [
+        "@thesa/gl-kit",
+        "@thesa/gl-kit-three"
+      ],
+      "files": [
+        {
+          "path": "component.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton-volumetric-scan/component.tsx"
+        },
+        {
+          "path": "scene.ts",
+          "type": "registry:ui",
+          "target": "@ui/skeleton-volumetric-scan/scene.ts"
+        },
+        {
+          "path": "styles.css",
+          "type": "registry:file",
+          "target": "@ui/skeleton-volumetric-scan/styles.css"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "motion-reveal": "500ms"
+        },
+        "light": {
+          "foreground": "#09090b",
+          "gold": "#52525b"
+        },
+        "dark": {
+          "foreground": "#fafafa",
+          "gold": "#d4d4d8"
+        }
+      },
+      "type": "registry:ui"
+    }
+  ]
+}

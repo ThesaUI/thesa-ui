@@ -1,0 +1,66 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Expanding Canvas. The sheet color follows the host state through tokens. */
+
+  .thesa-expanding-canvas {
+    --expanding-canvas-bleed: 26px;
+    --expanding-canvas-color: var(--foreground);
+    position: absolute;
+    inset: calc(var(--expanding-canvas-bleed) * -1);
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-expanding-canvas[data-state="error"] {
+    --expanding-canvas-color: var(--destructive);
+  }
+
+  .thesa-expanding-canvas[data-state="success"] {
+    --expanding-canvas-color: var(--success);
+  }
+
+  .thesa-expanding-canvas__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-expanding-canvas[data-status="ready"] .thesa-expanding-canvas__canvas {
+    opacity: 1;
+  }
+
+  /* Static sheets for no WebGL, a lost context and reduced motion. */
+  .thesa-expanding-canvas__fallback {
+    position: absolute;
+    inset: var(--expanding-canvas-bleed);
+    border-radius: var(--radius-3);
+    box-shadow:
+      0 5px 0 -3px var(--background),
+      0 6px 0 -3px color-mix(in srgb, var(--expanding-canvas-color) 40%, transparent),
+      0 11px 0 -6px var(--background),
+      0 12px 0 -6px color-mix(in srgb, var(--expanding-canvas-color) 25%, transparent);
+  }
+
+  .thesa-expanding-canvas[data-focused] .thesa-expanding-canvas__fallback {
+    box-shadow:
+      0 7px 0 -3px var(--background),
+      0 9px 0 -3px color-mix(in srgb, var(--expanding-canvas-color) 70%, transparent),
+      0 15px 0 -6px var(--background),
+      0 17px 0 -6px color-mix(in srgb, var(--expanding-canvas-color) 45%, transparent);
+  }
+
+  .thesa-expanding-canvas[data-disabled] .thesa-expanding-canvas__fallback {
+    opacity: 0.35;
+  }
+
+  .thesa-expanding-canvas[data-status="ready"] .thesa-expanding-canvas__fallback {
+    visibility: hidden;
+  }
+}

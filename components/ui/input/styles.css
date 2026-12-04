@@ -1,0 +1,201 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Input. Colors come from tokens. The resting look of every state is declared here. */
+
+  .thesa-input {
+    display: grid;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 20rem;
+    font-family: var(--font-sans);
+    text-align: left;
+  }
+
+  .thesa-input__field {
+    --input-edge: color-mix(in srgb, var(--foreground) 50%, var(--background));
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-3);
+  }
+
+  .thesa-input__field[data-state="error"] {
+    --input-edge: var(--destructive-text);
+  }
+
+  .thesa-input__field[data-state="success"] {
+    --input-edge: var(--success-text);
+  }
+
+  .thesa-input__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-input__control {
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 56px;
+    margin: 0;
+    padding: var(--space-6) var(--space-4) var(--space-1);
+    border: 1px solid var(--input-edge);
+    border-radius: inherit;
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-body);
+    line-height: 1.4;
+  }
+
+  .thesa-input__field[data-state] .thesa-input__control:focus {
+    outline: 2px solid var(--input-edge);
+    outline-offset: 0;
+  }
+
+  .thesa-input__field[data-state="idle"] .thesa-input__control:focus {
+    border-color: var(--foreground);
+    outline-color: var(--foreground);
+  }
+
+  .thesa-input__field[data-state="error"] .thesa-input__control {
+    border-width: 2px;
+  }
+
+  .thesa-input__field[data-state] .thesa-input__control:read-only:not(:disabled) {
+    border-style: dashed;
+  }
+
+  .thesa-input__field[data-state] .thesa-input__control:disabled {
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-input__field:not([data-state="idle"]) .thesa-input__control {
+    padding-right: var(--space-8);
+  }
+
+  .thesa-input__control::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0;
+  }
+
+  .thesa-input__control:focus::placeholder {
+    opacity: 1;
+  }
+
+  /* The label rests on the text line and settles above it once there is focus or a value. */
+  .thesa-input__label {
+    position: absolute;
+    z-index: 2;
+    top: 17px;
+    left: var(--space-4);
+    max-width: calc(100% - var(--space-4) * 2);
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: var(--text-body);
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform-origin: left top;
+    pointer-events: none;
+    transition: transform var(--motion-panel) var(--ease-out);
+  }
+
+  .thesa-input__control:focus ~ .thesa-input__label,
+  .thesa-input__control:not(:placeholder-shown) ~ .thesa-input__label,
+  .thesa-input__control:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) ~ .thesa-input__label {
+    transform: translateY(-11px) scale(0.75);
+  }
+
+  .thesa-input__control:autofill ~ .thesa-input__label {
+    transform: translateY(-11px) scale(0.75);
+  }
+
+  .thesa-input__trace {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .thesa-input__trace rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    fill: none;
+    stroke: var(--input-edge);
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-dasharray: 30 70;
+    opacity: 0;
+  }
+
+  .thesa-input__field[data-state="idle"] .thesa-input__trace rect {
+    stroke: var(--foreground);
+  }
+
+  .thesa-input__mark {
+    position: absolute;
+    z-index: 2;
+    top: 20px;
+    right: var(--space-4);
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--input-edge);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .thesa-input__mark path[pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .thesa-input__message {
+    min-height: 1.4em;
+    margin: 0;
+    padding: 0 var(--space-4);
+    color: var(--muted-foreground);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+  }
+
+  .thesa-input__message span {
+    display: block;
+  }
+
+  .thesa-input[data-state="error"] .thesa-input__message {
+    color: var(--destructive-text);
+  }
+
+  .thesa-input[data-state="success"] .thesa-input__message {
+    color: var(--success-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-input__label {
+      transition: none;
+    }
+  }
+
+  /* A visual effect lives outside the field, so the message gives it room. */
+  .thesa-input__field:has(.thesa-input__effect) + .thesa-input__message {
+    margin-top: var(--space-3);
+  }
+}

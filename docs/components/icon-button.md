@@ -1,0 +1,151 @@
+# Icon Button
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../assets/icon-button-dark.png">
+  <img alt="Icon Button with its 3D effect" src="../../assets/icon-button-light.png" width="480">
+</picture>
+
+Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+
+## Standard
+
+An icon-only button with five built-in glyphs whose parts shift and rearrange between toggle states, with a slot for a visual effect.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/icon-button
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`, `animejs@5.0.0`
+- registry: none
+- peer: React 19
+
+### Usage
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { IconButton } from "@/components/ui/icon-button/component";
+
+export function Example() {
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <IconButton icon="favourite" label="Favourite" pressed={saved} onPressedChange={setSaved} />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Accessible name (aria-label). |
+| `icon` | `"close" \| "settings" \| "favourite" \| "share" \| "more"` | — | Built-in glyph; sets data-icon. |
+| `pressed` | `boolean?` | — | Controlled toggle state; sets aria-pressed and data-state (on\|off). |
+| `defaultPressed` | `boolean?` | — | Initial state of an uncontrolled toggle. |
+| `onPressedChange` | `(pressed: boolean) => void?` | — | Called when a toggle is activated. |
+| `effect` | `ReactNode?` | — | Layer around the button (aria-hidden, no pointer events). Public DOM contract: data-state (on\|off), data-pressed (present while held), data-icon and disabled. |
+| `disabled` | `boolean?` | `false` | Native disabled. |
+| `type` | `"button" \| "submit" \| "reset"?` | `"button"` | Native button type. |
+| `className` | `string?` | — | Merged onto the button. --icon-button-bg and --icon-button-fg recolor it with tokens. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--icon-button-bg` | `var(--background)` | Face color; var(--foreground) while data-state is on. |
+| `--icon-button-fg` | `var(--foreground)` | Glyph color; var(--background) while data-state is on. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-icon` | close \| settings \| favourite \| share \| more | Which glyph is shown. |
+| `data-state` | on \| off | Toggle state; always off when the button is not a toggle. |
+| `data-pressed` | — | Present while held. |
+
+- It is a toggle only when pressed or defaultPressed is passed.
+- The face border, focus ring and hover border use --foreground, not --icon-button-fg.
+- Size is fixed at 48px by 48px and the glyph at 24px; change width and height of the button and of .thesa-icon-button__glyph together.
+- The focus ring extends 5px outside the button.
+- The component uses hooks and ships without a "use client" directive: in React Server Component frameworks, render it from a Client Component.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **pointer enter or keyboard focus** — parts drift over --motion-panel and settle over --motion-reveal; focus ring closes in over --motion-reveal; var(--ease-out). Reduced motion: no drift; static focus ring.
+- **pointerdown or Space/Enter keydown** — --motion-press inward; elastic return over --motion-reveal; var(--ease-out) in; spring on release (press feedback only). Reduced motion: no scale; static inner ring.
+- **toggle state change** — glyph kick over --motion-reveal; parts rearrange over --motion-panel; spring kick; var(--ease-out) for parts. Reduced motion: instant switch.
+
+### Fallback
+
+Reduced motion runs no Anime.js and no CSS transitions: toggle states switch instantly, pressing shows a thick inner ring and focus shows a static ring.
+
+## 3D effect
+
+A Three.js layer for Icon Button: an extruded gear and bracket ring that ratchet, sink and spark in the foreground color.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/icon-button-glyph-mechanism
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`
+- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
+- peer: React 19
+
+### Usage
+
+```tsx
+import { IconButton } from "@/components/ui/icon-button/component";
+import { GlyphMechanism } from "@/components/ui/icon-button-glyph-mechanism/component";
+
+export function Example() {
+  return (
+    <IconButton icon="settings" label="Settings" defaultPressed={false} effect={<GlyphMechanism />} />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string?` | — | Merged onto the effect root. The root reads the closest ancestor with data-state (on\|off), plus data-pressed and disabled. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--glyph-mechanism-bleed` | `24px` | How far the effect layer extends beyond the host on every side. |
+| `--foreground` | — | Theme token read for the gear color and the static ring; redefine it on the effect root via className to recolor only the effect. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-gl-effect` | — | Always present on the effect root. |
+| `data-status` | pending \| ready \| lost \| fallback | WebGL state on the effect root; the static CSS layer is hidden only when ready. Reduced motion always gives fallback. |
+| `data-gl-fallback` | — | Marks the static CSS fallback element inside the root. |
+| `data-state` | on \| off | Mirrored from the host onto the effect root. |
+| `data-disabled` | — | Present on the effect root while the host is disabled. |
+
+- The color is re-read on theme changes (class or data-theme on <html>, or the system color scheme), not on later className changes.
+- Leave at least --glyph-mechanism-bleed of space around the button. The effect is decorative: it is inside an aria-hidden, pointer-events: none layer, draws outside the host, and needs ancestors that do not clip (no overflow: hidden) plus free space around the host.
+- Install the Icon Button component too; the effect does not install it. It needs gl-kit and gl-kit-three (which installs three).
+- The component uses hooks and ships without a "use client" directive: in React Server Component frameworks, render it from a Client Component.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **host pointer enter or keyboard focus** — one tooth step and the brackets lift, time constant a quarter of --motion-reveal; exponential ease-out. Reduced motion: static CSS ring, no canvas.
+- **host data-pressed** — spring sink; release steps one tooth with sparks over 1.3 x --motion-reveal; damped spring (press feedback). Reduced motion: no sink and no sparks.
+- **host data-state change** — quarter turn and sparks over 1.3 x --motion-reveal; exponential ease-out. Reduced motion: dashed ring becomes solid.
+
+### Fallback
+
+Without WebGL, with a lost context or under reduced motion a static CSS ring replaces the canvas: dashed when off, solid when on. The host button stays fully usable.

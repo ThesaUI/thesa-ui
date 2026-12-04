@@ -1,0 +1,64 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Energy Core. All colors derive from the host's own background color, so the effect needs no palette. */
+
+  .thesa-energy-core {
+    --energy-core-bleed: 28px;
+    position: absolute;
+    inset: calc(var(--energy-core-bleed) * -1);
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-energy-core__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-energy-core[data-status="ready"] .thesa-energy-core__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: a halo and ring outside the shell. */
+  .thesa-energy-core__fallback {
+    --energy-core-glow: var(--energy-core-shell, var(--foreground));
+    position: absolute;
+    inset: var(--energy-core-bleed);
+    border-radius: inherit;
+  }
+
+  .thesa-energy-core__fallback::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid color-mix(in srgb, var(--energy-core-glow) 40%, transparent);
+    border-radius: 999px;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--energy-core-glow) 28%, transparent);
+  }
+
+  .thesa-energy-core[data-state="loading"] .thesa-energy-core__fallback::after {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--energy-core-glow) 75%, transparent);
+  }
+
+  .thesa-energy-core[data-state="success"] .thesa-energy-core__fallback::after {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--energy-core-glow) 85%, transparent);
+  }
+
+  .thesa-energy-core[data-disabled] .thesa-energy-core__fallback {
+    opacity: 0.35;
+  }
+
+  .thesa-energy-core[data-status="ready"] .thesa-energy-core__fallback {
+    visibility: hidden;
+  }
+}

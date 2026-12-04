@@ -1,0 +1,227 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Textarea. Colors come from tokens. The resting look of every state is declared here. */
+
+  .thesa-textarea {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 24rem;
+    font-family: var(--font-sans);
+    text-align: left;
+  }
+
+  .thesa-textarea__field {
+    --textarea-edge: color-mix(in srgb, var(--foreground) 50%, var(--background));
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-3);
+  }
+
+  .thesa-textarea__field[data-state="error"] {
+    --textarea-edge: var(--destructive-text);
+  }
+
+  .thesa-textarea__field[data-state="success"] {
+    --textarea-edge: var(--success-text);
+  }
+
+  .thesa-textarea__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* The sheet carries the border, so it can ease to a new height without touching the text. */
+  .thesa-textarea__surface {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 1px solid var(--textarea-edge);
+    border-radius: inherit;
+    background: var(--background);
+    transform-origin: center top;
+    pointer-events: none;
+  }
+
+  .thesa-textarea__field[data-state="error"] .thesa-textarea__surface {
+    border-width: 2px;
+  }
+
+  .thesa-textarea__field[data-readonly] .thesa-textarea__surface {
+    border-style: dashed;
+  }
+
+  .thesa-textarea__field[data-disabled] .thesa-textarea__surface {
+    border-color: var(--border);
+  }
+
+  .thesa-textarea__label {
+    position: relative;
+    z-index: 2;
+    display: block;
+    padding: var(--space-3) var(--space-4) 0;
+    color: var(--muted-foreground);
+    font-size: var(--text-caption);
+    line-height: 1.4;
+  }
+
+  .thesa-textarea__control {
+    position: relative;
+    z-index: 2;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-1) var(--space-4) var(--space-3);
+    border: 0;
+    border-radius: inherit;
+    outline: 2px solid transparent;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    resize: none;
+  }
+
+  .thesa-textarea__field[data-resize="vertical"] .thesa-textarea__control {
+    min-height: 3rem;
+    resize: vertical;
+  }
+
+  .thesa-textarea__control::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .thesa-textarea__field[data-disabled] .thesa-textarea__control {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+    resize: none;
+  }
+
+  /* Focus: a full 2px line around the sheet. Anime.js draws it in; this is its resting look. */
+  .thesa-textarea__trace {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    overflow: visible;
+  }
+
+  .thesa-textarea__trace rect {
+    x: 1px;
+    y: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    rx: calc(var(--radius-3) - 1px);
+    fill: none;
+    stroke: var(--textarea-edge);
+    stroke-width: 2px;
+    stroke-dasharray: 100 0;
+    opacity: 0;
+  }
+
+  .thesa-textarea__field[data-state="idle"] .thesa-textarea__trace rect {
+    stroke: var(--foreground);
+  }
+
+  .thesa-textarea__field[data-focused] .thesa-textarea__trace rect {
+    opacity: 1;
+  }
+
+  .thesa-textarea__footer {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+    color: var(--muted-foreground);
+    font-size: var(--text-caption);
+    line-height: 20px;
+  }
+
+  .thesa-textarea__message {
+    flex: 1;
+    min-height: 20px;
+    margin: 0;
+  }
+
+  .thesa-textarea__message span {
+    display: block;
+  }
+
+  .thesa-textarea[data-state="error"] .thesa-textarea__message {
+    color: var(--destructive-text);
+  }
+
+  .thesa-textarea[data-state="success"] .thesa-textarea__message {
+    color: var(--success-text);
+  }
+
+  .thesa-textarea__count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .thesa-textarea__count[data-limit] {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .thesa-textarea__count[data-limit="full"] {
+    color: var(--destructive-text);
+  }
+
+  .thesa-textarea__count svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    transform: rotate(-90deg);
+  }
+
+  .thesa-textarea__ring {
+    stroke: var(--border);
+    stroke-width: 2;
+  }
+
+  .thesa-textarea__arc {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-dasharray: 100 100;
+  }
+
+  .thesa-textarea__count[data-limit] .thesa-textarea__arc {
+    stroke-width: 3.5;
+  }
+
+  .thesa-textarea__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .thesa-textarea__control:focus {
+      outline-color: Highlight;
+    }
+  }
+
+  /* A visual effect lives outside the field, so the footer gives it room. */
+  .thesa-textarea__field:has(.thesa-textarea__effect) + .thesa-textarea__footer {
+    margin-top: var(--space-4);
+  }
+}

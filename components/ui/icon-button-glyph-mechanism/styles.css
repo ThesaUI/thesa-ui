@@ -1,0 +1,56 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Glyph Mechanism. The effect lives outside the host and uses the foreground token. */
+
+  .thesa-glyph-mechanism {
+    --glyph-mechanism-bleed: 24px;
+    position: absolute;
+    inset: calc(var(--glyph-mechanism-bleed) * -1);
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-glyph-mechanism__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-glyph-mechanism[data-status="ready"] .thesa-glyph-mechanism__canvas {
+    opacity: 1;
+  }
+
+  /* Static layer for no WebGL, a lost context and reduced motion: a dashed gear ring; solid when on. */
+  .thesa-glyph-mechanism__fallback {
+    position: absolute;
+    inset: var(--glyph-mechanism-bleed);
+    border-radius: inherit;
+  }
+
+  .thesa-glyph-mechanism__fallback::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 3px dashed color-mix(in srgb, var(--foreground) 45%, transparent);
+    border-radius: inherit;
+  }
+
+  .thesa-glyph-mechanism[data-state="on"] .thesa-glyph-mechanism__fallback::after {
+    border-style: solid;
+  }
+
+  .thesa-glyph-mechanism[data-disabled] .thesa-glyph-mechanism__fallback {
+    opacity: 0.35;
+  }
+
+  .thesa-glyph-mechanism[data-status="ready"] .thesa-glyph-mechanism__fallback {
+    visibility: hidden;
+  }
+}

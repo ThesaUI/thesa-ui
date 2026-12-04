@@ -1,0 +1,147 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Accordion. Colors come from tokens. Anime.js moves transforms and opacity only; every resting look is here. */
+
+  .thesa-accordion {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+    max-width: 36rem;
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  .thesa-accordion__item {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--radius-4);
+    background: var(--background);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent),
+      var(--shadow-md);
+  }
+
+  /* Open sections sit above their neighbours so an outer effect is not covered, except while sliding. */
+  .thesa-accordion:not([data-moving]) > .thesa-accordion__item[data-open] {
+    z-index: 1;
+  }
+
+  .thesa-accordion:not([data-moving]) > .thesa-accordion__item[data-active] {
+    z-index: 2;
+  }
+
+  .thesa-accordion__item[data-open] {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--foreground) 36%, transparent),
+      var(--shadow-md);
+  }
+
+  .thesa-accordion__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-accordion__heading {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font: inherit;
+  }
+
+  .thesa-accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 52px;
+    padding: var(--space-4) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-4);
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-sans);
+    font-size: var(--text-body-s);
+    font-weight: var(--thesa-ui-weight);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .thesa-accordion__trigger:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -4px;
+  }
+
+  .thesa-accordion__trigger:disabled {
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
+  .thesa-accordion__iris {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  /* The mechanism: the blades turn and turn and draw in when open. */
+  .thesa-accordion__iris g {
+    transform-origin: 12px 12px;
+    transition: transform var(--motion-reveal) var(--ease-out);
+  }
+
+  .thesa-accordion__item[data-open] .thesa-accordion__iris g {
+    transform: rotate(120deg) scale(0.74);
+  }
+
+  .thesa-accordion__item[data-open] .thesa-accordion__iris circle {
+    stroke-width: 2.4;
+  }
+
+  @media (hover: hover) {
+    .thesa-accordion__trigger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+  }
+
+  .thesa-accordion__panel {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-accordion__body {
+    padding: 0 var(--space-5) var(--space-5);
+    color: var(--muted-foreground);
+    font-size: var(--text-body-s);
+    line-height: 1.55;
+  }
+
+  .thesa-accordion__body > * {
+    margin: 0 0 var(--space-4);
+  }
+
+  .thesa-accordion__body > :last-child {
+    margin-bottom: 0;
+  }
+
+  .thesa-accordion__body a {
+    color: var(--foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-accordion__iris g {
+      transition: none;
+    }
+  }
+}

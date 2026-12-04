@@ -1,0 +1,24 @@
+{
+  "name": "thesa-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "React components with optional Three.js effects, installed with the shadcn CLI.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "check:registry": "node scripts/check-registry.mjs",
+    "check": "npm run typecheck && npm run check:registry"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "animejs": "5.0.0",
+    "cn": "0.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "typescript": "7.0.2"
+  }
+}
