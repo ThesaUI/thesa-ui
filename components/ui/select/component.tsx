@@ -46,7 +46,11 @@ export interface SelectProps
   className?: string;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -244,21 +248,20 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select({
       place(anchor, panel);
       if (!reducedMotion()) {
         const t = motionTokens(panel);
-        const from = panel.dataset.side === "top" ? 55 : -55;
+        const fromY = panel.dataset.side === "top" ? 6 : -6;
         running.current = [
           animate(panel, {
-            perspective: [700, 700],
-            rotateX: [from, 0],
-            scaleY: [0.7, 1],
+            translateY: [fromY, 0],
+            scale: [0.97, 1],
             opacity: [0, 1],
-            duration: t.panel * 2,
+            duration: t.panel * 1.4,
             ease: t.easeOut,
           }),
           animate(rows, {
             opacity: [0, 1],
-            translateY: [-6, 0],
+            translateY: [-4, 0],
             duration: t.panel,
-            delay: (_target: unknown, index?: number) => t.press + (index ?? 0) * (t.press / 3),
+            delay: (_target: unknown, index?: number) => t.press * 0.5 + (index ?? 0) * 18,
             ease: t.easeOut,
           }),
         ];
@@ -274,15 +277,15 @@ export const Select = forwardRef<HTMLElement, SelectProps>(function Select({
     const row = selecting.current;
     if (row) {
       running.current.push(
-        animate(row, { scaleX: [1, 0.93, 1], scaleY: [1, 0.86, 1], duration: t.panel * 1.5, ease: t.easeOut }),
+        animate(row, { scale: [1, 0.97, 1], duration: t.panel, ease: t.easeOut }),
       );
     }
     running.current.push(
       animate(panel, {
-        scaleY: 0.82,
-        rotateX: panel.dataset.side === "top" ? 20 : -20,
+        translateY: panel.dataset.side === "top" ? 4 : -4,
+        scale: 0.97,
         opacity: 0,
-        delay: row ? t.panel * 1.5 : 0,
+        delay: row ? t.panel * 0.9 : 0,
         duration: t.menu,
         ease: t.easeOut,
         onComplete: finish,

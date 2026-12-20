@@ -23,7 +23,11 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -70,10 +74,36 @@ export function Skeleton({
   const last = useRef<SkeletonState | null>(null);
   // The live region is filled after mount so the first loading message is announced.
   const [announce, setAnnounce] = useState("");
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     setAnnounce(state === "loading" ? label : state === "loaded" ? "Content loaded" : "");
   }, [state, label]);
+
+  // Pause the luminous shimmer wave when offscreen, tab-hidden, or under reduced motion.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || state !== "loading" || reducedMotion()) {
+      setPaused(false);
+      return;
+    }
+    let visible = true;
+    const sync = () => setPaused(!visible || document.hidden);
+    const watcher =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            visible = Boolean(entry?.isIntersecting);
+            sync();
+          });
+    watcher?.observe(host);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      watcher?.disconnect();
+    };
+  }, [state]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -86,8 +116,8 @@ export function Skeleton({
     if (state === "loading") {
       running.push(
         animate(shapes, {
-          translateY: [8, 0],
-          scaleX: [0.7, 1],
+          translateY: [6, 0],
+          scale: [0.97, 1],
           opacity: [0, 1],
           duration: t.reveal * 0.7,
           delay: stagger(45),
@@ -124,6 +154,7 @@ export function Skeleton({
       className={cn("thesa-skeleton", className)}
       data-state={state}
       data-shape={shape}
+      data-paused={paused ? "true" : undefined}
       aria-busy={state === "loading" || undefined}
     >
       {effect ? (

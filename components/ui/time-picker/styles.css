@@ -1,0 +1,342 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-time-picker {
+    --tp-fg: var(--foreground, hsl(220 10% 94%));
+    --tp-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --tp-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tp-key-bg: var(--card, hsl(220 7% 10.5%));
+    --tp-key-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --tp-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 12%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --tp-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --tp-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 58%, transparent);
+    --tp-radius: var(--radius-6, 16px);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--tp-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker {
+    --tp-tray-bg: hsl(220 18% 94.5%);
+    --tp-key-bg: hsl(0 0% 100%);
+    --tp-key-hover: hsl(220 20% 98%);
+    --tp-pill-bg: hsl(0 0% 100%);
+    --tp-border: hsl(220 16% 86%);
+    --tp-ring: hsl(220 26% 48% / 0.34);
+  }
+
+  .thesa-time-picker__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-time-picker__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .thesa-time-picker__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    color: var(--tp-fg);
+    user-select: none;
+  }
+
+  .thesa-time-picker__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--tp-tray-bg);
+    box-shadow: var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.45));
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    color: var(--tp-muted);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__badge {
+    box-shadow: inset 0 0 0 1px hsl(220 16% 87%);
+    color: hsl(222 16% 32%);
+  }
+
+  .thesa-time-picker__capsule {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--tp-radius);
+    background: var(--tp-tray-bg);
+    border: 1px solid var(--tp-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__capsule {
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.055),
+      inset 0 0 0 1px hsl(220 18% 18% / 0.03);
+  }
+
+  .thesa-time-picker__column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .thesa-time-picker__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--tp-border);
+    border-radius: var(--radius-3, 8px);
+    background: var(--tp-key-bg);
+    color: var(--tp-muted);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, ease-out),
+      color var(--motion-press, 75ms) var(--ease-out, ease-out),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-time-picker__btn:hover:not(:disabled) {
+    background: var(--tp-key-hover);
+    color: var(--tp-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__btn {
+    border-color: hsl(220 16% 88%);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 24% 18% / 0.05));
+    color: hsl(222 12% 38%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__btn:hover:not(:disabled) {
+    color: hsl(222 18% 12%);
+    box-shadow:
+      0 2px 6px -1px hsl(220 24% 18% / 0.08),
+      0 0 0 1px hsl(220 18% 18% / 0.08);
+  }
+
+  .thesa-time-picker__btn:focus-visible {
+    outline: 2px solid var(--tp-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-time-picker__btn-ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--tp-ring);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-time-picker__icon {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .thesa-time-picker__readout {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 36px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--tp-key-bg);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.4));
+    cursor: ns-resize;
+    user-select: none;
+    transition: box-shadow var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__readout {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 1px 3px hsl(220 24% 18% / 0.06),
+      0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  .thesa-time-picker__readout:focus-visible {
+    outline: 2px solid var(--tp-fg);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px hsl(220 26% 48% / 0.14);
+  }
+
+  .thesa-time-picker__slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 26px;
+    overflow: hidden;
+  }
+
+  .thesa-time-picker__digit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono, monospace);
+    font-size: 1.0625rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--tp-fg);
+  }
+
+  .thesa-time-picker__digit--ghost {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .thesa-time-picker__colon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 8px;
+  }
+
+  .thesa-time-picker__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--tp-muted);
+    opacity: 0.72;
+  }
+
+  .thesa-time-picker__period {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    margin-left: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    box-shadow: var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.5));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__period {
+    background: hsl(220 18% 90%);
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.06);
+  }
+
+  .thesa-time-picker__period-pill {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--tp-pill-bg);
+    box-shadow: var(--shadow-sm, 0 1px 3px hsl(220 24% 2% / 0.45));
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-time-picker__period-pill {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 1px 3px hsl(220 24% 18% / 0.1),
+      0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  .thesa-time-picker__period-btn {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: 0.04em;
+    color: var(--tp-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-time-picker__period-btn[data-active="true"] {
+    color: var(--tp-fg);
+  }
+
+  .thesa-time-picker__period-btn:focus-visible {
+    outline: 2px solid var(--tp-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-time-picker[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-time-picker[data-disabled="true"] .thesa-time-picker__btn,
+  .thesa-time-picker[data-disabled="true"] .thesa-time-picker__period-btn,
+  .thesa-time-picker[data-disabled="true"] .thesa-time-picker__readout {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-time-picker__btn,
+    .thesa-time-picker__readout,
+    .thesa-time-picker__period-btn {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-time-picker__btn,
+  [data-reduced-motion="true"] .thesa-time-picker__readout,
+  [data-reduced-motion="true"] .thesa-time-picker__period-btn {
+    transition: none;
+  }
+}

@@ -1,11 +1,160 @@
-# Input
+# Text Field
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/input-dark.png">
-  <img alt="Input with its 3D effect" src="../../assets/input-light.png" width="480">
+  <img alt="Text Field" src="../../assets/input-light.png" width="480">
 </picture>
 
-Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+Registry items: the Sculpted component, an optional Three.js effect that plugs into its `effect` prop, and the standard component. Set up the registry first ([installation](../installation.md)).
+
+## Sculpted
+
+Sculpted input well with an animated luminous focus ring, gliding shifting or floating label, spring clear button, and error micro-shake.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/text-field
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`, `animejs@5.0.0`
+- registry: none
+- peer: React 19
+
+### Usage
+
+```tsx
+import { TextField } from "@/components/ui/text-field/component";
+
+export function Example() {
+  return (
+    <TextField
+      label="Workspace handle"
+      prefix="thesa.dev/"
+      placeholder="north-studio"
+      clearable
+    />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode?` | — | Visible label associated with the native input. |
+| `floatingLabel` | `boolean?` | `false` | Renders the label inside the well and glides it upward on focus or fill. |
+| `hint` | `ReactNode?` | — | Helper text linked via aria-describedby. |
+| `error` | `ReactNode?` | — | Error message; marks field invalid and triggers crisp horizontal micro-shake. |
+| `prefix` | `ReactNode?` | — | Leading monospace adornment inside the sculpted well. |
+| `suffix` | `ReactNode?` | — | Trailing monospace adornment inside the sculpted well. |
+| `clearable` | `boolean?` | `false` | Renders a spring-animated clear button when non-empty. |
+| `size` | `"sm" \| "md" \| "lg"?` | `"md"` | Control height scale; sets data-size. |
+| `elevated` | `boolean?` | `false` | Visually activates the luminous focus ring and elevation without stealing DOM focus. |
+| `onValueChange` | `((value: string) => void)?` | — | Called with the next string value on input, clear, or form reset. |
+| `onClear` | `(() => void)?` | — | Called when the clear button is activated. |
+| `effect` | `ReactNode?` | — | Optional background decorative layer rendered behind the input. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--tf-well` | `color-mix(in srgb, var(--foreground) 4.5%, var(--background))` | Recessed resting surface color. |
+| `--tf-elevated` | `var(--card)` | Elevated focused surface color. |
+| `--tf-ring-core` | `color-mix(in srgb, var(--foreground) 48%, transparent)` | Crisp luminous perimeter ring stroke. |
+| `--tf-ring-glow` | `color-mix(in srgb, var(--foreground) 24%, transparent)` | Soft outer focus aura glow. |
+| `--tf-radius` | `var(--radius-4)` | Corner radius of the control well. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-state` | idle \| filled \| focused \| invalid | Primary interaction state. |
+| `data-size` | sm \| md \| lg | Active vertical scale. |
+| `data-focused` | true \| false | Focused or elevated state. |
+| `data-floating-label` | true \| false | Whether label floats inside the well. |
+| `data-invalid` | true \| false | Validation error state. |
+| `data-disabled` | true \| false | Disabled or inside disabled fieldset. |
+
+- Participates natively in HTML forms including required validation, fieldset disabled propagation, and form reset.
+
+### Motion
+
+- **input focus or blur** — spring settle; spring(stiffness: 420, damping: 26, mass: 0.85). Reduced motion: instant luminous focus ring and elevated surface with no spring motion.
+- **label shift or float on focus / fill** — spring settle; spring(stiffness: 460, damping: 28, mass: 0.82). Reduced motion: instant label placement without spring glide.
+- **clear button appear / dismiss / press** — spring settle; spring(stiffness: 540, damping: 20, mass: 0.75). Reduced motion: instant opacity toggle without scale or rotation spring.
+- **entering validation error state** — 360ms; out(2). Reduced motion: static destructive surface, ring, and alert message without shake.
+
+### Fallback
+
+Luminous focus ring, label position, clear button, and invalid styling snap cleanly without spring motion.
+
+## 3D effect
+
+A Three.js layer for Input: a liquid membrane around the field with a focus wave, typing pulses, error tension and a success trace.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/input-fluid-field
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`
+- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
+- peer: React 19
+
+### Usage
+
+```tsx
+import { Input } from "@/components/ui/input/component";
+import { FluidField } from "@/components/ui/input-fluid-field/component";
+
+export function Example() {
+  return (
+    <Input label="Email" type="email" effect={<FluidField />} />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string?` | — | Merged onto the effect root. The effect reads the closest ancestor with data-state, plus data-focused, data-filled, data-disabled, data-readonly, bubbling input events (value length only) and pointerdown position. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--fluid-field-bleed` | `24px` | How far the layer extends outside the field. |
+| `--fluid-field-color` | `var(--foreground)` | Membrane and ring color; error uses var(--destructive), success var(--success). |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-status` | pending \| ready \| lost \| fallback | Set on the effect root. The static CSS fallback is hidden only when ready. |
+| `data-gl-effect` | — | Marks the effect root. |
+| `data-state` | idle \| error \| success | Mirrored from the host onto the effect root. |
+| `data-focused` | — | Mirrored from the host. |
+| `data-disabled` | — | Mirrored from the host. |
+
+- Override the effect's variables with a selector more specific than its own, for example .fluid-field.my-effect, and pass className="my-effect" to the effect. To recolor error or success, include [data-state="error"] or [data-state="success"] in the selector.
+- The color is re-read on host attribute changes, on class or data-theme changes of <html>, and on color scheme changes.
+- The effect extends past the host by its bleed. Leave at least that much free space around it and avoid ancestors with overflow: hidden, which clip it. Input adds extra margin above its message when an effect is present.
+- Pass it as the effect prop of Input; it needs an ancestor with data-state.
+- WebGL runs on the shared gl-kit stage; three is installed through the gl-kit-three registry dependency.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **host data-focused** — wave settles over 2.2 x --motion-reveal; quadratic ease-out in the frame loop. Reduced motion: no canvas; static ring.
+- **host input event** — pulse decays with a --motion-panel time constant; exponential ease-out. Reduced motion: no pulse.
+- **host data-state change** — error ripple over 1.4 x --motion-reveal; success trace over 2 x --motion-reveal; quadratic ease-out; linear trace. Reduced motion: static colored ring.
+
+### Fallback
+
+Without WebGL, with a lost context or under reduced motion a static CSS ring replaces the canvas; it thickens on focus and takes the error or success color. The input stays fully usable.
 
 ## Standard
 
@@ -90,70 +239,3 @@ export function Example() {
 ### Fallback
 
 Reduced motion runs no Anime.js and no label transition: the label changes position at once, errors show a thick border, mark and message, success shows a colored border and a drawn check.
-
-## 3D effect
-
-A Three.js layer for Input: a liquid membrane around the field with a focus wave, typing pulses, error tension and a success trace.
-
-### Install
-
-```bash
-npx shadcn@latest add @thesa/input-fluid-field
-```
-
-### Dependencies
-
-- npm: `cn@0.2.6`
-- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
-- peer: React 19
-
-### Usage
-
-```tsx
-import { Input } from "@/components/ui/input/component";
-import { FluidField } from "@/components/ui/input-fluid-field/component";
-
-export function Example() {
-  return (
-    <Input label="Email" type="email" effect={<FluidField />} />
-  );
-}
-```
-
-### Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string?` | — | Merged onto the effect root. The effect reads the closest ancestor with data-state, plus data-focused, data-filled, data-disabled, data-readonly, bubbling input events (value length only) and pointerdown position. |
-
-### Customization
-
-| CSS variable | Default | Description |
-| --- | --- | --- |
-| `--fluid-field-bleed` | `24px` | How far the layer extends outside the field. |
-| `--fluid-field-color` | `var(--foreground)` | Membrane and ring color; error uses var(--destructive), success var(--success). |
-
-| Data attribute | Values | Description |
-| --- | --- | --- |
-| `data-status` | pending \| ready \| lost \| fallback | Set on the effect root. The static CSS fallback is hidden only when ready. |
-| `data-gl-effect` | — | Marks the effect root. |
-| `data-state` | idle \| error \| success | Mirrored from the host onto the effect root. |
-| `data-focused` | — | Mirrored from the host. |
-| `data-disabled` | — | Mirrored from the host. |
-
-- Override the effect's variables with a selector more specific than its own, for example .fluid-field.my-effect, and pass className="my-effect" to the effect. To recolor error or success, include [data-state="error"] or [data-state="success"] in the selector.
-- The color is re-read on host attribute changes, on class or data-theme changes of <html>, and on color scheme changes.
-- The effect extends past the host by its bleed. Leave at least that much free space around it and avoid ancestors with overflow: hidden, which clip it. Input adds extra margin above its message when an effect is present.
-- Pass it as the effect prop of Input; it needs an ancestor with data-state.
-- WebGL runs on the shared gl-kit stage; three is installed through the gl-kit-three registry dependency.
-- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
-
-### Motion
-
-- **host data-focused** — wave settles over 2.2 x --motion-reveal; quadratic ease-out in the frame loop. Reduced motion: no canvas; static ring.
-- **host input event** — pulse decays with a --motion-panel time constant; exponential ease-out. Reduced motion: no pulse.
-- **host data-state change** — error ripple over 1.4 x --motion-reveal; success trace over 2 x --motion-reveal; quadratic ease-out; linear trace. Reduced motion: static colored ring.
-
-### Fallback
-
-Without WebGL, with a lost context or under reduced motion a static CSS ring replaces the canvas; it thickens on focus and takes the error or success color. The input stays fully usable.

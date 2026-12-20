@@ -30,7 +30,11 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Durations and easing come from the THESA motion tokens on the element. */
@@ -51,9 +55,9 @@ function motionTokens(el: Element) {
 }
 
 /**
- * A native input with a label that settles into place. Focus sends a trace around the border, an error
- * pulls the field sideways once and stays marked, success draws a check. Pass `effect` to put a visual
- * layer, such as `<FluidField />`, behind the field.
+ * A native input with a label that settles into place. Focus sweeps a soft specular sheen across
+ * the surface, an error nudges the field sideways once and stays marked, and success draws a check.
+ * Pass `effect` to put a visual layer, such as `<FluidField />`, behind the field.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
@@ -82,7 +86,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const messageId = `${inputId}-message`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  const traceRef = useRef<SVGRectElement>(null);
+  const sheenRef = useRef<HTMLSpanElement>(null);
   const checkRef = useRef<SVGPathElement>(null);
   const messageRef = useRef<HTMLSpanElement>(null);
   const sweepRef = useRef<JSAnimation | null>(null);
@@ -107,36 +111,24 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     setFilled((inputRef.current?.value ?? "") !== "");
   });
 
-  /** Gives the perimeter rect the same corner radius as the field. */
-  const fitTrace = (): void => {
-    const field = fieldRef.current;
-    const rect = traceRef.current;
-    if (!field || !rect) return;
-    const radius = String(Math.max(0, (parseFloat(getComputedStyle(field).borderTopLeftRadius) || 0) - 1));
-    rect.setAttribute("rx", radius);
-    rect.setAttribute("ry", radius);
-  };
-
   const sweep = (): void => {
     const field = fieldRef.current;
-    const trace = traceRef.current;
-    if (!field || !trace || reducedMotion()) return;
+    const sheen = sheenRef.current;
+    if (!field || !sheen || disabled || reducedMotion()) return;
     const t = motionTokens(field);
-    fitTrace();
     sweepRef.current?.revert();
-    sweepRef.current = animate(trace, {
-      strokeDashoffset: [30, -100],
+    sweepRef.current = animate(sheen, {
+      translateX: ["-130%", "260%"],
       opacity: [
-        { from: 0, to: 1, duration: t.panel },
-        { to: 1, duration: t.reveal },
-        { to: 0, duration: t.panel * 2 },
+        { from: 0, to: 0.75, duration: t.panel },
+        { to: 0, duration: t.reveal },
       ],
-      duration: t.reveal + t.panel * 3,
+      duration: t.reveal + t.panel,
       ease: t.easeOut,
     });
   };
 
-  // Error ripple and success trace play on a state change only.
+  // Error nudge and success check play on a state change only.
   useEffect(() => {
     const field = fieldRef.current;
     const changed = lastState.current !== state;
@@ -148,22 +140,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     const running: JSAnimation[] = [];
     if (messageRef.current) {
       running.push(
-        animate(messageRef.current, { translateY: ["-0.4em", "0em"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
+        animate(messageRef.current, { translateY: ["-4px", "0px"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
       );
     }
     if (state === "error") {
-      running.push(animate(field, { translateX: [0, -7, 6, -4, 2, -1, 0], duration: t.reveal, ease: "linear" }));
+      running.push(animate(field, { translateX: [0, -5, 4, -2, 1, 0], duration: t.panel * 2, ease: "linear" }));
     }
     if (state === "success") {
-      fitTrace();
-      if (traceRef.current) {
+      if (sheenRef.current) {
         running.push(
-          animate(traceRef.current, {
-            strokeDasharray: ["0 100", "100 0"],
+          animate(sheenRef.current, {
+            translateX: ["-130%", "260%"],
             opacity: [
-              { from: 1, to: 1, duration: t.reveal },
+              { from: 0, to: 0.85, duration: t.panel },
               { to: 0, duration: t.reveal },
             ],
+            duration: t.reveal + t.panel,
             ease: t.easeOut,
           }),
         );
@@ -222,13 +214,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             setFilled(event.currentTarget.value !== "");
           }}
         />
+        <span className="thesa-input__light" aria-hidden="true">
+          <span ref={sheenRef} className="thesa-input__sheen" />
+        </span>
         <label className="thesa-input__label" htmlFor={inputId}>
           {label}
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>
-        <svg className="thesa-input__trace" aria-hidden="true" focusable="false">
-          <rect ref={traceRef} pathLength={100} />
-        </svg>
         {state === "idle" ? null : (
           <svg key={state} className="thesa-input__mark" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             {state === "success" ? (

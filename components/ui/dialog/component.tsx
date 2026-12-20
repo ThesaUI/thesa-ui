@@ -43,7 +43,10 @@ export interface DialogProps {
   className?: string;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -63,10 +66,10 @@ function motionTokens(el: Element) {
 }
 
 /**
- * A modal dialog on the native `<dialog>` element. It unfolds from a lit seam, brings its content in
- * one part at a time, folds away on close and acknowledges the primary action. Focus is trapped by the
- * platform and returns to where it came from. Pass `effect`, such as `<DimensionalArrival />`, to put
- * a spatial layer around the panel.
+ * A modal dialog on the native `<dialog>` element. It unfolds smoothly in perspective, brings its
+ * content in one part at a time, settles away on close and acknowledges the primary action. Focus is
+ * trapped by the platform and returns to where it came from. Pass `effect`, such as
+ * `<DimensionalArrival />`, to put a spatial layer around the panel.
  */
 export function Dialog({
   title,
@@ -89,7 +92,6 @@ export function Dialog({
   const [phase, setPhase] = useState<DialogState>("closed");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const seamRef = useRef<HTMLSpanElement>(null);
   const checkRef = useRef<SVGPathElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
@@ -145,35 +147,22 @@ export function Dialog({
       const t = motionTokens(dialog);
       running.push(
         animate(panel, {
-          rotateX: [-42, 0],
-          scale: [0.9, 1],
-          translateY: [18, 0],
+          rotateX: [-14, 0],
+          scale: [0.95, 1],
+          translateY: [14, 0],
           opacity: { from: 0, to: 1, duration: t.panel },
-          duration: t.reveal,
+          duration: t.reveal * 0.85,
           ease: t.easeOut,
         }),
         animate(parts, {
           opacity: [0, 1],
-          translateY: [10, 0],
-          duration: t.panel * 1.5,
-          delay: stagger(t.panel / 3, { start: t.panel }),
+          translateY: [8, 0],
+          duration: t.panel * 1.4,
+          delay: stagger(t.panel / 3, { start: t.panel * 0.6 }),
           ease: t.easeOut,
         }),
       );
-      if (seamRef.current) {
-        running.push(
-          animate(seamRef.current, {
-            scaleX: [0, 1],
-            opacity: [
-              { from: 0, to: 1, duration: t.panel },
-              { to: 0.35, duration: t.reveal },
-            ],
-            duration: t.reveal + t.panel,
-            ease: t.easeOut,
-          }),
-        );
-      }
-      timer = window.setTimeout(() => setPhase("open"), t.reveal + t.panel);
+      timer = window.setTimeout(() => setPhase("open"), t.reveal);
     } else {
       if (!dialog.open) return;
       if (reducedMotion()) {
@@ -185,11 +174,11 @@ export function Dialog({
       running.push(
         animate(parts, { opacity: 0, translateY: -6, duration: t.panel * 0.6, ease: t.easeOut }),
         animate(panel, {
-          rotateX: 34,
-          scale: 0.9,
-          translateY: 14,
+          rotateX: 10,
+          scale: 0.96,
+          translateY: 10,
           opacity: 0,
-          delay: t.panel * 0.4,
+          delay: t.panel * 0.3,
           duration: t.panel,
           ease: t.easeOut,
         }),
@@ -271,7 +260,6 @@ export function Dialog({
           </span>
         ) : null}
         <div ref={panelRef} className="thesa-dialog__panel">
-          <span ref={seamRef} className="thesa-dialog__seam" aria-hidden="true" />
           <h2 id={titleId} className="thesa-dialog__title" data-part="">
             {title}
           </h2>

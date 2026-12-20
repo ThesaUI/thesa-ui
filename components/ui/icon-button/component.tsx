@@ -74,7 +74,11 @@ const GLYPHS: Record<IconName, readonly { offset: Offset; shape: ReactNode }[]> 
   ],
 };
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -181,10 +185,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     const t = motionTokens(host);
     scaleRef.current?.cancel();
     scaleRef.current = down
-      ? animate(host, { scale: 0.88, duration: t.press, ease: t.easeOut })
+      ? animate(host, { scale: 0.9, duration: t.press, ease: t.easeOut })
       : animate(host, {
           scale: 1,
-          ease: spring({ bounce: 0.55, duration: t.reveal }),
+          ease: spring({ stiffness: 500, damping: 22, mass: 0.8 }),
           onComplete: () => host.style.removeProperty("transform"),
         });
   }, [down]);
@@ -269,10 +273,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         const host = event.currentTarget;
         if (!host.matches(":focus-visible")) return;
         shift();
-        if (!ringRef.current || reducedMotion()) return;
-        const t = motionTokens(host);
-        ringAnim.current?.cancel();
-        ringAnim.current = animate(ringRef.current, { scale: [1.4, 1], duration: t.reveal, ease: t.easeOut });
       }}
       onBlur={(event) => {
         onBlur?.(event);

@@ -2,13 +2,15 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Orbit Toggle. The orbit uses the foreground token; the 3D thumb takes the host thumb's color. */
+  /* Orbit Toggle. 3D lit metallic orb + tilted orbital light arc & micro-satellite with 12px bleed. */
 
   .thesa-orbit-toggle {
-    --orbit-toggle-bleed: 22px;
+    --orbit-toggle-bleed: 12px;
     position: absolute;
-    inset: calc(var(--orbit-toggle-bleed) * -1);
+    inset: calc(-1 * var(--orbit-toggle-bleed));
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -26,41 +28,47 @@
     opacity: 1;
   }
 
-  /* Static orbit outside the shell: the satellite sits left when off and right when on. */
+  /* Calm interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-orbit-toggle__fallback {
     position: absolute;
-    inset: calc(var(--orbit-toggle-bleed) - 9px) calc(var(--orbit-toggle-bleed) - 12px);
-    border: 1px solid color-mix(in srgb, var(--foreground) 35%, transparent);
-    border-radius: 50%;
-    transform: rotate(7deg);
-  }
-
-  .thesa-orbit-toggle__fallback::after {
-    content: "";
-    position: absolute;
-    top: calc(50% - 4px);
-    left: -4px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--foreground);
+    inset: var(--orbit-toggle-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      65% 110% at 28% 50%,
+      color-mix(in srgb, var(--foreground) 8%, transparent),
+      transparent 72%
+    );
   }
 
   .thesa-orbit-toggle[data-state="checked"] .thesa-orbit-toggle__fallback {
-    border-color: color-mix(in srgb, var(--foreground) 60%, transparent);
-  }
-
-  .thesa-orbit-toggle[data-state="checked"] .thesa-orbit-toggle__fallback::after {
-    right: -4px;
-    left: auto;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--foreground) 18%, transparent);
+    background: radial-gradient(
+      65% 110% at 72% 50%,
+      color-mix(in srgb, var(--foreground) 14%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-orbit-toggle[data-disabled] .thesa-orbit-toggle__fallback {
-    opacity: 0.6;
+    opacity: 0.45;
   }
 
   .thesa-orbit-toggle[data-status="ready"] .thesa-orbit-toggle__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-toggle__fallback {
+    background: radial-gradient(
+      65% 110% at 28% 50%,
+      color-mix(in srgb, var(--foreground) 5%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-toggle[data-state="checked"] .thesa-orbit-toggle__fallback {
+    background: radial-gradient(
+      65% 110% at 72% 50%,
+      color-mix(in srgb, var(--foreground) 10%, transparent),
+      transparent 74%
+    );
   }
 }

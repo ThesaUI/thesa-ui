@@ -1,11 +1,148 @@
-# Tabs
+# Tab Rail
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/tabs-dark.png">
-  <img alt="Tabs with its 3D effect" src="../../assets/tabs-light.png" width="480">
+  <img alt="Tab Rail" src="../../assets/tabs-light.png" width="480">
 </picture>
 
-Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+Registry items: the Sculpted component, an optional Three.js effect that plugs into its `effect` prop, and the standard component. Set up the registry first ([installation](../installation.md)).
+
+## Sculpted
+
+Line-free sculpted tabs with pixel-sharp spring-gliding tray pill or inverted floating capsule, directional panel slide, and WAI-ARIA navigation.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/tab-rail
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`, `animejs@5.0.0`
+- registry: none
+- peer: React 19
+
+### Usage
+
+```tsx
+import { TabRail } from "@/components/ui/tab-rail/component";
+
+export function Example() {
+  return (
+    <TabRail variant="pill" items={[{ value: "overview", label: "Overview", badge: "3", content: <p>System nominal.</p> }]} />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `ReadonlyArray<{ value: string; label: string; badge?: string; content: ReactNode; disabled?: boolean }>` | — | Tab definitions pairing labels, optional badges, and panel content. |
+| `value` | `string` | — | Controlled active tab value. |
+| `defaultValue` | `string` | — | Initial uncontrolled active tab value. |
+| `onValueChange` | `(value: string) => void` | — | Callback fired whenever the selected tab changes. |
+| `variant` | `"pill" \| "floating"` | `"pill"` | Visual style: recessed tactile tray with floating active capsule (pill) or open borderless row with solid inverted active capsule (floating). |
+| `effect` | `ReactNode` | — | Optional decorative layer rendered behind the tab rail. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--tab-rail-tray-bg` | `color-mix(5% foreground in background)` | Recessed tactile rail tray surface for the pill variant. |
+| `--tab-rail-pill-bg` | `color-mix(10% foreground in card)` | Elevated floating active capsule surface for the pill variant. |
+| `--tab-rail-floating-bg` | `var(--foreground)` | Solid inverted active capsule background for the floating variant. |
+| `--tab-rail-radius` | `var(--radius-4)` | Outer pill rail corner radius. |
+| `--tab-rail-pill-radius` | `var(--radius-3)` | Concentric active capsule corner radius. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-variant` | pill \| floating | Selected visual rail variant. |
+| `data-value` | string | Currently active tab value. |
+| `data-state` | active \| idle | Selection state of the tablist. |
+| `data-direction` | forward \| backward | Direction of the most recent tab index transition. |
+
+- Implements WAI-ARIA tablist, tab, and tabpanel wiring with ArrowLeft, ArrowRight, Home, and End navigation.
+- Matches exact integer active tab width via ResizeObserver and animates integer translateX so rounded corners stay pixel-sharp.
+
+### Motion
+
+- **Active tab change** — spring(stiffness: 430, damping: 28) + 220ms width transition; spring + ease-out. Reduced motion: instant transform and width placement without glide.
+- **Panel switch** — 280ms; outExpo. Reduced motion: instant content swap without directional slide.
+
+### Fallback
+
+Positions the active pill or floating capsule and swaps panel content immediately without spring glide or directional slide when reduced motion is active.
+
+## 3D effect
+
+A Three.js layer for Tabs: a liquid metal rail that squeezes as it travels and splashes as it lands under the selected tab.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/tabs-shifting-rail
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`
+- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
+- peer: React 19
+
+### Usage
+
+```tsx
+import { Tabs } from "@/components/ui/tabs/component";
+import { ShiftingRail } from "@/components/ui/tabs-shifting-rail/component";
+
+const items = [
+  { id: "overview", label: "Overview", content: <p>Project summary.</p> },
+  { id: "activity", label: "Activity", content: <p>Recent changes.</p> },
+  { id: "billing", label: "Billing", content: <p>Not available.</p>, disabled: true },
+];
+
+export function Example() {
+  return <Tabs label="Project sections" items={items} defaultValue="overview" effect={<ShiftingRail />} />;
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string?` | — | Merged onto the effect root. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--foreground` | `theme token` | Metal and fallback strip colour (read from the effect root). |
+| `--background` | `theme token` | Second colour passed to the shader. |
+| `--motion-reveal` | `theme token (500ms fallback in JS)` | Scales the landing splash. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-status` | pending \| ready \| lost \| fallback | Set on the effect root: WebGL state; the static CSS layer shows unless ready. |
+| `data-gl-effect` | — | Marks the effect root. |
+| `data-gl-fallback` | — | Marks the static CSS layer. |
+| `data-owns-indicator` | — | On the effect root; once ready it hides the tabs' built-in indicator. |
+
+- Pass it as the effect prop of Tabs; it needs a [data-tabs-rail] ancestor and does nothing on its own.
+- Recolour by overriding --foreground / --background on the Tabs className; the canvas repaints when the class or data-theme of <html> or the system colour scheme changes.
+- The layer extends 24px beyond the tab list on every side; avoid overflow: hidden on close ancestors and leave some room around it.
+- --rail-x and --rail-w are written by the component for the static strip; do not set them.
+- Reduced motion or no WebGL shows a static strip under the selected tab.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **host data-active change** — spring travel until at rest; landing splash over 1.2 x --motion-reveal; underdamped spring with squeeze and trailing drop, then linear splash fade. Reduced motion: no canvas and no animation; the static strip jumps to the selected tab.
+
+### Fallback
+
+Without WebGL, with a lost context or under reduced motion a static CSS strip with a soft glow sits under the selected tab. The tabs stay fully usable.
 
 ## Standard
 
@@ -94,72 +231,3 @@ export function Example() {
 ### Fallback
 
 Reduced motion runs no Anime.js: the indicator jumps to the selected tab and the panel swaps immediately.
-
-## 3D effect
-
-A Three.js layer for Tabs: a liquid metal rail that squeezes as it travels and splashes as it lands under the selected tab.
-
-### Install
-
-```bash
-npx shadcn@latest add @thesa/tabs-shifting-rail
-```
-
-### Dependencies
-
-- npm: `cn@0.2.6`
-- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
-- peer: React 19
-
-### Usage
-
-```tsx
-import { Tabs } from "@/components/ui/tabs/component";
-import { ShiftingRail } from "@/components/ui/tabs-shifting-rail/component";
-
-const items = [
-  { id: "overview", label: "Overview", content: <p>Project summary.</p> },
-  { id: "activity", label: "Activity", content: <p>Recent changes.</p> },
-  { id: "billing", label: "Billing", content: <p>Not available.</p>, disabled: true },
-];
-
-export function Example() {
-  return <Tabs label="Project sections" items={items} defaultValue="overview" effect={<ShiftingRail />} />;
-}
-```
-
-### Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string?` | — | Merged onto the effect root. |
-
-### Customization
-
-| CSS variable | Default | Description |
-| --- | --- | --- |
-| `--foreground` | `theme token` | Metal and fallback strip colour (read from the effect root). |
-| `--background` | `theme token` | Second colour passed to the shader. |
-| `--motion-reveal` | `theme token (500ms fallback in JS)` | Scales the landing splash. |
-
-| Data attribute | Values | Description |
-| --- | --- | --- |
-| `data-status` | pending \| ready \| lost \| fallback | Set on the effect root: WebGL state; the static CSS layer shows unless ready. |
-| `data-gl-effect` | — | Marks the effect root. |
-| `data-gl-fallback` | — | Marks the static CSS layer. |
-| `data-owns-indicator` | — | On the effect root; once ready it hides the tabs' built-in indicator. |
-
-- Pass it as the effect prop of Tabs; it needs a [data-tabs-rail] ancestor and does nothing on its own.
-- Recolour by overriding --foreground / --background on the Tabs className; the canvas repaints when the class or data-theme of <html> or the system colour scheme changes.
-- The layer extends 24px beyond the tab list on every side; avoid overflow: hidden on close ancestors and leave some room around it.
-- --rail-x and --rail-w are written by the component for the static strip; do not set them.
-- Reduced motion or no WebGL shows a static strip under the selected tab.
-- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
-
-### Motion
-
-- **host data-active change** — spring travel until at rest; landing splash over 1.2 x --motion-reveal; underdamped spring with squeeze and trailing drop, then linear splash fade. Reduced motion: no canvas and no animation; the static strip jumps to the selected tab.
-
-### Fallback
-
-Without WebGL, with a lost context or under reduced motion a static CSS strip with a soft glow sits under the selected tab. The tabs stay fully usable.

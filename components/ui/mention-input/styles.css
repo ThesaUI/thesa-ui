@@ -1,0 +1,413 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-mention-input {
+    --mi-fg: var(--foreground, hsl(220 10% 94%));
+    --mi-bg: var(--background, hsl(220 8% 6.5%));
+    --mi-card: var(--card, hsl(220 7% 10.5%));
+    --mi-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --mi-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --mi-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --mi-border-focus: var(--shell-border-strong, hsl(220 14% 96% / 0.24));
+    --mi-ring: hsl(220 26% 74% / 0.16);
+    --mi-highlight: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      transparent
+    );
+    --mi-chip-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --mi-sheen: hsl(0 0% 100% / 0.26);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--mi-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input {
+    --mi-card: hsl(0 0% 100%);
+    --mi-well: hsl(220 18% 94.5%);
+    --mi-border: hsl(220 16% 86%);
+    --mi-border-focus: hsl(222 20% 62%);
+    --mi-ring: hsl(220 26% 48% / 0.14);
+    --mi-highlight: hsl(220 20% 94%);
+    --mi-chip-bg: hsl(0 0% 100%);
+    --mi-sheen: hsl(210 40% 98% / 0.85);
+  }
+
+  .thesa-mention-input__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-mention-input__label {
+    position: relative;
+    z-index: 1;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    color: var(--mi-fg);
+    user-select: none;
+  }
+
+  .thesa-mention-input__anchor {
+    position: relative;
+    z-index: 2;
+  }
+
+  .thesa-mention-input__well {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--radius-4, 10px);
+    background: var(--mi-well);
+    border: 1px solid var(--mi-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, ease-out),
+      background-color var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__well {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.045),
+      0 1px 2px hsl(220 24% 18% / 0.03);
+  }
+
+  .thesa-mention-input[data-state="focused"] .thesa-mention-input__well {
+    border-color: var(--mi-border-focus);
+    box-shadow:
+      0 0 0 4px var(--mi-ring),
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.4));
+  }
+
+  .thesa-mention-input__at {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-2, 6px);
+    background: color-mix(in srgb, var(--mi-fg) 8%, transparent);
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    color: var(--mi-muted);
+    flex-shrink: 0;
+    user-select: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      color var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-mention-input[data-open="true"] .thesa-mention-input__at {
+    background: var(--mi-fg);
+    color: var(--mi-bg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__at {
+    background: hsl(220 18% 93%);
+    color: hsl(222 14% 40%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input[data-open="true"] .thesa-mention-input__at {
+    background: hsl(222 20% 16%);
+    color: hsl(0 0% 100%);
+  }
+
+  .thesa-mention-input__field {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-sans, sans-serif);
+    font-size: var(--text-body-s, 0.875rem);
+    color: var(--mi-fg);
+    outline: none;
+  }
+
+  .thesa-mention-input__field::placeholder {
+    color: var(--mi-muted);
+    opacity: 0.78;
+  }
+
+  /* Detached floating porcelain / obsidian suggestion popover */
+  .thesa-mention-input__popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 5px;
+    border-radius: var(--radius-5, 12px);
+    background: var(--mi-card);
+    border: 1px solid var(--mi-border);
+    box-shadow: var(
+      --shadow-lg,
+      0 20px 44px -10px hsl(220 26% 1% / 0.75),
+      0 4px 12px hsl(220 20% 2% / 0.4)
+    );
+    transform-origin: top center;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__popover {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 88%);
+    box-shadow: var(
+      --shadow-lg,
+      0 14px 32px -8px hsl(220 24% 18% / 0.12),
+      0 2px 8px hsl(220 22% 18% / 0.05)
+    );
+  }
+
+  .thesa-mention-input__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: 210px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .thesa-mention-input__highlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    border-radius: var(--radius-3, 8px);
+    background: var(--mi-highlight);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-mention-input__option {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: var(--mi-fg);
+  }
+
+  .thesa-mention-input__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--mi-fg) 10%, var(--mi-well));
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: 0.02em;
+    color: var(--mi-fg);
+    flex-shrink: 0;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__avatar {
+    background: hsl(220 20% 92%);
+    color: hsl(222 20% 24%);
+  }
+
+  .thesa-mention-input__meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 1px;
+  }
+
+  .thesa-mention-input__name {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-mention-input__handle {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--mi-muted);
+  }
+
+  .thesa-mention-input__role {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--mi-fg) 6%, transparent);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--mi-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__role {
+    background: hsl(220 18% 94%);
+    color: hsl(222 12% 40%);
+  }
+
+  .thesa-mention-input__chips {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .thesa-mention-input__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 4px 0 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--mi-chip-bg);
+    border: 1px solid var(--mi-border);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.35));
+    overflow: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__chip {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 87%);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 24% 18% / 0.05));
+  }
+
+  .thesa-mention-input__chip-sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 46%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      var(--mi-sheen) 50%,
+      transparent 100%
+    );
+    transform: translate3d(-130%, 0, 0);
+    pointer-events: none;
+  }
+
+  .thesa-mention-input__chip-avatar {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--mi-fg) 12%, transparent);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.625rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    color: var(--mi-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-mention-input__chip-avatar {
+    background: hsl(220 20% 92%);
+    color: hsl(222 20% 22%);
+  }
+
+  .thesa-mention-input__chip-handle {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--mi-fg);
+  }
+
+  .thesa-mention-input__chip-remove {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: var(--mi-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, ease-out),
+      color var(--motion-press, 75ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-mention-input__chip-remove:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--mi-fg) 10%, transparent);
+    color: var(--mi-fg);
+  }
+
+  .thesa-mention-input__chip-remove:focus-visible {
+    outline: 2px solid var(--mi-fg);
+    outline-offset: 1px;
+  }
+
+  .thesa-mention-input[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-mention-input[data-disabled="true"] .thesa-mention-input__field,
+  .thesa-mention-input[data-disabled="true"] .thesa-mention-input__chip-remove {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-mention-input__well,
+    .thesa-mention-input__at,
+    .thesa-mention-input__chip-remove {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-mention-input__well,
+  [data-reduced-motion="true"] .thesa-mention-input__at,
+  [data-reduced-motion="true"] .thesa-mention-input__chip-remove {
+    transition: none;
+  }
+}

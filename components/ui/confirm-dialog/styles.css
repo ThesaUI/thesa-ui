@@ -1,0 +1,391 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-confirm-dialog {
+    --cd-surface: var(--card, hsl(220 7% 10.5%));
+    --cd-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --cd-backdrop: color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 66%, transparent);
+    --cd-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --cd-fg: var(--foreground, hsl(220 10% 94%));
+    --cd-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cd-accent: var(--foreground, hsl(220 10% 94%));
+    --cd-accent-text: var(--foreground, hsl(220 10% 94%));
+    --cd-confirm-bg: var(--foreground, hsl(220 10% 94%));
+    --cd-confirm-fg: var(--background, hsl(220 8% 6.5%));
+    --cd-radius: var(--radius-dialog, 22px);
+
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--cd-fg);
+  }
+
+  .thesa-confirm-dialog[data-tone="warning"] {
+    --cd-accent: var(--gold, hsl(38 72% 60%));
+    --cd-accent-text: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-confirm-dialog[data-tone="destructive"] {
+    --cd-accent: var(--destructive, hsl(0 72% 58%));
+    --cd-accent-text: var(--destructive-text, hsl(0 84% 76%));
+    --cd-confirm-bg: var(--destructive, hsl(0 72% 58%));
+    --cd-confirm-fg: hsl(0 0% 100%);
+  }
+
+  dialog.thesa-confirm-dialog {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  dialog.thesa-confirm-dialog[open] {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+
+  dialog.thesa-confirm-dialog::backdrop {
+    background: transparent;
+  }
+
+  .thesa-confirm-dialog--inline {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 296px;
+    padding: 12px;
+    border-radius: var(--radius-card, 20px);
+    background: var(--cd-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-confirm-dialog--inline[data-state="closed"] .thesa-confirm-dialog__panel {
+    pointer-events: none;
+  }
+
+  .thesa-confirm-dialog__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--cd-backdrop);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+  }
+
+  .thesa-confirm-dialog--inline .thesa-confirm-dialog__backdrop {
+    backdrop-filter: blur(2px);
+  }
+
+  .thesa-confirm-dialog[data-state="open"] .thesa-confirm-dialog__backdrop {
+    opacity: 1;
+  }
+
+  .thesa-confirm-dialog__panel {
+    position: relative;
+    z-index: 1;
+    width: min(420px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 20px 12px;
+    border-radius: var(--cd-radius);
+    background: var(--cd-surface);
+    border: 1px solid var(--cd-border);
+    box-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45)
+    );
+    opacity: 0;
+  }
+
+  .thesa-confirm-dialog[data-state="open"] .thesa-confirm-dialog__panel {
+    opacity: 1;
+  }
+
+  .thesa-confirm-dialog--inline .thesa-confirm-dialog__panel {
+    width: min(340px, 100%);
+    gap: 12px;
+    padding: 16px 16px 10px;
+    border-radius: var(--radius-card, 20px);
+  }
+
+  .thesa-confirm-dialog__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-confirm-dialog__head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .thesa-confirm-dialog__medallion-wrap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  .thesa-confirm-dialog__halo {
+    position: absolute;
+    inset: -10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--cd-accent) 42%, transparent) 0%,
+      color-mix(in srgb, var(--cd-accent) 14%, transparent) 50%,
+      transparent 74%
+    );
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .thesa-confirm-dialog__medallion {
+    position: relative;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    display: inline-grid;
+    place-items: center;
+    color: var(--cd-accent-text);
+    background: color-mix(in srgb, var(--cd-accent) 14%, var(--cd-surface));
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-confirm-dialog__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .thesa-confirm-dialog__title {
+    margin: 0;
+    font-size: var(--text-h3, 1.0625rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    color: var(--cd-fg);
+  }
+
+  .thesa-confirm-dialog__description {
+    margin: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    color: var(--cd-muted);
+  }
+
+  .thesa-confirm-dialog__gate {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .thesa-confirm-dialog__gate-label {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--cd-muted);
+  }
+
+  .thesa-confirm-dialog__gate-label strong {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-weight: 600;
+    color: var(--cd-fg);
+  }
+
+  .thesa-confirm-dialog__input {
+    height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-4, 10px);
+    background: var(--cd-well);
+    color: var(--cd-fg);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-body-s, 0.8125rem);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    outline: none;
+    transition: box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-confirm-dialog__input:focus-visible {
+    box-shadow:
+      var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.55)),
+      0 0 0 2px color-mix(in srgb, var(--cd-fg) 16%, transparent);
+  }
+
+  .thesa-confirm-dialog__tray {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 -8px;
+    padding: 10px 10px;
+    border-radius: var(--radius-4, 10px);
+    background: var(--cd-well);
+  }
+
+  .thesa-confirm-dialog__btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-confirm-dialog__btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .thesa-confirm-dialog__btn--cancel {
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--cd-fg);
+  }
+
+  .thesa-confirm-dialog__btn--cancel:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+  }
+
+  .thesa-confirm-dialog__btn--confirm {
+    background: var(--cd-confirm-bg);
+    color: var(--cd-confirm-fg);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-confirm-dialog__btn--confirm:hover:not(:disabled) {
+    box-shadow: var(--shadow-md, 0 10px 28px -6px hsl(220 24% 2% / 0.62));
+  }
+
+  .thesa-confirm-dialog__btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .thesa-confirm-dialog__btn:focus-visible {
+    outline: 2px solid var(--cd-fg);
+    outline-offset: 2px;
+  }
+
+  /* Light Mode: porcelain sheet, cool-silk wells, airy daylight halo (no muddy shadows) */
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog {
+    --cd-surface: hsl(0 0% 100%);
+    --cd-well: hsl(220 18% 95%);
+    --cd-backdrop: hsl(220 20% 97% / 0.58);
+    --cd-border: hsl(220 18% 18% / 0.075);
+    --cd-fg: hsl(222 18% 12%);
+    --cd-muted: hsl(220 10% 42%);
+    --cd-accent-text: hsl(222 18% 20%);
+    --cd-confirm-bg: hsl(222 18% 13%);
+    --cd-confirm-fg: hsl(0 0% 100%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog[data-tone="warning"] {
+    --cd-accent: hsl(36 82% 44%);
+    --cd-accent-text: hsl(32 78% 30%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog[data-tone="destructive"] {
+    --cd-accent: hsl(0 72% 50%);
+    --cd-accent-text: hsl(0 72% 40%);
+    --cd-confirm-bg: hsl(0 72% 48%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__panel {
+    box-shadow:
+      0 14px 32px -8px hsl(220 24% 18% / 0.1),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog--inline {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__medallion {
+    background: color-mix(in srgb, var(--cd-accent) 10%, hsl(0 0% 100%));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cd-accent) 20%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__halo {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--cd-accent) 26%, transparent) 0%,
+      color-mix(in srgb, var(--cd-accent) 8%, transparent) 52%,
+      transparent 76%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__btn--cancel {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__input {
+    background: hsl(0 0% 100%);
+    box-shadow: inset 0 0 0 1px hsl(220 16% 84%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-dialog__input:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.34),
+      0 0 0 3px hsl(220 26% 45% / 0.12);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-confirm-dialog__btn,
+    .thesa-confirm-dialog__input {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-confirm-dialog__btn,
+  [data-reduced-motion="true"] .thesa-confirm-dialog__input {
+    transition: none;
+  }
+}

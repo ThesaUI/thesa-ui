@@ -2,10 +2,27 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Switch. Colors come from tokens. Anime.js plays the trip; both resting positions are declared here,
-     so interrupted animations always end in the right place. */
+  /* Switch. Sculpted tonal orbital channel with single crisp edge mechanism. */
 
   .thesa-switch {
+    --sw-track-off: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --sw-track-on: var(--foreground, hsl(220 10% 94%));
+    --sw-edge-off: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --sw-edge-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 42%, transparent);
+    --sw-thumb-off: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 26%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --sw-thumb-on: var(--card, hsl(220 7% 10.5%));
+    --sw-channel-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, transparent);
+    --sw-mark-on: var(--card, hsl(220 7% 10.5%));
+    --sw-mark-off: var(--muted-foreground, hsl(220 7% 61%));
+
     position: relative;
     isolation: isolate;
     display: inline-block;
@@ -17,21 +34,36 @@
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--foreground) 12%, var(--background));
+    background: var(--sw-track-off);
     box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--foreground) 52%, transparent),
-      inset 0 2px 4px color-mix(in srgb, var(--foreground) 16%, transparent);
+      inset 0 0 0 1px var(--sw-edge-off),
+      inset 0 1px 2px hsl(220 24% 1% / 0.45);
     vertical-align: middle;
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .thesa-switch:not(:disabled):not([data-state="checked"]):hover {
+      box-shadow:
+        inset 0 0 0 1px var(--sw-edge-hover),
+        inset 0 1px 2px hsl(220 24% 1% / 0.4);
+    }
   }
 
   .thesa-switch[data-state="checked"] {
-    background: var(--foreground);
+    background: var(--sw-track-on);
     box-shadow:
-      inset 0 0 0 1px var(--foreground),
-      inset 0 2px 4px color-mix(in srgb, var(--background) 22%, transparent);
+      inset 0 1px 0 hsl(0 0% 100% / 0.32),
+      0 1px 3px hsl(220 24% 2% / 0.45);
+  }
+
+  .thesa-switch:focus {
+    outline: none;
   }
 
   .thesa-switch:focus-visible {
@@ -54,20 +86,19 @@
     border-radius: inherit;
   }
 
-  /* The shallow groove the thumb orbits through. */
+  /* The shallow groove the thumb glides along. */
   .thesa-switch__channel {
     inset: 13px 10px;
     z-index: -2;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+    background: var(--sw-channel-bg);
     overflow: hidden;
   }
 
   .thesa-switch__trail {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, var(--background));
-    transform-origin: left center;
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.65), transparent);
     opacity: 0;
   }
 
@@ -79,8 +110,9 @@
     width: 2px;
     height: 10px;
     border-radius: 2px;
-    background: var(--background);
+    background: var(--sw-mark-on);
     opacity: 0;
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out);
   }
 
   .thesa-switch__mark--off {
@@ -90,12 +122,13 @@
     box-sizing: border-box;
     width: 8px;
     height: 8px;
-    border: 2px solid var(--muted-foreground);
+    border: 2px solid var(--sw-mark-off);
     border-radius: 50%;
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out);
   }
 
   .thesa-switch[data-state="checked"] .thesa-switch__mark--on {
-    opacity: 1;
+    opacity: 0.85;
   }
 
   .thesa-switch[data-state="checked"] .thesa-switch__mark--off {
@@ -105,17 +138,26 @@
   .thesa-switch__thumb {
     top: 4px;
     left: 4px;
+    box-sizing: border-box;
     width: 24px;
     height: 24px;
+    border: 0;
     border-radius: 50%;
-    background: var(--muted-foreground);
+    background: var(--sw-thumb-off);
     box-shadow:
-      inset 0 1px 1px color-mix(in srgb, var(--background) 45%, transparent),
-      var(--shadow-md);
+      0 1px 3px hsl(220 24% 2% / 0.45),
+      inset 0 1px 0 hsl(0 0% 100% / 0.3);
+    transition:
+      background-color 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      scale var(--motion-press, 75ms) var(--ease-out);
   }
 
   .thesa-switch[data-state="checked"] .thesa-switch__thumb {
-    background: var(--background);
+    background: var(--sw-thumb-on);
+    box-shadow:
+      0 2px 5px hsl(220 24% 2% / 0.36),
+      inset 0 1px 0 hsl(0 0% 100% / 0.22);
     transform: translateX(24px);
   }
 
@@ -134,6 +176,65 @@
 
   .thesa-switch:disabled .thesa-switch__thumb {
     box-shadow: none;
+  }
+
+  /* Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-switch {
+    --sw-track-off: hsl(220 15% 86.5%);
+    --sw-track-on: hsl(222 20% 16%);
+    --sw-edge-off: hsl(220 14% 79%);
+    --sw-edge-hover: hsl(220 14% 70%);
+    --sw-thumb-off: var(--card, hsl(0 0% 100%));
+    --sw-thumb-on: var(--card, hsl(0 0% 100%));
+    --sw-channel-bg: hsl(220 18% 20% / 0.08);
+    --sw-mark-on: hsl(0 0% 100%);
+    --sw-mark-off: hsl(220 12% 48%);
+
+    box-shadow:
+      inset 0 0 0 1px var(--sw-edge-off),
+      inset 0 1px 2px hsl(220 20% 20% / 0.06);
+  }
+
+  @media (hover: hover) {
+    :is(.light, :where(:root:not(.dark))) .thesa-switch:not(:disabled):not([data-state="checked"]):hover {
+      background: hsl(220 15% 83%);
+      box-shadow:
+        inset 0 0 0 1px var(--sw-edge-hover),
+        inset 0 1px 2px hsl(220 20% 20% / 0.06);
+    }
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-switch[data-state="checked"] {
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.16),
+      0 1px 2px hsl(220 22% 18% / 0.1);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-switch__thumb {
+    box-shadow:
+      0 1px 3px hsl(220 20% 16% / 0.16),
+      0 0 0 1px hsl(220 18% 16% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-switch[data-state="checked"] .thesa-switch__thumb {
+    background: hsl(0 0% 100%);
+    box-shadow: 0 1px 3px hsl(220 20% 16% / 0.2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-switch,
+    .thesa-switch__thumb,
+    .thesa-switch__mark--on,
+    .thesa-switch__mark--off {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-switch,
+  [data-reduced-motion="true"] .thesa-switch__thumb,
+  [data-reduced-motion="true"] .thesa-switch__mark--on,
+  [data-reduced-motion="true"] .thesa-switch__mark--off {
+    transition: none;
   }
 
   @media (forced-colors: active) {

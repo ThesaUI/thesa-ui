@@ -7,6 +7,7 @@ export interface TabBox {
   width: number;
   top: number;
   height: number;
+  bleed?: number;
 }
 
 export interface ShiftingRailView {
@@ -24,67 +25,87 @@ const VERTEX = /* glsl */ `
   }
 `;
 
-// Coordinates: CSS pixels, origin at the canvas centre, y up.
+// 3D liquid-mercury luminous glass pill with elastic droplet metaball stretch and crisp fluid wake ripples.
 const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalfSize;
-  uniform float uX, uHalfW, uRailY, uTabH, uStretch, uTrail, uSplash, uFlow;
+  uniform float uBleed, uX, uHalfW, uCenterY, uTabH, uStretch, uTrail, uSplash, uFlow, uTone;
   uniform vec3 uInk, uShine;
-
-  float capsule(vec2 p, float halfLen, float r) {
-    p.x -= clamp(p.x, -halfLen, halfLen);
-    return length(p) - r;
-  }
 
   float roundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
 
+  // Smooth polynomial minimum for elastic liquid-mercury droplet fusion.
+  float smin(float a, float b, float k) {
+    float h = clamp(0.5 + 0.5 * (b - a) / max(k, 0.001), 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+  }
+
   void main() {
-    vec2 p = vPx - vec2(uX, uRailY);
-    float along = clamp(p.x / max(uHalfW, 1.0), -1.0, 1.0);
-    // The surface ripples while it moves and calms as it lands.
-    float wobble = sin(along * 5.0 + uFlow) * 2.2 * uStretch;
-    float thick = 2.8 + 2.4 * uStretch + 0.9 * cos(along * 1.5708);
-    float d = capsule(p - vec2(0.0, wobble), max(uHalfW - thick, 1.0), thick);
+    vec2 trackHalf = max(uHalfSize - vec2(uBleed), vec2(4.0));
+    float trackR = min(trackHalf.x, min(trackHalf.y, 10.0));
+    float trackD = roundBox(vPx, trackHalf, trackR);
+    float bleedLimit = max(uBleed - 0.8, 1.0);
+    float safeFade = smoothstep(bleedLimit, max(bleedLimit - 4.0, 0.0), trackD);
+    if (safeFade <= 0.002) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
 
-    // A drop trails behind and merges back into the strip.
-    float drop = capsule(vec2(p.x - uTrail, p.y), 4.0, mix(-14.0, 3.5, min(1.0, abs(uTrail) / 20.0)));
-    float h = clamp(0.5 + 0.5 * (drop - d) / 12.0, 0.0, 1.0);
-    float body = mix(drop, d, h) - 12.0 * h * (1.0 - h);
+    // 1. Elastic liquid-mercury droplet pill (main pill fused with trailing elastic droplet bulb).
+    vec2 p = vPx - vec2(uX, uCenterY);
+    float pinchY = 1.0 - 0.16 * uStretch;
+    float pillHalfH = max(6.0, (uTabH * 0.5 - 1.5) * pinchY);
+    float pillHalfW = max(10.0, uHalfW + uStretch * 5.0);
+    float pillR = min(pillHalfW, min(pillHalfH, 8.0));
 
-    float metal = 1.0 - smoothstep(-0.6, 0.8, body);
-    // Chrome banding: a bright reflection that slides with the flow.
-    float band = exp(-pow((p.y - wobble - thick * 0.35) * 0.9, 2.0)) * (0.5 + 0.4 * sin(p.x * 0.07 - uFlow));
-    vec3 color = mix(uInk, uShine, clamp(band, 0.0, 0.85));
+    float dMain = roundBox(p, vec2(pillHalfW, pillHalfH), pillR);
 
-    float halo = exp(-max(body, 0.0) / 6.0) * (0.24 + 0.2 * uStretch);
-    // A second, fainter rail floats below: the depth of the strip.
-    float echo = exp(-max(capsule(p - vec2(0.0, -10.0 + wobble * 0.4), uHalfW * 0.66, 0.8), 0.0) * 0.9) * 0.34;
+    // Trailing elastic mercury bulb that stretches behind while jumping between tabs.
+    float trailLen = clamp(uTrail, -80.0, 80.0);
+    vec2 tailP = p - vec2(trailLen * 0.52, 0.0);
+    float tailHalfW = max(5.0, pillHalfW * (0.42 + 0.34 * uStretch));
+    float tailHalfH = max(4.0, pillHalfH * (0.76 - 0.14 * uStretch));
+    float dTail = roundBox(tailP, vec2(tailHalfW, tailHalfH), min(tailHalfW, tailHalfH));
 
-    // Raised light behind the active label, spilling above the tab.
-    vec2 t = vec2(p.x, p.y - uTabH * 0.5);
-    float slab = roundBox(t, vec2(uHalfW, uTabH * 0.5 - 2.0), 10.0);
-    float lift = (1.0 - smoothstep(-1.0, 1.0, slab)) * 0.08 * (1.0 - smoothstep(0.0, uTabH, p.y));
+    float d = uStretch > 0.015 ? smin(dMain, dTail, 7.5 * uStretch + 1.5) : dMain;
+    float insidePill = 1.0 - smoothstep(-0.9, 0.75, d);
 
-    // Landing: two beads of light run out of both ends along the rail.
-    float live = step(0.001, uSplash) * (1.0 - uSplash);
-    float run = abs(p.x) - uHalfW - uSplash * 44.0;
-    float splash = exp(-run * run / 24.0 - p.y * p.y / 5.0) * live;
-    float ring = capsule(p, uHalfW, 3.0) - uSplash * 16.0;
-    float burst = exp(-ring * ring / 3.0) * live * 0.55;
+    // 3D curved mercury-glass specular shading (translucent interior so tab text stays razor-sharp).
+    float normY = clamp((p.y / max(pillHalfH, 1.0)) * 0.5 + 0.5, 0.0, 1.0);
+    float innerDepth = max(-d, 0.0);
+    float rim = exp(-pow(d / 1.35, 2.0));
+    float topSpecular = smoothstep(0.55, 1.0, normY) * exp(-innerDepth / 4.2) * insidePill;
+    float caustic = (0.5 + 0.5 * sin(p.x * 0.09 - uFlow * 2.2 + normY * 3.1)) * insidePill;
+    float domeFill = insidePill * (0.09 + 0.05 * caustic + 0.06 * smoothstep(0.15, 0.95, normY));
+    float mercuryPill = domeFill + topSpecular * 0.38 + rim * (0.46 + 0.24 * uStretch);
 
-    float glow = clamp(halo + echo + lift + splash + burst, 0.0, 1.0);
-    float alpha = metal + glow * (1.0 - metal);
-    vec2 edge = uHalfSize - abs(vPx);
-    alpha *= smoothstep(0.0, 14.0, min(edge.x, edge.y));
-    gl_FragColor = vec4(mix(uInk, color, metal), alpha);
+    // 2. Crisp fluid wake ripples along the pill track behind the traveling droplet.
+    float inTrack = 1.0 - smoothstep(-1.0, 1.2, trackD);
+    vec2 wakeP = p - vec2(trailLen * 0.75, 0.0);
+    float wakeR = length(vec2(wakeP.x * 0.65, wakeP.y * 1.25));
+    float wakeWave = pow(0.5 + 0.5 * sin(wakeR * 0.52 - uFlow * 3.8), 3.0);
+    float wakeEnv = exp(-pow(wakeP.x / max(pillHalfW * 1.15, 24.0), 2.0) - pow(wakeP.y / max(pillHalfH * 1.25, 12.0), 2.0));
+    float wakeRipples = wakeWave * wakeEnv * uStretch * inTrack * 0.42;
+
+    // 3. Expanding liquid landing ripple crest fading cleanly before the 10px bleed edge.
+    float splashLive = step(0.001, uSplash) * step(uSplash, 0.999);
+    float waveDist = mix(0.6, min(bleedLimit - 1.2, 8.2), 1.0 - pow(1.0 - uSplash, 2.1));
+    float splashRing = exp(-pow((d - waveDist) / mix(1.0, 1.85, uSplash), 2.0));
+    float splashFade = (1.0 - smoothstep(0.15, 1.0, uSplash)) * smoothstep(-0.5, 0.6, d);
+    float landingRipple = splashRing * splashFade * splashLive * 0.62;
+
+    float alpha = clamp((mercuryPill + wakeRipples + landingRipple) * safeFade * uTone, 0.0, 0.78);
+    float specMix = clamp(topSpecular * 0.65 + rim * 0.35 + landingRipple * 0.4, 0.0, 0.55);
+    vec3 color = mix(uInk, mix(uInk, vec3(1.0), 0.75), specMix * uTone);
+    gl_FragColor = vec4(color, alpha);
   }
 `;
 
-/** One effect instance on the shared stage; frames only while the strip is moving or splashing. */
+/** One effect instance on the shared stage; frames only while the liquid mercury pill is moving or settling. */
 export function createShiftingRailView(
   canvas: HTMLCanvasElement,
   reveal: number,
@@ -96,17 +117,20 @@ export function createShiftingRailView(
 
   const uniforms = {
     uHalfSize: { value: new THREE.Vector2(1, 1) },
+    uBleed: { value: 10 },
     uX: { value: 0 },
     uHalfW: { value: 0 },
-    uRailY: { value: 0 },
-    uTabH: { value: 44 },
+    uCenterY: { value: 0 },
+    uTabH: { value: 36 },
     uStretch: { value: 0 },
     uTrail: { value: 0 },
     uSplash: { value: 0 },
     uFlow: { value: 0 },
-    uInk: { value: new THREE.Vector3() },
-    uShine: { value: new THREE.Vector3() },
+    uTone: { value: 1 },
+    uInk: { value: new THREE.Vector3(1, 1, 1) },
+    uShine: { value: new THREE.Vector3(0, 0, 0) },
   };
+
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.ShaderMaterial({
@@ -131,12 +155,15 @@ export function createShiftingRailView(
   let moving = false;
 
   const goalX = (): number => (box ? box.left + box.width / 2 - width / 2 : 0);
-  const goalHalf = (): number => (box ? Math.max(8, box.width / 2 - 6) : 0);
+  const goalHalf = (): number => (box ? Math.max(10, box.width / 2 - 1) : 0);
 
   const place = (): void => {
     if (!box) return;
-    uniforms.uRailY.value = height / 2 - (box.top + box.height);
+    uniforms.uCenterY.value = height / 2 - (box.top + box.height / 2);
     uniforms.uTabH.value = box.height;
+    if (typeof box.bleed === "number") {
+      uniforms.uBleed.value = box.bleed;
+    }
   };
   const snap = (): void => {
     x = trail = goalX();
@@ -147,7 +174,7 @@ export function createShiftingRailView(
   const write = (): void => {
     uniforms.uX.value = x;
     uniforms.uHalfW.value = half;
-    uniforms.uStretch.value = Math.min(1, Math.abs(velocity) / 500);
+    uniforms.uStretch.value = Math.min(1, Math.abs(velocity) / 420);
     uniforms.uTrail.value = trail - x;
     uniforms.uSplash.value = splash < 1 ? splash : 0;
   };
@@ -156,18 +183,18 @@ export function createShiftingRailView(
     const dt = Math.min(32, rawDt || 16);
     const seconds = dt / 1000;
     const to = goalX();
-    // Underdamped spring: a small overshoot reads as liquid settling.
-    velocity += ((to - x) * 170 - velocity * 19) * seconds;
+    // Elastic mercury spring physics.
+    velocity += ((to - x) * 230 - velocity * 20) * seconds;
     x += velocity * seconds;
-    const squeeze = 1 - 0.58 * Math.min(1, Math.abs(to - x) / 70);
-    half += (goalHalf() * squeeze - half) * (1 - Math.exp(-dt / 55));
-    trail += (x - trail) * (1 - Math.exp(-dt / 110));
-    uniforms.uFlow.value += Math.abs(velocity) * seconds * 0.04;
-    if (moving && Math.abs(to - x) < 6) {
+    const squeeze = 1 - 0.14 * Math.min(1, Math.abs(to - x) / 85);
+    half += (goalHalf() * squeeze - half) * (1 - Math.exp(-dt / 52));
+    trail += (x - trail) * (1 - Math.exp(-dt / 95));
+    uniforms.uFlow.value += Math.abs(velocity) * seconds * 0.045;
+    if (moving && Math.abs(to - x) < 7) {
       moving = false;
       splash = 0;
     }
-    splash = Math.min(1, splash + dt / (reveal * 1.2));
+    splash = Math.min(1, splash + dt / (reveal * 1.05));
     const rest =
       !moving &&
       splash >= 1 &&
@@ -211,13 +238,20 @@ export function createShiftingRailView(
       if (first || !travel) {
         snap();
         splash = 1;
-      } else moving = true;
+      } else {
+        moving = true;
+      }
       write();
       view.invalidate();
     },
     colors(ink, shine) {
-      uniforms.uInk.value.set(ink[0] ?? 0, ink[1] ?? 0, ink[2] ?? 0);
+      const r = ink[0] ?? 1;
+      const g = ink[1] ?? 1;
+      const b = ink[2] ?? 1;
+      uniforms.uInk.value.set(r, g, b);
       uniforms.uShine.value.set(shine[0] ?? 0, shine[1] ?? 0, shine[2] ?? 0);
+      const luma = (r + g + b) / 3;
+      uniforms.uTone.value = luma < 0.45 ? 0.72 : 1;
       view.invalidate();
     },
     dispose() {

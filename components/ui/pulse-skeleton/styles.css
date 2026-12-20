@@ -1,0 +1,275 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-pulse-skeleton {
+    --ps-surface: var(--card, hsl(220 7% 10.5%));
+    --ps-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --ps-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ps-block: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ps-block-strong: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 12%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ps-shimmer-soft: hsl(220 26% 96% / 0.045);
+    --ps-shimmer-peak: hsl(220 28% 100% / 0.13);
+    --ps-radius: var(--radius-card, 20px);
+    --ps-well-radius: var(--radius-card-well, 14px);
+
+    position: relative;
+    width: 100%;
+    border-radius: var(--ps-radius);
+    background: var(--ps-surface);
+    border: 1px solid var(--ps-border);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .thesa-pulse-skeleton__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-pulse-skeleton__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .thesa-pulse-skeleton__surface {
+    position: relative;
+    z-index: 1;
+    padding: 16px;
+  }
+
+  .thesa-pulse-skeleton__block {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-3, 8px);
+    background: var(--ps-block);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-pulse-skeleton__shimmer {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 58%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-140%, 0, 0);
+    background: linear-gradient(
+      106deg,
+      transparent 0%,
+      transparent 20%,
+      var(--ps-shimmer-soft) 38%,
+      var(--ps-shimmer-peak) 50%,
+      var(--ps-shimmer-soft) 62%,
+      transparent 80%,
+      transparent 100%
+    );
+  }
+
+  .thesa-pulse-skeleton[data-state="loading"] .thesa-pulse-skeleton__shimmer {
+    will-change: transform;
+  }
+
+  /* Card preset */
+  .thesa-pulse-skeleton__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .thesa-pulse-skeleton__media {
+    width: 100%;
+    height: 124px;
+    border-radius: var(--ps-well-radius);
+    background: var(--ps-block-strong);
+  }
+
+  .thesa-pulse-skeleton__meta-row,
+  .thesa-pulse-skeleton__footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-pulse-skeleton__footer-row {
+    padding-top: 2px;
+  }
+
+  .thesa-pulse-skeleton__pill {
+    height: 18px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+  }
+
+  .thesa-pulse-skeleton__chip {
+    height: 26px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--ps-block-strong);
+  }
+
+  .thesa-pulse-skeleton__title {
+    height: 16px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--ps-block-strong);
+  }
+
+  .thesa-pulse-skeleton__lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .thesa-pulse-skeleton__line {
+    height: 11px;
+    border-radius: var(--radius-2, 6px);
+  }
+
+  .thesa-pulse-skeleton__line-strong {
+    height: 13px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--ps-block-strong);
+  }
+
+  /* List preset */
+  .thesa-pulse-skeleton__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .thesa-pulse-skeleton__list-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--ps-well-radius);
+    background: var(--ps-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-pulse-skeleton__avatar-sm {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    flex-shrink: 0;
+    background: var(--ps-block-strong);
+  }
+
+  .thesa-pulse-skeleton__list-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* Profile preset */
+  .thesa-pulse-skeleton__profile {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .thesa-pulse-skeleton__profile-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .thesa-pulse-skeleton__avatar-lg {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    flex-shrink: 0;
+    background: var(--ps-block-strong);
+  }
+
+  .thesa-pulse-skeleton__profile-id {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Text preset */
+  .thesa-pulse-skeleton__text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Light Mode: porcelain white surface, cool-silk recessed wells, pearlescent wave */
+  :is(.light, :where(:root:not(.dark))) .thesa-pulse-skeleton {
+    --ps-surface: hsl(0 0% 100%);
+    --ps-border: hsl(220 18% 18% / 0.08);
+    --ps-well: hsl(220 20% 96%);
+    --ps-block: hsl(220 18% 91.5%);
+    --ps-block-strong: hsl(220 18% 87.5%);
+    --ps-shimmer-soft: hsl(220 40% 99% / 0.45);
+    --ps-shimmer-peak: hsl(0 0% 100% / 0.92);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-pulse-skeleton__block {
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 24% / 0.06),
+      inset 0 0 0 1px hsl(220 20% 18% / 0.045);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-pulse-skeleton__list-row {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-pulse-skeleton__shimmer {
+      display: none;
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-pulse-skeleton__shimmer {
+    display: none;
+    will-change: auto;
+  }
+}

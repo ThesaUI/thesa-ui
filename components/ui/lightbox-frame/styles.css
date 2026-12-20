@@ -1,0 +1,467 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-lightbox-frame {
+    --lf-surface: var(--card, hsl(220 7% 10.5%));
+    --lf-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --lf-backdrop: color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 74%, transparent);
+    --lf-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --lf-fg: var(--foreground, hsl(220 10% 94%));
+    --lf-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --lf-glass: color-mix(in srgb, var(--card, hsl(220 7% 10.5%)) 78%, transparent);
+    --lf-sheen: linear-gradient(
+      112deg,
+      transparent 16%,
+      hsl(220 30% 98% / 0.08) 36%,
+      hsl(0 0% 100% / 0.28) 50%,
+      hsl(220 30% 98% / 0.08) 64%,
+      transparent 84%
+    );
+    --lf-indicator-thumb: var(--foreground, hsl(220 10% 94%));
+    --lf-indicator-glow: hsl(0 0% 100% / 0.36);
+    --lf-radius: var(--radius-dialog, 22px);
+
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--lf-fg);
+  }
+
+  dialog.thesa-lightbox-frame {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  dialog.thesa-lightbox-frame[open] {
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+
+  dialog.thesa-lightbox-frame::backdrop {
+    background: transparent;
+  }
+
+  .thesa-lightbox-frame--inline {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 10px;
+    border-radius: var(--radius-card, 20px);
+    background: var(--lf-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-lightbox-frame__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--lf-backdrop);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+  }
+
+  .thesa-lightbox-frame--inline .thesa-lightbox-frame__backdrop {
+    display: none;
+  }
+
+  .thesa-lightbox-frame[data-state="open"] .thesa-lightbox-frame__backdrop {
+    opacity: 1;
+  }
+
+  .thesa-lightbox-frame__frame {
+    position: relative;
+    z-index: 1;
+    width: min(760px, calc(100vw - 40px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--lf-radius);
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-border);
+    box-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45)
+    );
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-lightbox-frame[data-state="open"] .thesa-lightbox-frame__frame {
+    opacity: 1;
+  }
+
+  .thesa-lightbox-frame--inline .thesa-lightbox-frame__frame {
+    width: 100%;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-5, 12px);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-lightbox-frame__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-lightbox-frame__topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 28px;
+  }
+
+  .thesa-lightbox-frame__counter {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--lf-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--lf-muted);
+    will-change: transform;
+  }
+
+  .thesa-lightbox-frame__close,
+  .thesa-lightbox-frame__nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--lf-border);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--lf-glass);
+    color: var(--lf-fg);
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-panel, 180ms) cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .thesa-lightbox-frame__close {
+    width: 28px;
+    height: 28px;
+  }
+
+  .thesa-lightbox-frame__close:hover,
+  .thesa-lightbox-frame__nav:hover {
+    background: var(--lf-surface);
+    box-shadow: var(--shadow-md, 0 10px 28px -6px hsl(220 24% 2% / 0.62));
+    transform: scale(1.06);
+  }
+
+  .thesa-lightbox-frame__close:active,
+  .thesa-lightbox-frame__nav:active {
+    transform: scale(0.92);
+  }
+
+  .thesa-lightbox-frame__close:focus-visible,
+  .thesa-lightbox-frame__nav:focus-visible,
+  .thesa-lightbox-frame__indicator:focus-visible {
+    outline: 2px solid var(--lf-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-lightbox-frame__stage {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .thesa-lightbox-frame__nav {
+    width: 36px;
+    height: 36px;
+  }
+
+  .thesa-lightbox-frame__nav svg {
+    transition: transform var(--motion-panel, 180ms) cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .thesa-lightbox-frame__nav--prev:hover svg {
+    transform: translateX(-2.5px);
+  }
+
+  .thesa-lightbox-frame__nav--next:hover svg {
+    transform: translateX(2.5px);
+  }
+
+  .thesa-lightbox-frame__viewport {
+    position: relative;
+    min-width: 0;
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--lf-well);
+    overflow: hidden;
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-lightbox-frame__slide {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-card-well, 14px);
+    overflow: hidden;
+    will-change: transform, opacity;
+  }
+
+  /* Silky diagonal glass sheen sweep on aperture reveal & slide switch */
+  .thesa-lightbox-frame__sheen {
+    position: absolute;
+    inset: -24% -38%;
+    z-index: 3;
+    pointer-events: none;
+    background: var(--lf-sheen);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-lightbox-frame--inline .thesa-lightbox-frame__stage {
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 8px;
+  }
+
+  .thesa-lightbox-frame--inline .thesa-lightbox-frame__nav {
+    width: 30px;
+    height: 30px;
+  }
+
+  .thesa-lightbox-frame__footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .thesa-lightbox-frame__caption {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    max-width: 100%;
+    padding: 7px 15px;
+    border: 1px solid var(--lf-border);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--lf-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    will-change: transform, opacity;
+  }
+
+  .thesa-lightbox-frame__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .thesa-lightbox-frame__caption-text {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--lf-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Interactive bottom indicator pill bar with spring-gliding luminous active pill */
+  .thesa-lightbox-frame__indicators {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--lf-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-lightbox-frame__indicator-thumb {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: 16px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--lf-indicator-thumb);
+    box-shadow: 0 0 10px var(--lf-indicator-glow);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width;
+  }
+
+  .thesa-lightbox-frame__indicator {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    cursor: pointer;
+    transition: width var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-lightbox-frame__indicator[data-active="true"] {
+    width: 28px;
+  }
+
+  .thesa-lightbox-frame__indicator-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--lf-fg) 32%, transparent);
+    transition:
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-lightbox-frame__indicator:hover .thesa-lightbox-frame__indicator-dot {
+    background: color-mix(in srgb, var(--lf-fg) 68%, transparent);
+    transform: scale(1.25);
+  }
+
+  .thesa-lightbox-frame__indicator[data-active="true"] .thesa-lightbox-frame__indicator-dot {
+    opacity: 0;
+  }
+
+  /* Light Mode: porcelain frame, silk viewport well, frosted white caption glass */
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame {
+    --lf-surface: hsl(0 0% 100%);
+    --lf-well: hsl(220 18% 94.5%);
+    --lf-backdrop: hsl(220 20% 97% / 0.66);
+    --lf-border: hsl(220 18% 18% / 0.08);
+    --lf-fg: hsl(222 18% 12%);
+    --lf-muted: hsl(220 10% 42%);
+    --lf-glass: hsl(0 0% 100% / 0.86);
+    --lf-sheen: linear-gradient(
+      112deg,
+      transparent 16%,
+      hsl(0 0% 100% / 0.26) 38%,
+      hsl(0 0% 100% / 0.72) 50%,
+      hsl(220 34% 96% / 0.26) 62%,
+      transparent 84%
+    );
+    --lf-indicator-thumb: hsl(222 24% 18%);
+    --lf-indicator-glow: hsl(222 40% 34% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__frame {
+    box-shadow:
+      0 14px 32px -8px hsl(220 24% 18% / 0.1),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame--inline {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame--inline .thesa-lightbox-frame__frame {
+    box-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__counter,
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__indicators {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.07), inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__viewport {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.08), inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__close,
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__nav,
+  :is(.light, :where(:root:not(.dark))) .thesa-lightbox-frame__caption {
+    box-shadow:
+      0 1px 3px hsl(220 22% 18% / 0.07),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-lightbox-frame__close,
+    .thesa-lightbox-frame__nav,
+    .thesa-lightbox-frame__nav svg,
+    .thesa-lightbox-frame__indicator,
+    .thesa-lightbox-frame__indicator-dot {
+      transition: none;
+    }
+
+    .thesa-lightbox-frame__frame,
+    .thesa-lightbox-frame__slide,
+    .thesa-lightbox-frame__sheen,
+    .thesa-lightbox-frame__caption,
+    .thesa-lightbox-frame__counter,
+    .thesa-lightbox-frame__indicator-thumb {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-lightbox-frame__close,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__nav,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__nav svg,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__indicator,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__indicator-dot {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-lightbox-frame__frame,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__slide,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__sheen,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__caption,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__counter,
+  [data-reduced-motion="true"] .thesa-lightbox-frame__indicator-thumb {
+    will-change: auto;
+  }
+}

@@ -1,0 +1,382 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-file-drop {
+    --fd-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --fd-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 6.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --fd-elevated: var(--card, hsl(220 7% 10.5%));
+    --fd-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --fd-border-active: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 34%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --fd-spotlight: radial-gradient(
+      200px circle at var(--fd-mx, 50%) var(--fd-my, 35%),
+      hsl(220 20% 100% / 0.085),
+      transparent 72%
+    );
+    --fd-halo-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 44%, transparent);
+    --fd-halo-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --fd-medallion-bg: var(--card, hsl(220 7% 10.5%));
+    --fd-pill-bg: var(--card, hsl(220 7% 10.5%));
+    --fd-progress-fill: var(--success, hsl(152 56% 46%));
+    --fd-fg: var(--foreground, hsl(220 10% 94%));
+    --fd-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --fd-radius: var(--radius-6, 16px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--fd-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop {
+    --fd-well: hsl(220 18% 94.5%);
+    --fd-well-hover: hsl(220 18% 96.5%);
+    --fd-elevated: hsl(0 0% 100%);
+    --fd-border: hsl(220 16% 86%);
+    --fd-border-active: hsl(222 22% 18% / 0.28);
+    --fd-spotlight: radial-gradient(
+      210px circle at var(--fd-mx, 50%) var(--fd-my, 35%),
+      hsl(220 42% 62% / 0.13),
+      transparent 70%
+    );
+    --fd-halo-core: hsl(222 22% 18% / 0.28);
+    --fd-halo-aura: hsl(220 26% 48% / 0.14);
+    --fd-medallion-bg: hsl(0 0% 100%);
+    --fd-pill-bg: hsl(0 0% 100%);
+    --fd-progress-fill: var(--success, hsl(152 60% 36%));
+  }
+
+  .thesa-file-drop__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-file-drop__label {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--fd-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-file-drop__limit {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fd-muted);
+  }
+
+  .thesa-file-drop__surface {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 132px;
+    padding: 20px 18px;
+    border-radius: var(--fd-radius);
+    background: var(--fd-well);
+    border: 1px solid var(--fd-border);
+    box-shadow: var(--shadow-inset);
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    overflow: visible;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop__surface {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-file-drop[data-disabled="false"] .thesa-file-drop__surface:hover {
+    background: var(--fd-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop[data-disabled="false"] .thesa-file-drop__surface:hover {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-file-drop__surface:focus-visible {
+    background: var(--fd-elevated);
+    border-color: var(--fd-border-active);
+    box-shadow: 0 0 0 3.5px var(--fd-halo-aura);
+  }
+
+  .thesa-file-drop[data-dragging="true"] .thesa-file-drop__surface {
+    background: var(--fd-elevated);
+    border-color: var(--fd-border-active);
+    box-shadow: var(--shadow-md);
+  }
+
+  .thesa-file-drop[data-disabled="true"] .thesa-file-drop__surface {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-file-drop__halo {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--fd-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.98);
+    box-shadow:
+      0 0 0 1.5px var(--fd-halo-core),
+      0 0 0 5px var(--fd-halo-aura),
+      0 10px 28px -8px var(--fd-halo-aura);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop__halo {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.24),
+      0 0 0 4px hsl(220 26% 48% / 0.14),
+      0 10px 24px -8px hsl(220 28% 40% / 0.12);
+  }
+
+  .thesa-file-drop__spotlight {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--fd-spotlight);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-file-drop[data-disabled="false"] .thesa-file-drop__surface:hover .thesa-file-drop__spotlight,
+  .thesa-file-drop[data-dragging="true"] .thesa-file-drop__spotlight {
+    opacity: 1;
+  }
+
+  .thesa-file-drop__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-file-drop__native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .thesa-file-drop__medallion {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--fd-medallion-bg);
+    border: 1px solid var(--fd-border);
+    box-shadow: var(--shadow-sm);
+    color: var(--fd-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop__medallion {
+    border-color: hsl(220 16% 86%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-file-drop__arrow {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .thesa-file-drop__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-file-drop__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--fd-fg);
+  }
+
+  .thesa-file-drop__hint {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--fd-muted);
+  }
+
+  .thesa-file-drop__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thesa-file-drop__pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-5, 12px);
+    background: var(--fd-pill-bg);
+    border: 1px solid var(--fd-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop__pill {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 88%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-file-drop__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--fd-well);
+    border: 1px solid var(--fd-border);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--fd-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-file-drop__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .thesa-file-drop__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-file-drop__name {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--fd-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-file-drop__size {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--fd-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-file-drop__progress-track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--fd-well);
+    overflow: hidden;
+  }
+
+  .thesa-file-drop__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--fd-progress-fill);
+  }
+
+  .thesa-file-drop__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: var(--fd-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-file-drop__remove:hover {
+    transform: rotate(90deg);
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--fd-fg);
+    border-color: var(--fd-border);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-file-drop__remove:hover {
+    background: hsl(220 18% 93%);
+    border-color: hsl(220 16% 84%);
+  }
+
+  .thesa-file-drop__remove:focus-visible {
+    outline: 2px solid var(--fd-halo-core);
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-file-drop__surface,
+    .thesa-file-drop__spotlight,
+    .thesa-file-drop__remove {
+      transition: none;
+    }
+
+    .thesa-file-drop__remove:hover {
+      transform: none;
+    }
+  }
+}

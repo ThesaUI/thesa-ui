@@ -11,11 +11,11 @@ export interface EnergyInput {
 export interface EnergyCoreView {
   /** Current host attributes plus hover/focus. Always the source of truth for the resting look. */
   apply(input: EnergyInput): void;
-  /** Pointer position inside the button, -1..1 on both axes (y up). Moves the highlight only. */
+  /** Pointer position inside the button, -1..1 on both axes (y up). */
   point(x: number, y: number): void;
-  /** Sizes in CSS pixels: how far the canvas extends past the button, and the button's corner radius. */
+  /** Sizes in CSS pixels: bleed around the button and corner radius. */
   shape(bleed: number, radius: number): void;
-  colors(halo: readonly number[]): void;
+  colors(outer: readonly number[], inner: readonly number[]): void;
   dispose(): void;
 }
 
@@ -31,76 +31,123 @@ const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalf, uPointer;
-  uniform float uRadius, uEnergy, uCompress, uHead, uTrace, uRing, uRipple, uTwin, uBleed;
-  uniform vec3 uHalo;
+  uniform float uRadius, uBleed, uEnergy, uCompress, uHeadA, uHeadB, uComet, uTwin, uWave, uToneOuter, uToneInner;
+  uniform vec3 uOuter, uInner;
+
+  const float PI = 3.14159265359;
+  const float HALF_PI = 1.57079632679;
 
   float roundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
 
-  // Position along the outline, 0..1 clockwise, so the travelling light keeps a constant speed.
-  float along(vec2 p, vec2 s, float r) {
-    vec2 c = clamp(p, -s, s);
-    vec2 n = p - c;
-    if (dot(n, n) < 1e-4) {
-      vec2 e = s - abs(p);
-      n = e.x < e.y ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.y));
+  // Constant-speed normalized arc-length parameter [0, 1) clockwise around the rounded-box contour.
+  float contourParam(vec2 p, vec2 b, float r) {
+    vec2 s = max(b - r, vec2(0.0));
+    float topLen = 2.0 * s.x;
+    float sideLen = 2.0 * s.y;
+    float arcLen = HALF_PI * r;
+    float perim = max(2.0 * topLen + 2.0 * sideLen + 4.0 * arcLen, 1.0);
+
+    float dist = 0.0;
+    if (p.y >= s.y && abs(p.x) <= s.x) {
+      // Top straight edge: left -> right
+      dist = p.x + s.x;
+    } else if (p.x > s.x && p.y > s.y) {
+      // Top-right arc: angle HALF_PI -> 0
+      vec2 c = p - vec2(s.x, s.y);
+      float a = clamp(atan(c.y, c.x), 0.0, HALF_PI);
+      dist = topLen + (HALF_PI - a) * r;
+    } else if (p.x >= s.x && abs(p.y) <= s.y) {
+      // Right straight edge: top -> bottom
+      dist = topLen + arcLen + (s.y - p.y);
+    } else if (p.x > s.x && p.y < -s.y) {
+      // Bottom-right arc: angle 0 -> -HALF_PI
+      vec2 c = p - vec2(s.x, -s.y);
+      float a = clamp(atan(c.y, c.x), -HALF_PI, 0.0);
+      dist = topLen + arcLen + sideLen + (-a) * r;
+    } else if (p.y <= -s.y && abs(p.x) <= s.x) {
+      // Bottom straight edge: right -> left
+      dist = topLen + 2.0 * arcLen + sideLen + (s.x - p.x);
+    } else if (p.x < -s.x && p.y < -s.y) {
+      // Bottom-left arc: angle -HALF_PI -> -PI
+      vec2 c = p - vec2(-s.x, -s.y);
+      float a = atan(c.y, c.x);
+      float delta = clamp(-HALF_PI - a, 0.0, HALF_PI);
+      dist = 2.0 * topLen + 2.0 * arcLen + sideLen + delta * r;
+    } else if (p.x <= -s.x && abs(p.y) <= s.y) {
+      // Left straight edge: bottom -> top
+      dist = 2.0 * topLen + 3.0 * arcLen + sideLen + (p.y + s.y);
+    } else {
+      // Top-left arc: angle PI -> HALF_PI
+      vec2 c = p - vec2(-s.x, s.y);
+      float a = atan(c.y, c.x);
+      float delta = clamp(PI - a, 0.0, HALF_PI);
+      dist = 2.0 * topLen + 3.0 * arcLen + 2.0 * sideLen + delta * r;
     }
-    float arc = r * 1.5707963;
-    float total = 4.0 * (s.x + s.y) + 4.0 * arc;
-    bool flatX = abs(n.x) < 1e-3;
-    bool flatY = abs(n.y) < 1e-3;
-    float d;
-    if (flatX && n.y > 0.0) d = c.x + s.x;
-    else if (n.x > 0.0 && n.y > 0.0 && !flatY) d = 2.0 * s.x + atan(n.x, n.y) * r;
-    else if (flatY && n.x > 0.0) d = 2.0 * s.x + arc + (s.y - c.y);
-    else if (n.x > 0.0 && n.y < 0.0) d = 2.0 * s.x + arc + 2.0 * s.y + atan(-n.y, n.x) * r;
-    else if (flatX) d = 2.0 * s.x + 2.0 * arc + 2.0 * s.y + (s.x - c.x);
-    else if (n.x < 0.0 && n.y < 0.0 && !flatY) d = 4.0 * s.x + 2.0 * arc + 2.0 * s.y + atan(-n.x, -n.y) * r;
-    else if (flatY) d = 4.0 * s.x + 3.0 * arc + 2.0 * s.y + (c.y + s.y);
-    else d = 4.0 * s.x + 3.0 * arc + 4.0 * s.y + atan(n.y, -n.x) * r;
-    return d / total;
+    return fract(dist / perim);
   }
 
-  // Comet profile: soft head, long tail, no hard edge anywhere on the loop.
-  float comet(float behind, float decay) {
-    return exp(-behind * decay) * smoothstep(0.0, 0.06, behind) + exp(-(1.0 - behind) * 60.0) * (1.0 - smoothstep(0.0, 0.06, behind));
+  // Anti-aliased orbital comet along contour parameter s with silky tapered tail.
+  float cometArc(float s, float head, float dir, float tailLen, float d) {
+    // Distance behind the leading head along travel direction.
+    float behind = fract((head - s) * dir);
+    float tailMask = smoothstep(tailLen, 0.0, behind);
+    float tailProfile = pow(tailMask, 1.85);
+    // Crisp anti-aliased leading nose so the head has zero harsh step.
+    float nose = exp(-pow(min(behind, 1.0 - behind) * 28.0, 2.0));
+
+    // Tight orbital core right along the outside edge (d ~ 0.9px) + soft bloom halo.
+    float radialOffset = d - 0.95;
+    float coreWidth = mix(0.65, 1.45, tailProfile);
+    float core = exp(-pow(radialOffset / coreWidth, 2.0));
+    float halo = exp(-pow((d - 1.4) / 3.8, 2.0)) * 0.32;
+
+    float outside = smoothstep(-0.6, 0.55, d);
+    return (core * (0.42 * tailProfile + 0.68 * nose) + halo * (tailProfile + 0.4 * nose)) * outside;
   }
 
   void main() {
     float d = roundBox(vPx, uHalf, uRadius);
-    // Everything lives outside the shell and dies out before the canvas edge.
-    float outside = smoothstep(-0.5, 1.0, d);
-    float fade = 1.0 - smoothstep(uBleed * 0.55, uBleed - 1.0, d);
-    float u = along(vPx, uHalf - uRadius, uRadius);
-    float away = max(d, 0.0);
+    float bleedLimit = max(uBleed - 1.0, 1.0);
+    float safeFade = smoothstep(bleedLimit, bleedLimit - 4.2, d);
 
-    // Corona hugging the outline, leaning towards the pointer.
-    float lean = 0.7 + 0.5 * smoothstep(1.4, 0.0, distance(vPx / uHalf, uPointer));
-    float corona = exp(-away / (3.0 + 7.0 * uEnergy)) * (0.1 + 0.6 * uEnergy * uEnergy) * lean;
+    // 1. Orbital light comet racing smoothly around the pill contour (twin counter-rotating on loading).
+    float s = contourParam(vPx, uHalf, uRadius);
+    float cometA = cometArc(s, uHeadA, 1.0, 0.30, d);
+    float cometB = cometArc(s, uHeadB, -1.0, 0.26, d) * uTwin;
+    float orbit = (cometA + cometB) * uComet * safeFade;
 
-    // Travelling light with a tail; loading carries a second, fainter one opposite.
-    float behind = fract(uHead - u);
-    float tail = comet(behind, 6.0) + uTwin * 0.6 * comet(fract(uHead + 0.5 - u), 8.0);
-    float trace = (exp(-abs(d - 4.0) * 0.8) + exp(-abs(d - 4.0) / 6.0) * 0.5) * tail * uTrace;
+    // 2. Crisp expanding liquid shockwave on click / success fading cleanly to 0.0 before 15px.
+    float waveLive = step(0.001, uWave) * step(uWave, 0.999);
+    float ang = atan(vPx.y, vPx.x);
+    float liquidRipple = sin(ang * 4.0 + uWave * 7.0) * 0.42 + cos(ang * 3.0 - uWave * 5.0) * 0.28;
+    float wavePos = mix(0.6, min(bleedLimit - 1.6, 13.4), 1.0 - pow(1.0 - uWave, 2.2));
+    float waveWidth = mix(1.05, 2.15, uWave);
+    float waveBand = exp(-pow((d - (wavePos + liquidRipple * uWave)) / waveWidth, 2.0));
+    float waveFade = (1.0 - smoothstep(0.18, 1.0, uWave)) * smoothstep(-0.4, 0.7, d);
+    float shockwave = waveBand * waveFade * waveLive * safeFade * 0.78;
 
-    // Two energy shells around the button, drawn in when pressed, broken into slow arcs.
-    float pull = 1.0 - 0.55 * uCompress;
-    float lit = smoothstep(0.45, 1.0, uEnergy);
-    float arcsA = 0.25 + 0.75 * pow(0.5 + 0.5 * cos((u * 2.0 - uHead) * 6.2831853), 3.0);
-    float arcsB = 0.25 + 0.75 * pow(0.5 + 0.5 * cos((u * 3.0 + uHead) * 6.2831853), 3.0);
-    float shells = lit * (exp(-abs(d - 6.0 * pull) * 1.3) * 0.55 * arcsA + exp(-abs(d - 12.0 * pull) * 1.3) * 0.3 * arcsB);
+    // 3. Inward magnetic glow compression on press (strictly interior to the pill face).
+    float inside = 1.0 - smoothstep(-0.8, 0.45, d);
+    vec2 uv = vPx / max(uHalf, vec2(1.0));
+    vec2 delta = uv - uPointer * 0.65;
+    float focusSpot = exp(-dot(delta * vec2(0.85, 1.15), delta * vec2(0.85, 1.15)) * 2.4);
+    float innerPinch = exp(-max(-d, 0.0) / 5.5) * uCompress * 0.26;
+    float innerGlow = (focusSpot * (0.04 + 0.09 * uEnergy + 0.16 * uCompress) + innerPinch) * inside;
 
-    // Success closes one full ring.
-    float ring = (exp(-abs(d - 5.0) * 1.1) + exp(-abs(d - 5.0) / 4.0) * 0.3) * uRing;
+    float outerAlpha = clamp((orbit * 0.92 + shockwave) * uToneOuter, 0.0, 0.96);
+    float innerAlpha = clamp(innerGlow * uToneInner, 0.0, 0.34);
 
-    // Press and success send a wave outwards in the shape of the button.
-    float wave = d - uRipple * uBleed * 0.85;
-    float ripple = exp(-wave * wave / 8.0) * (1.0 - uRipple) * step(0.001, uRipple);
+    float totalAlpha = clamp(outerAlpha + innerAlpha, 0.0, 0.96);
+    if (totalAlpha <= 0.002) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
 
-    float alpha = clamp(corona + trace + shells + ring + ripple * 0.8, 0.0, 1.0) * outside * fade;
-    gl_FragColor = vec4(uHalo, alpha);
+    vec3 color = (uOuter * outerAlpha + uInner * innerAlpha) / max(outerAlpha + innerAlpha, 0.001);
+    gl_FragColor = vec4(color, totalAlpha);
   }
 `;
 
@@ -110,8 +157,8 @@ const approach = (from: number, to: number, dt: number, tau: number): number => 
 };
 
 /**
- * One effect instance on the shared stage. Frames are requested only while something is moving; at rest
- * (idle, hover held, success, disabled) the last frame stays on the canvas.
+ * One effect instance on the shared stage. Frames are requested only while something is moving;
+ * at rest (idle, disabled) the last frame stays cleanly on the canvas.
  */
 export function createEnergyCoreView(
   canvas: HTMLCanvasElement,
@@ -126,16 +173,20 @@ export function createEnergyCoreView(
     uHalf: { value: new THREE.Vector2(1, 1) },
     uPointer: { value: new THREE.Vector2(0, 0) },
     uRadius: { value: 1 },
-    uEnergy: { value: 0.45 },
+    uBleed: { value: 16 },
+    uEnergy: { value: 0 },
     uCompress: { value: 0 },
-    uHead: { value: 0 },
-    uTrace: { value: 0 },
-    uRing: { value: 0 },
-    uRipple: { value: 0 },
+    uHeadA: { value: 0 },
+    uHeadB: { value: 0.5 },
+    uComet: { value: 0 },
     uTwin: { value: 0 },
-    uBleed: { value: 1 },
-    uHalo: { value: new THREE.Vector3() },
+    uWave: { value: 0 },
+    uToneOuter: { value: 1 },
+    uToneInner: { value: 1 },
+    uOuter: { value: new THREE.Vector3(1, 1, 1) },
+    uInner: { value: new THREE.Vector3(0, 0, 0) },
   };
+
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.ShaderMaterial({
@@ -150,30 +201,27 @@ export function createEnergyCoreView(
   scene.add(surface);
 
   let input: EnergyInput = { state: "idle", hover: false, pressed: false, disabled: false };
-  let bleed = 0;
+  let bleed = 16;
   let radius = 999;
   let width = 0;
   let height = 0;
   const target = new THREE.Vector2(0, 0);
-  // One-shot progress values, 0..1; 1 means finished.
-  let sweep = 1;
-  let ripple = 1;
-  let burst = 1;
-  // Spring for the press: compress quickly, return with a small overshoot.
+
+  let energy = 0;
+  let cometVis = 0;
+  let twin = 0;
   let compress = 0;
   let velocity = 0;
-  let spin = 0;
-  let spinTarget = 0;
-  let loading = 0;
-  let settled = 0;
-  let energy = uniforms.uEnergy.value;
+  let headA = 0.08;
+  let headB = 0.58;
+  let wave = 1;
 
   const layout = (): void => {
     const hx = Math.max(1, width / 2 - bleed);
     const hy = Math.max(1, height / 2 - bleed);
     uniforms.uHalf.value.set(hx, hy);
-    uniforms.uBleed.value = Math.max(1, bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(radius, hx, hy));
+    uniforms.uBleed.value = bleed;
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
     camera.right = width / 2;
@@ -184,64 +232,64 @@ export function createEnergyCoreView(
 
   const update = (_time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
+    const seconds = dt / 1000;
     const busy = input.state === "loading" && !input.disabled;
     const done = input.state === "success" && !input.disabled;
     const hot = input.hover && !input.disabled && input.state === "idle";
-    const energyTo = input.disabled ? 0.14 : busy || input.pressed ? 1 : hot ? 0.9 : done ? 0.7 : 0.45;
+
+    const energyTo = input.disabled ? 0 : busy || input.pressed ? 1 : hot ? 0.9 : done ? 0.55 : 0;
+    const cometTo = input.disabled ? 0 : busy ? 1 : hot ? 0.92 : 0;
+    const twinTo = busy ? 1 : 0;
 
     energy = approach(energy, energyTo, dt, timing.panel);
-    loading = approach(loading, busy ? 1 : 0, dt, timing.panel);
-    settled = approach(settled, done ? 1 : 0, dt, timing.panel);
+    cometVis = approach(cometVis, cometTo, dt, timing.panel * 0.9);
+    twin = approach(twin, twinTo, dt, timing.panel);
+
     uniforms.uPointer.value.set(
       approach(uniforms.uPointer.value.x, target.x, dt, timing.panel),
       approach(uniforms.uPointer.value.y, target.y, dt, timing.panel),
     );
 
+    // Tactile press compression spring.
     const goal = input.pressed && !input.disabled ? 1 : 0;
-    const seconds = dt / 1000;
-    velocity += ((goal - compress) * 420 - velocity * (input.pressed ? 40 : 15)) * seconds;
+    velocity += ((goal - compress) * 440 - velocity * (input.pressed ? 38 : 16)) * seconds;
     compress += velocity * seconds;
     if (Math.abs(goal - compress) < 0.004 && Math.abs(velocity) < 0.05) {
       compress = goal;
       velocity = 0;
     }
 
-    sweep = Math.min(1, sweep + dt / (timing.reveal * 1.6));
-    ripple = Math.min(1, ripple + dt / (timing.reveal * 1.1));
-    burst = Math.min(1, burst + dt / (timing.reveal * 1.4));
-
-    if (busy) {
-      spin += dt / (timing.reveal * 2.4);
-      spinTarget = spin;
-    } else {
-      spin = approach(spin, spinTarget, dt, timing.reveal * 0.6);
+    // Smooth continuous orbit while hovered or loading.
+    const orbitActive = cometVis > 0.01;
+    if (orbitActive) {
+      const speedA = busy ? 0.85 : 0.48;
+      headA = (headA + speedA * seconds) % 1;
+      headB = (headB - 0.72 * seconds + 1) % 1;
     }
 
-    const eased = 1 - (1 - sweep) ** 3;
-    uniforms.uHead.value = busy ? (spin * 0.8) % 1 : eased * 1.15;
-    uniforms.uTrace.value = busy ? loading : sweep < 1 && !input.disabled ? Math.sin(Math.PI * sweep) ** 0.5 : 0;
-    uniforms.uTwin.value = loading;
-    uniforms.uRing.value = settled * 0.55 + (burst < 1 ? (1 - burst) * 0.6 : 0);
-    uniforms.uRipple.value = ripple < 1 ? ripple : burst < 1 ? burst : 0;
+    wave = Math.min(1, wave + dt / (timing.reveal * 1.15));
+
+    uniforms.uHeadA.value = headA;
+    uniforms.uHeadB.value = headB;
+    uniforms.uComet.value = cometVis;
+    uniforms.uTwin.value = twin;
+    uniforms.uWave.value = wave < 1 ? wave : 0;
     uniforms.uEnergy.value = energy;
-    uniforms.uCompress.value = compress;
+    uniforms.uCompress.value = Math.max(0, compress);
 
     return (
       busy ||
+      hot ||
+      cometVis !== cometTo ||
       energy !== energyTo ||
-      loading !== (busy ? 1 : 0) ||
-      settled !== (done ? 1 : 0) ||
+      twin !== twinTo ||
       uniforms.uPointer.value.x !== target.x ||
       uniforms.uPointer.value.y !== target.y ||
       compress !== goal ||
-      sweep < 1 ||
-      ripple < 1 ||
-      burst < 1 ||
-      Math.abs(spin - spinTarget) > 0.002
+      wave < 1
     );
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -258,19 +306,11 @@ export function createEnergyCoreView(
     apply(next) {
       const previous = input;
       input = next;
-      if (!next.disabled && next.state === "idle" && next.hover && !previous.hover) {
-        sweep = 0;
-        spinTarget += 0.5;
-      }
-      if (next.pressed && !previous.pressed && !next.disabled) {
-        ripple = 0;
-      }
-      if (next.state !== previous.state) {
-        sweep = 1;
-        burst = 1;
-        if (next.state === "success") {
-          burst = 0;
-          ripple = 1;
+      if (!next.disabled) {
+        if (previous.pressed && !next.pressed) {
+          wave = 0;
+        } else if (next.state === "success" && previous.state !== "success") {
+          wave = 0;
         }
       }
       view.invalidate();
@@ -280,13 +320,24 @@ export function createEnergyCoreView(
       view.invalidate();
     },
     shape(nextBleed, nextRadius) {
-      bleed = nextBleed;
+      bleed = Math.max(0, nextBleed);
       radius = nextRadius;
       layout();
       view.invalidate();
     },
-    colors(halo) {
-      uniforms.uHalo.value.set(halo[0] ?? 0, halo[1] ?? 0, halo[2] ?? 0);
+    colors(outer, inner) {
+      const or = outer[0] ?? 1;
+      const og = outer[1] ?? 1;
+      const ob = outer[2] ?? 1;
+      const ir = inner[0] ?? 0;
+      const ig = inner[1] ?? 0;
+      const ib = inner[2] ?? 0;
+      uniforms.uOuter.value.set(or, og, ob);
+      uniforms.uInner.value.set(ir, ig, ib);
+      const outerLuma = (or + og + ob) / 3;
+      const innerLuma = (ir + ig + ib) / 3;
+      uniforms.uToneOuter.value = outerLuma < 0.45 ? 0.78 : 1;
+      uniforms.uToneInner.value = innerLuma < 0.45 ? 0.62 : 0.95;
       view.invalidate();
     },
     dispose() {

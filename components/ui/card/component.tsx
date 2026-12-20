@@ -26,7 +26,11 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 const MAX_TILT = 3.5;
 const CONTROLS = "a, button, input, select, textarea, label, summary, [tabindex]";
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
 
 /** Durations and easing come from the THESA motion tokens on the element. */
@@ -47,27 +51,12 @@ function motionTokens(el: Element) {
   };
 }
 
-/** Where the middle of the corner nearest to (x, y), y down, sits on the outline: 0..100 clockwise. */
-function cornerAt(host: HTMLElement, x: number, y: number): number {
-  const w = host.offsetWidth;
-  const h = host.offsetHeight;
-  const r = Math.min(parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0, w / 2, h / 2);
-  const top = w - 2 * r;
-  const side = h - 2 * r;
-  const arc = (Math.PI / 2) * r;
-  const total = 2 * top + 2 * side + 4 * arc || 1;
-  let d: number;
-  if (y < 0) d = x >= 0 ? top + arc / 2 : 2 * top + 2 * side + 3.5 * arc;
-  else d = x >= 0 ? top + side + 1.5 * arc : 2 * top + side + 2.5 * arc;
-  return (d / total) * 100;
-}
-
 /**
  * A surface that behaves like a small physical object. As `variant="interactive"` it tilts a few
- * degrees towards a mouse or pen, runs an edge light to the nearest corner and compresses when its
- * surface is pressed. Footer items and anything marked `data-card-stagger` arrive one after another
- * the first time the card is seen. The card itself is never a click target: put links and buttons
- * inside it. Touch and reduced motion get a still card.
+ * degrees towards a mouse or pen, sweeps a soft cursor-reactive specular sheen, and compresses when
+ * its surface is pressed. Footer items and anything marked `data-card-stagger` arrive one after
+ * another the first time the card is seen. The card itself is never a click target: put links and
+ * buttons inside it. Touch and reduced motion get a still card.
  */
 export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   {
@@ -88,15 +77,11 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const lightRef = useRef<SVGSVGElement>(null);
   const pose = useRef({ rx: 0, ry: 0 });
-  const lamp = useRef({ at: 0, opacity: 0 });
   const squeeze = useRef({ scale: 1 });
   const tiltRef = useRef<JSAnimation | null>(null);
-  const lampRef = useRef<JSAnimation | null>(null);
   const pressRef = useRef<JSAnimation | null>(null);
   const wasPressed = useRef(false);
-  const lampTarget = useRef<number | null>(null);
   const [held, setHeld] = useState(false);
 
   const interactive = variant === "interactive";
@@ -125,13 +110,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     }
   };
 
-  const writeLamp = (): void => {
-    const light = lightRef.current;
-    if (!light) return;
-    light.style.setProperty("--card-light-at", lamp.current.at.toFixed(2));
-    light.style.opacity = lamp.current.opacity.toFixed(3);
-  };
-
   const tilt = (rx: number, ry: number, settle = false): void => {
     const host = hostRef.current;
     if (!host) return;
@@ -147,40 +125,21 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     });
   };
 
-  /** Runs the edge light the short way round to the corner nearest the point; null puts it out. */
-  const light = (point: { x: number; y: number } | null): void => {
-    const host = hostRef.current;
-    if (!host) return;
-    const t = motionTokens(host);
-    let at = lamp.current.at;
-    if (point) {
-      const corner = cornerAt(host, point.x, point.y);
-      if (lampTarget.current === corner) return;
-      lampTarget.current = corner;
-      // Starting from dark, the light enters from a quarter turn behind the corner.
-      if (lamp.current.opacity < 0.05) lamp.current.at = corner - 25;
-      at = lamp.current.at + ((((corner - lamp.current.at) % 100) + 150) % 100) - 50;
-    } else {
-      lampTarget.current = null;
-    }
-    lampRef.current?.cancel();
-    lampRef.current = animate(lamp.current, {
-      at,
-      opacity: point ? 1 : 0,
-      duration: t.reveal,
-      ease: t.easeOut,
-      onUpdate: writeLamp,
-    });
-  };
-
   const follow = (event: PointerEvent<HTMLDivElement>): void => {
     if (!interactive || event.pointerType === "touch" || reducedMotion()) return;
     const box = event.currentTarget.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    const x = clamp(((event.clientX - box.left) / box.width) * 2 - 1);
-    const y = clamp(((event.clientY - box.top) / box.height) * 2 - 1);
+    const rx = (event.clientX - box.left) / box.width;
+    const ry = (event.clientY - box.top) / box.height;
+    const host = hostRef.current;
+    if (host) {
+      host.style.setProperty("--card-sheen-x", `${(Math.max(0, Math.min(1, rx)) * 100).toFixed(1)}%`);
+      host.style.setProperty("--card-sheen-y", `${(Math.max(0, Math.min(1, ry)) * 100).toFixed(1)}%`);
+      host.dataset.sheen = "active";
+    }
+    const x = clamp(rx * 2 - 1);
+    const y = clamp(ry * 2 - 1);
     tilt(-y * MAX_TILT, x * MAX_TILT);
-    light({ x, y });
   };
 
   // Press: quick compression, elastic return.
@@ -202,7 +161,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   }, [pressed]);
 
   // One-time arrival of metadata and actions. Without IntersectionObserver they are simply there.
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     const host = hostRef.current;
     if (!host || reducedMotion() || typeof IntersectionObserver === "undefined") return;
     const items = Array.from(
@@ -241,22 +200,19 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
     };
   }, []);
 
-  // Switching back to the default variant leaves a flat, dark card.
+  // Switching back to the default variant leaves a flat, still card.
   useEffect(() => {
     if (interactive) return;
     tiltRef.current?.cancel();
-    lampRef.current?.cancel();
     pose.current.rx = 0;
     pose.current.ry = 0;
-    lamp.current.opacity = 0;
-    lampTarget.current = null;
+    if (hostRef.current) delete hostRef.current.dataset.sheen;
     writePose();
   }, [interactive]);
 
   useEffect(
     () => () => {
       tiltRef.current?.cancel();
-      lampRef.current?.cancel();
       pressRef.current?.cancel();
     },
     [],
@@ -283,9 +239,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
       onPointerLeave={(event) => {
         onPointerLeave?.(event);
         release();
+        if (hostRef.current) delete hostRef.current.dataset.sheen;
         if (!interactive || event.pointerType === "touch" || reducedMotion()) return;
         tilt(0, 0, true);
-        light(null);
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event);
@@ -303,35 +259,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
         onPointerCancel?.(event);
         release();
       }}
-      onFocus={(event) => {
-        onFocus?.(event);
-        const target = event.target as HTMLElement;
-        if (!interactive || reducedMotion() || !target.matches(":focus-visible")) return;
-        // Keyboard users get the light, not the tilt.
-        const box = event.currentTarget.getBoundingClientRect();
-        const at = target.getBoundingClientRect();
-        light({
-          x: at.left + at.width / 2 - (box.left + box.width / 2),
-          y: at.top + at.height / 2 - (box.top + box.height / 2),
-        });
-      }}
-      onBlur={(event) => {
-        onBlur?.(event);
-        if (!interactive || event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-        if (!reducedMotion() && !event.currentTarget.matches(":hover")) light(null);
-      }}
+      onFocus={onFocus}
+      onBlur={onBlur}
     >
       {effect ? (
         <div className="thesa-card__effect" aria-hidden="true">
           {effect}
         </div>
       ) : null}
-      {interactive ? (
-        <svg ref={lightRef} className="thesa-card__light" aria-hidden="true" focusable="false">
-          <rect className="thesa-card__glow" pathLength={100} />
-          <rect className="thesa-card__beam" pathLength={100} />
-        </svg>
-      ) : null}
+      <span className="thesa-card__sheen" aria-hidden="true" />
       {children}
     </div>
   );

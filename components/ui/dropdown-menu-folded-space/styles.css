@@ -8,13 +8,15 @@
     --menu-active-h: 36px;
   }
 
-  /* Folded Space. One ink colour from the tokens, so the effect reads on light and dark. */
+  /* Folded Space. 3D origami unfold shimmer + liquid row wake with 10px calibrated bleed. */
 
   .thesa-folded-space {
-    --folded-space-bleed: 36px;
+    --folded-space-bleed: 10px;
     position: absolute;
     inset: calc(var(--folded-space-bleed) * -1);
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     color: var(--foreground);
     pointer-events: none;
   }
@@ -33,46 +35,47 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: two planes below and a bar by the row. */
+  /* Clean interior specular sheen for no WebGL, a lost context and reduced motion. */
   .thesa-folded-space__fallback {
     position: absolute;
     inset: var(--folded-space-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      95% 55% at 50% 0%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 72%
+    );
   }
 
-  .thesa-folded-space__fallback::before {
-    content: "";
-    position: absolute;
-    top: calc(100% + 1px);
-    right: var(--space-4);
-    left: var(--space-4);
-    height: 8px;
-    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-    border-top: 0;
-    border-radius: 0 0 var(--radius-5) var(--radius-5);
-    box-shadow: 0 6px 0 -3px color-mix(in srgb, currentColor 18%, transparent);
-  }
-
-  .thesa-folded-space[data-side="top"] .thesa-folded-space__fallback::before {
-    top: auto;
-    bottom: calc(100% + 1px);
-    border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-    border-bottom: 0;
-    border-radius: var(--radius-5) var(--radius-5) 0 0;
-    box-shadow: 0 -6px 0 -3px color-mix(in srgb, currentColor 18%, transparent);
-  }
-
-  .thesa-folded-space[data-row] .thesa-folded-space__fallback::after {
-    content: "";
-    position: absolute;
-    top: var(--menu-active-y, 0);
-    right: -7px;
-    left: -7px;
-    height: var(--menu-active-h, 36px);
-    border: solid currentColor;
-    border-width: 0 3px;
+  .thesa-folded-space[data-side="top"] .thesa-folded-space__fallback {
+    background: radial-gradient(
+      95% 55% at 50% 100%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 72%
+    );
   }
 
   .thesa-folded-space[data-status="ready"] .thesa-folded-space__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-folded-space[data-status="ready"] .thesa-folded-space__canvas {
+    opacity: 0.84;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-folded-space__fallback {
+    background: radial-gradient(
+      95% 55% at 50% 0%,
+      color-mix(in srgb, currentColor 4.5%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-folded-space[data-side="top"] .thesa-folded-space__fallback {
+    background: radial-gradient(
+      95% 55% at 50% 100%,
+      color-mix(in srgb, currentColor 4.5%, transparent),
+      transparent 72%
+    );
   }
 }

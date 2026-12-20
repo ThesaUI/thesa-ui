@@ -1,0 +1,353 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-radio-deck {
+    --rd-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --rd-capsule: var(--card, hsl(220 7% 10.5%));
+    --rd-fg: var(--foreground, hsl(220 10% 94%));
+    --rd-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --rd-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --rd-border-strong: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --rd-indicator-border: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 26%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --rd-rim-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --rd-aura-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+    --rd-sheen: hsl(0 0% 100% / 0.34);
+    --rd-dial-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 20%, transparent);
+    --rd-hover: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --rd-error: var(--destructive, hsl(0 72% 58%));
+    --rd-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --rd-radius: var(--radius-5, 12px);
+    --rd-capsule-radius: var(--radius-3, 8px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    width: 100%;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--rd-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck {
+    --rd-well: hsl(220 18% 94.5%);
+    --rd-capsule: hsl(0 0% 100%);
+    --rd-border: hsl(220 16% 87%);
+    --rd-border-strong: hsl(220 16% 78%);
+    --rd-indicator-border: transparent;
+    --rd-rim-glow: transparent;
+    --rd-aura-glow: transparent;
+    --rd-sheen: hsl(0 0% 100% / 0.9);
+    --rd-dial-glow: hsl(220 26% 45% / 0.14);
+    --rd-hover: hsl(220 18% 90.5% / 0.72);
+  }
+
+  .thesa-radio-deck[data-layout="cards"] {
+    --rd-radius: var(--radius-card-well, 14px);
+    --rd-capsule-radius: var(--radius-4, 10px);
+  }
+
+  .thesa-radio-deck__legend {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 0;
+    margin-bottom: 2px;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--rd-fg);
+  }
+
+  .thesa-radio-deck__required {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--rd-error-text);
+  }
+
+  .thesa-radio-deck__grid {
+    position: relative;
+    display: grid;
+    width: 100%;
+    padding: 5px;
+    gap: 5px;
+    background: var(--rd-well);
+    border: 1px solid var(--rd-border);
+    border-radius: var(--rd-radius);
+    box-shadow: var(--shadow-inset, none);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck__grid {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  .thesa-radio-deck[data-layout="cards"] .thesa-radio-deck__grid {
+    padding: 6px;
+    gap: 7px;
+  }
+
+  .thesa-radio-deck[data-orientation="vertical"] .thesa-radio-deck__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .thesa-radio-deck[data-orientation="horizontal"] .thesa-radio-deck__grid {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .thesa-radio-deck[data-invalid="true"] .thesa-radio-deck__grid {
+    border-color: color-mix(in srgb, var(--rd-error) 62%, transparent);
+  }
+
+  .thesa-radio-deck__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Shared-layout elevated sliding card surface with integer sizing & crisp borders */
+  .thesa-radio-deck__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--rd-capsule-radius);
+    background: var(--rd-capsule);
+    border: 1px solid var(--rd-indicator-border);
+    box-shadow:
+      var(--shadow-md, 0 10px 26px -6px hsl(220 24% 2% / 0.58)),
+      0 0 0 1px var(--rd-rim-glow),
+      0 0 20px -5px var(--rd-aura-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.16);
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+    transition:
+      width 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      height 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck__indicator {
+    background: hsl(0 0% 100%);
+    border-color: transparent;
+    box-shadow:
+      0 2px 8px -2px hsl(220 22% 18% / 0.09),
+      0 0 0 1px hsl(220 18% 18% / 0.08);
+  }
+
+  .thesa-radio-deck__indicator-sheen {
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--rd-sheen) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .thesa-radio-deck[data-invalid="true"] .thesa-radio-deck__indicator {
+    border-color: color-mix(in srgb, var(--rd-error) 62%, transparent);
+    box-shadow:
+      var(--shadow-md, 0 10px 26px -6px hsl(220 24% 2% / 0.58)),
+      0 0 0 1px color-mix(in srgb, var(--rd-error) 24%, transparent),
+      0 0 18px -4px color-mix(in srgb, var(--rd-error) 30%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck[data-invalid="true"] .thesa-radio-deck__indicator {
+    border-color: transparent;
+    box-shadow:
+      0 2px 8px -2px hsl(0 72% 50% / 0.12),
+      0 0 0 1px hsl(0 72% 50% / 0.48);
+  }
+
+  .thesa-radio-deck__item {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-height: 44px;
+    padding: 11px 13px;
+    border-radius: var(--rd-capsule-radius);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-radio-deck[data-layout="cards"] .thesa-radio-deck__item {
+    min-height: 60px;
+    padding: 13px 14px;
+  }
+
+  .thesa-radio-deck__item:not([data-disabled="true"]):not([data-checked="true"]):hover {
+    background: var(--rd-hover);
+  }
+
+  .thesa-radio-deck__item[data-disabled="true"] {
+    opacity: 0.44;
+    cursor: not-allowed;
+  }
+
+  .thesa-radio-deck__item:has(.thesa-radio-deck__input:focus-visible) {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 1px;
+    z-index: 3;
+  }
+
+  .thesa-radio-deck__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    z-index: 2;
+  }
+
+  .thesa-radio-deck__dial {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin-top: 1px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 2px solid var(--rd-border-strong);
+    background: var(--rd-well);
+    box-shadow: none;
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck__dial {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 74%);
+    box-shadow: none;
+  }
+
+  .thesa-radio-deck__item[data-checked="true"] .thesa-radio-deck__dial {
+    border-color: var(--rd-fg);
+    background: var(--rd-capsule);
+    box-shadow: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-radio-deck__item[data-checked="true"] .thesa-radio-deck__dial {
+    border-color: var(--rd-fg);
+    background: hsl(0 0% 100%);
+    box-shadow: none;
+  }
+
+  .thesa-radio-deck__dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--rd-fg);
+    transform: scale(0);
+  }
+
+  .thesa-radio-deck__item[data-checked="true"] .thesa-radio-deck__dot {
+    transform: none;
+  }
+
+  .thesa-radio-deck__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .thesa-radio-deck__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-radio-deck__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.35;
+    color: var(--rd-fg);
+  }
+
+  .thesa-radio-deck__meta {
+    flex: 0 0 auto;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--rd-muted);
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-radio-deck__item[data-checked="true"] .thesa-radio-deck__meta {
+    color: var(--rd-fg);
+  }
+
+  .thesa-radio-deck__description {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--rd-muted);
+  }
+
+  .thesa-radio-deck__error {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+    color: var(--rd-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-radio-deck__indicator,
+    .thesa-radio-deck__item,
+    .thesa-radio-deck__dial,
+    .thesa-radio-deck__meta {
+      transition: none;
+    }
+
+    .thesa-radio-deck__indicator,
+    .thesa-radio-deck__dot {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-radio-deck__indicator,
+  [data-reduced-motion="true"] .thesa-radio-deck__item,
+  [data-reduced-motion="true"] .thesa-radio-deck__dial,
+  [data-reduced-motion="true"] .thesa-radio-deck__meta {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-radio-deck__indicator,
+  [data-reduced-motion="true"] .thesa-radio-deck__dot {
+    will-change: auto;
+  }
+}

@@ -37,7 +37,11 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Durations and easing come from the THESA motion tokens on the element. */
@@ -58,10 +62,10 @@ function motionTokens(el: Element) {
 }
 
 /**
- * A native textarea on a sheet. Focus draws the perimeter, auto-resize applies the new height at once
- * and eases only the sheet behind the text, and a small arc follows the character limit. The value is
- * never rewritten, so selection and IME composition stay native. Pass `effect` to put a visual layer,
- * such as `<ExpandingCanvas />`, behind the field.
+ * A native textarea on a sculpted sheet. Focus sweeps a soft specular sheen across the surface,
+ * auto-resize adapts height cleanly without distorting rounded corners, and a small arc follows the
+ * character limit. The value is never rewritten, so selection and IME composition stay native. Pass
+ * `effect` to put a visual layer, such as `<ExpandingCanvas />`, behind the field.
  */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   {
@@ -95,12 +99,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const areaRef = useRef<HTMLTextAreaElement | null>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLSpanElement>(null);
-  const traceRef = useRef<SVGRectElement>(null);
+  const sheenRef = useRef<HTMLSpanElement>(null);
   const arcRef = useRef<SVGCircleElement>(null);
   const messageRef = useRef<HTMLSpanElement>(null);
-  const drawRef = useRef<JSAnimation | null>(null);
-  const growRef = useRef<JSAnimation | null>(null);
-  const heightRef = useRef(0);
+  const sheenAnimRef = useRef<JSAnimation | null>(null);
   const shareRef = useRef<number | null>(null);
   const [focused, setFocused] = useState(false);
   const [length, setLength] = useState(() => String(props.value ?? props.defaultValue ?? "").length);
@@ -123,28 +125,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     [ref],
   );
 
-  /** Applies the height at once; only the sheet behind the text eases from the old size. */
+  /** Applies exact integer height without scaleY distortion on rounded corners. */
   const fit = useCallback((): void => {
     const area = areaRef.current;
-    const field = fieldRef.current;
-    if (!area || !field) return;
-    if (resize === "auto") {
-      const style = getComputedStyle(area);
-      const line = parseFloat(style.lineHeight) || 22;
-      const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      area.style.height = "auto";
-      const max = line * Math.max(rows, maxRows) + padding;
-      area.style.overflowY = area.scrollHeight > max + 1 ? "auto" : "hidden";
-      area.style.height = `${Math.min(area.scrollHeight, max)}px`;
-    }
-    const next = field.offsetHeight;
-    const previous = heightRef.current;
-    heightRef.current = next;
-    const surface = surfaceRef.current;
-    if (resize !== "auto" || !previous || !next || previous === next || !surface || reducedMotion()) return;
-    const t = motionTokens(field);
-    growRef.current?.revert();
-    growRef.current = animate(surface, { scaleY: [previous / next, 1], duration: t.panel, ease: t.easeOut });
+    if (!area || resize !== "auto") return;
+    const style = getComputedStyle(area);
+    const line = parseFloat(style.lineHeight) || 22;
+    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    area.style.height = "auto";
+    const max = Math.round(line * Math.max(rows, maxRows) + padding);
+    area.style.overflowY = area.scrollHeight > max + 1 ? "auto" : "hidden";
+    area.style.height = `${Math.round(Math.min(area.scrollHeight, max))}px`;
   }, [resize, rows, maxRows]);
 
   // Controlled and programmatic values never fire an input event.
@@ -183,7 +174,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     return () => void running.cancel();
   }, [share]);
 
-  // Error shake and message entrance play on a state change only.
+  // Error nudge and message entrance play on a state change only.
   useEffect(() => {
     const field = fieldRef.current;
     const changed = lastState.current !== state;
@@ -193,36 +184,33 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     const running: JSAnimation[] = [];
     if (messageRef.current) {
       running.push(
-        animate(messageRef.current, { translateY: ["-0.4em", "0em"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
+        animate(messageRef.current, { translateY: ["-4px", "0px"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
       );
     }
     if (state === "error") {
-      running.push(animate(field, { translateX: [0, -7, 6, -4, 2, -1, 0], duration: t.reveal, ease: "linear" }));
+      running.push(animate(field, { translateX: [0, -5, 4, -2, 1, 0], duration: t.panel * 2, ease: "linear" }));
     }
     return () => {
       for (const animation of running) animation.revert();
     };
   }, [state]);
 
-  useEffect(
-    () => () => {
-      drawRef.current?.revert();
-      growRef.current?.revert();
-    },
-    [],
-  );
+  useEffect(() => () => void sheenAnimRef.current?.revert(), []);
 
-  const draw = (): void => {
+  const sweep = (): void => {
     const field = fieldRef.current;
-    const trace = traceRef.current;
-    if (!field || !trace || reducedMotion()) return;
+    const sheen = sheenRef.current;
+    if (!field || !sheen || disabled || reducedMotion()) return;
     const t = motionTokens(field);
-    drawRef.current?.revert();
-    drawRef.current = animate(trace, {
-      strokeDasharray: ["0 100", "100 0"],
-      duration: t.reveal,
+    sheenAnimRef.current?.revert();
+    sheenAnimRef.current = animate(sheen, {
+      translateX: ["-130%", "260%"],
+      opacity: [
+        { from: 0, to: 0.7, duration: t.panel },
+        { to: 0, duration: t.reveal },
+      ],
+      duration: t.reveal + t.panel,
       ease: t.easeOut,
-      onComplete: (self) => void self.revert(),
     });
   };
 
@@ -245,9 +233,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           </span>
         ) : null}
         <span ref={surfaceRef} className="thesa-textarea__surface" aria-hidden="true">
-          <svg className="thesa-textarea__trace" focusable="false">
-            <rect ref={traceRef} pathLength={100} />
-          </svg>
+          <span className="thesa-textarea__light">
+            <span ref={sheenRef} className="thesa-textarea__sheen" />
+          </span>
         </span>
         <label className="thesa-textarea__label" htmlFor={areaId}>
           {label}
@@ -268,12 +256,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           onFocus={(event) => {
             onFocus?.(event);
             setFocused(true);
-            draw();
+            sweep();
           }}
           onBlur={(event) => {
             onBlur?.(event);
             setFocused(false);
-            drawRef.current?.revert();
           }}
           onInput={(event) => {
             onInput?.(event);

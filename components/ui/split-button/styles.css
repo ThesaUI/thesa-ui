@@ -1,0 +1,347 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-split-button {
+    --sb-shell-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 7%, var(--background, hsl(220 8% 6.5%)));
+    --sb-shell-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --sb-primary-bg: var(--foreground, hsl(220 10% 94%));
+    --sb-primary-fg: var(--background, hsl(220 8% 6.5%));
+    --sb-primary-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 90%, var(--background, hsl(220 8% 6.5%)));
+    --sb-sheen: hsl(0 0% 100% / 0.56);
+    --sb-menu-bg: var(--card, hsl(220 7% 10.5%));
+    --sb-menu-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --sb-menu-fg: var(--foreground, hsl(220 10% 94%));
+    --sb-menu-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --sb-capsule-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 9%, transparent);
+    --sb-capsule-border: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 13%, transparent);
+    --sb-capsule-sheen: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 24%, transparent);
+    --sb-danger-fg: var(--destructive-text, hsl(0 84% 76%));
+    --sb-danger-capsule: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 16%, transparent);
+    --sb-danger-border: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 28%, transparent);
+    --sb-height: 36px;
+    --sb-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--sb-menu-fg);
+  }
+
+  .thesa-split-button[data-size="sm"] {
+    --sb-height: 32px;
+  }
+
+  .thesa-split-button[data-size="md"] {
+    --sb-height: 36px;
+  }
+
+  .thesa-split-button[data-variant="secondary"] {
+    --sb-primary-bg: var(--card, hsl(220 7% 10.5%));
+    --sb-primary-fg: var(--foreground, hsl(220 10% 94%));
+    --sb-primary-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, var(--card, hsl(220 7% 10.5%)));
+    --sb-sheen: hsl(0 0% 100% / 0.22);
+  }
+
+  .thesa-split-button__shell {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--sb-radius);
+    background: var(--sb-shell-bg);
+    box-shadow:
+      var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.55)),
+      0 0 0 1px var(--sb-shell-border);
+  }
+
+  .thesa-split-button__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-split-button__primary,
+  .thesa-split-button__trigger {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--sb-height);
+    border: 0;
+    background: var(--sb-primary-bg);
+    color: var(--sb-primary-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.14)
+    );
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-split-button__primary {
+    padding: 0 14px 0 16px;
+    border-radius: var(--sb-radius) 6px 6px var(--sb-radius);
+  }
+
+  .thesa-split-button[data-size="sm"] .thesa-split-button__primary {
+    padding: 0 11px 0 13px;
+    font-size: var(--text-caption, 0.75rem);
+  }
+
+  .thesa-split-button__trigger {
+    width: var(--sb-height);
+    padding: 0 2px 0 0;
+    border-radius: 6px var(--sb-radius) var(--sb-radius) 6px;
+  }
+
+  .thesa-split-button__primary:hover:not(:disabled),
+  .thesa-split-button__trigger:hover:not(:disabled) {
+    background: var(--sb-primary-hover);
+  }
+
+  .thesa-split-button__primary:focus-visible,
+  .thesa-split-button__trigger:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+    z-index: 2;
+  }
+
+  .thesa-split-button__primary:disabled,
+  .thesa-split-button__trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.46;
+  }
+
+  .thesa-split-button__sheen-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-split-button__sheen {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 44%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      var(--sb-sheen) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0);
+  }
+
+  .thesa-split-button__label {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-split-button__chevron {
+    flex-shrink: 0;
+  }
+
+  /* Detached floating menu */
+  .thesa-split-button__menu {
+    position: absolute;
+    z-index: 30;
+    min-width: 212px;
+    padding: 6px;
+    border-radius: var(--radius-5, 12px);
+    border: 1px solid var(--sb-menu-border);
+    background: var(--sb-menu-bg);
+    box-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.09)
+    );
+    outline: none;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .thesa-split-button__menu--bottom {
+    top: calc(100% + 8px);
+  }
+
+  .thesa-split-button__menu--top {
+    bottom: calc(100% + 8px);
+  }
+
+  .thesa-split-button__menu--start {
+    left: 0;
+  }
+
+  .thesa-split-button__menu--end {
+    right: 0;
+  }
+
+  .thesa-split-button__items {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-split-button__capsule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--sb-capsule-bg);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent),
+      inset 0 0 0 1px var(--sb-capsule-border);
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    z-index: 0;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-split-button__capsule[data-destructive="true"] {
+    background: var(--sb-danger-capsule);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--sb-danger-fg) 24%, transparent),
+      inset 0 0 0 1px var(--sb-danger-border);
+  }
+
+  .thesa-split-button__capsule-sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 48%;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      var(--sb-capsule-sheen) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translate3d(-110%, 0, 0);
+  }
+
+  .thesa-split-button__item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--sb-menu-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-split-button__item[data-destructive="true"] {
+    color: var(--sb-danger-fg);
+  }
+
+  .thesa-split-button__item:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+  }
+
+  .thesa-split-button__item-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .thesa-split-button__shortcut {
+    flex-shrink: 0;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    color: var(--sb-menu-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .thesa-split-button__item[data-destructive="true"] .thesa-split-button__shortcut {
+    color: color-mix(in srgb, var(--sb-danger-fg) 75%, transparent);
+  }
+
+  /* Dedicated Light Theme — Porcelain Surfaces & Cool-Silk Wells */
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button {
+    --sb-shell-bg: hsl(220 18% 94.5%);
+    --sb-shell-border: hsl(220 16% 85%);
+    --sb-primary-bg: var(--foreground, hsl(222 18% 12%));
+    --sb-primary-fg: hsl(0 0% 100%);
+    --sb-primary-hover: hsl(222 18% 20%);
+    --sb-sheen: hsl(0 0% 100% / 0.36);
+    --sb-menu-bg: hsl(0 0% 100%);
+    --sb-menu-border: hsl(220 16% 86%);
+    --sb-capsule-bg: hsl(220 22% 95%);
+    --sb-capsule-border: hsl(220 20% 86%);
+    --sb-capsule-sheen: hsl(220 26% 52% / 0.16);
+    --sb-danger-fg: var(--destructive-text, hsl(0 72% 40%));
+    --sb-danger-capsule: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 10%, hsl(0 0% 100%));
+    --sb-danger-border: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 24%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button__shell {
+    box-shadow:
+      var(--shadow-inset),
+      0 0 0 1px var(--sb-shell-border);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button[data-variant="secondary"] {
+    --sb-primary-bg: hsl(0 0% 100%);
+    --sb-primary-fg: var(--foreground, hsl(222 18% 12%));
+    --sb-primary-hover: hsl(220 22% 98.5%);
+    --sb-sheen: hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button[data-variant="secondary"] .thesa-split-button__primary,
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button[data-variant="secondary"] .thesa-split-button__trigger {
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-split-button__menu {
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-split-button__primary,
+    .thesa-split-button__trigger,
+    .thesa-split-button__capsule {
+      transition: none;
+    }
+  }
+}

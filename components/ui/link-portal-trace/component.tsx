@@ -15,10 +15,10 @@ type Status = "pending" | "ready" | "lost" | "fallback";
 const ATTRIBUTES = ["data-state", "data-hover", "data-pressed", "data-direction"];
 
 /**
- * Portal Trace: a light trail and a few particles along the underline of a link, running into a small
- * portal just past the end that lies towards the destination. It reads the host through the DOM only:
- * the closest ancestor with `data-state`, plus `data-hover`, `data-pressed` and `data-direction`.
- * Without WebGL, and under reduced motion, a static CSS portal shows instead.
+ * Portal Trace: a fluid undulating plasma energy ribbon flowing across the link capsule in its
+ * navigation direction into a shimmering micro-portal warp at the leading edge, with a directional
+ * launch burst on click. Reads the host through the DOM only. Without WebGL, and under reduced
+ * motion, a clean static directional sheen shows instead.
  */
 export function PortalTrace({ className }: PortalTraceProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -27,11 +27,21 @@ export function PortalTrace({ className }: PortalTraceProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -40,7 +50,6 @@ export function PortalTrace({ className }: PortalTraceProps) {
     const host = root?.parentElement?.closest<HTMLElement>("[data-state]");
     if (!root || !host) return;
 
-    // The static layer follows the same attributes, so it is mirrored before any WebGL work.
     const mirror = (): void => {
       root.dataset.state = host.dataset.state ?? "idle";
       root.dataset.direction = host.dataset.direction ?? "forward";
@@ -72,15 +81,13 @@ export function PortalTrace({ className }: PortalTraceProps) {
             pressed: host.hasAttribute("data-pressed"),
           });
         };
-        // The link's own text colour drives the effect.
         const paint = (): void => {
           root.style.setProperty("--portal-trace-color", getComputedStyle(host).color);
           view.color(readTokenColor(root, "--portal-trace-color"));
         };
         const shape = (): void => {
-          const style = getComputedStyle(root);
-          const px = (name: string): number => parseFloat(style.getPropertyValue(name)) || 0;
-          view.shape(px("--portal-trace-tail"), px("--portal-trace-lead"), px("--portal-trace-bleed"));
+          const bleed = Math.max(0, (root.offsetWidth - host.offsetWidth) / 2);
+          view.shape(0, 0, bleed);
         };
 
         const attributes = new MutationObserver(apply);

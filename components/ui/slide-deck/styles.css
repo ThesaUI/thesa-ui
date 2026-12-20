@@ -1,0 +1,340 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-slide-deck {
+    --sd-bg: var(--card, hsl(220 7% 10.5%));
+    --sd-well-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --sd-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --sd-nav-bg: color-mix(
+      in srgb,
+      var(--card, hsl(220 7% 10.5%)) 86%,
+      var(--foreground, hsl(220 10% 94%)) 14%
+    );
+    --sd-glider-bg: var(--foreground, hsl(220 10% 94%));
+    --sd-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --sd-sheen: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.24) 50%,
+      transparent 100%
+    );
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-card, 20px);
+    background: var(--sd-bg);
+    border: 1px solid var(--sd-border);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, hsl(220 10% 94%));
+    isolation: isolate;
+  }
+
+  .thesa-slide-deck__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-slide-deck__stage {
+    position: relative;
+    z-index: 1;
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--sd-well-bg);
+    border: 1px solid var(--sd-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-slide-deck__viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .thesa-slide-deck[data-state="swiping"] .thesa-slide-deck__viewport {
+    cursor: grabbing;
+  }
+
+  .thesa-slide-deck__sheen {
+    position: absolute;
+    z-index: 2;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 48%;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--sd-sheen);
+  }
+
+  .thesa-slide-deck__track {
+    display: flex;
+    width: 100%;
+  }
+
+  .thesa-slide-deck__slide {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .thesa-slide-deck__visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 168px;
+    padding: 18px;
+  }
+
+  /* Floating Prev/Next pill buttons */
+  .thesa-slide-deck__nav {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sd-nav-bg);
+    border: 1px solid var(--sd-border);
+    color: var(--foreground, hsl(220 10% 94%));
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    cursor: pointer;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-slide-deck__nav--prev {
+    left: 10px;
+  }
+
+  .thesa-slide-deck__nav--next {
+    right: 10px;
+  }
+
+  .thesa-slide-deck__nav:hover:not(:disabled) {
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  .thesa-slide-deck__nav:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+  }
+
+  .thesa-slide-deck__nav:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--background, hsl(220 8% 6.5%)),
+      0 0 0 4px var(--shell-border-strong, hsl(220 14% 96% / 0.32));
+  }
+
+  .thesa-slide-deck__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 4px 2px;
+  }
+
+  .thesa-slide-deck__meta {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .thesa-slide-deck__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .thesa-slide-deck__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-slide-deck__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    border: 1px solid var(--sd-border);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.68rem;
+    color: var(--sd-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-slide-deck__subtitle {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--sd-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Bottom interactive dot/pill rail with spring glider */
+  .thesa-slide-deck__dots {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sd-well-bg);
+    border: 1px solid var(--sd-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.5),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.04)
+    );
+    flex-shrink: 0;
+  }
+
+  .thesa-slide-deck__dot-glider {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sd-glider-bg);
+    box-shadow:
+      0 2px 6px -1px hsl(220 26% 2% / 0.45),
+      inset 0 1px 0 hsl(0 0% 100% / 0.3);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  .thesa-slide-deck__dot {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .thesa-slide-deck__dot[data-active="true"] {
+    min-width: 28px;
+  }
+
+  .thesa-slide-deck__dot-core {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: hsl(220 14% 96% / 0.34);
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-slide-deck__dot[data-active="true"] .thesa-slide-deck__dot-core {
+    opacity: 0;
+  }
+
+  .thesa-slide-deck__dot:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--background, hsl(220 8% 6.5%)),
+      0 0 0 4px var(--shell-border-strong, hsl(220 14% 96% / 0.32));
+  }
+
+  /* Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-slide-deck {
+    --sd-bg: hsl(0 0% 100%);
+    --sd-well-bg: hsl(220 18% 94.5%);
+    --sd-border: hsl(220 18% 18% / 0.085);
+    --sd-nav-bg: hsl(0 0% 100%);
+    --sd-glider-bg: hsl(222 18% 14%);
+    --sd-muted: hsl(220 10% 44%);
+    --sd-sheen: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(216 70% 62% / 0.18) 50%,
+      transparent 100%
+    );
+    box-shadow: var(
+      --shadow-md,
+      0 6px 18px -4px hsl(220 24% 18% / 0.075),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-slide-deck__nav {
+    box-shadow:
+      0 2px 6px -1px hsl(220 24% 18% / 0.1),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-slide-deck__dot-core {
+    background: hsl(220 18% 24% / 0.32);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-slide-deck__nav:focus-visible,
+  :is(.light, :where(:root:not(.dark))) .thesa-slide-deck__dot:focus-visible {
+    box-shadow:
+      0 0 0 2px hsl(0 0% 100%),
+      0 0 0 5px hsl(220 26% 48% / 0.16);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-slide-deck__nav,
+    .thesa-slide-deck__dot-core {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-slide-deck__nav,
+  [data-reduced-motion="true"] .thesa-slide-deck__dot-core {
+    transition: none;
+  }
+}

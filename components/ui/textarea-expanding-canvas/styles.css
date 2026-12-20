@@ -2,15 +2,16 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Expanding Canvas. The sheet color follows the host state through tokens. */
+  /* Expanding Canvas. Elastic liquid-wiggle perimeter contour + flowing interior topographic wave. */
 
   .thesa-expanding-canvas {
-    --expanding-canvas-bleed: 26px;
+    --expanding-canvas-bleed: 14px;
     --expanding-canvas-color: var(--foreground);
     position: absolute;
-    inset: calc(var(--expanding-canvas-bleed) * -1);
+    inset: calc(-1 * var(--expanding-canvas-bleed));
     display: block;
     border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -36,24 +37,42 @@
     opacity: 1;
   }
 
-  /* Static sheets for no WebGL, a lost context and reduced motion. */
+  /* Single crisp edge rule: place WebGL above surface well and below text/label, suppressing duplicate CSS borders/rings. */
+  .thesa-textarea__field:has(.thesa-expanding-canvas[data-status="ready"]) .thesa-textarea__effect {
+    z-index: 2;
+  }
+
+  .thesa-textarea__field:has(.thesa-expanding-canvas[data-status="ready"]) .thesa-textarea__label,
+  .thesa-textarea__field:has(.thesa-expanding-canvas[data-status="ready"]) .thesa-textarea__control {
+    z-index: 3;
+  }
+
+  .thesa-textarea__field:has(.thesa-expanding-canvas[data-status="ready"]) .thesa-textarea__surface {
+    box-shadow: inset 0 1px 2px hsl(220 24% 1% / 0.36);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-textarea__field:has(.thesa-expanding-canvas[data-status="ready"]) .thesa-textarea__surface {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  /* Calm interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-expanding-canvas__fallback {
     position: absolute;
     inset: var(--expanding-canvas-bleed);
-    border-radius: var(--radius-3);
-    box-shadow:
-      0 5px 0 -3px var(--background),
-      0 6px 0 -3px color-mix(in srgb, var(--expanding-canvas-color) 40%, transparent),
-      0 11px 0 -6px var(--background),
-      0 12px 0 -6px color-mix(in srgb, var(--expanding-canvas-color) 25%, transparent);
+    border-radius: inherit;
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--expanding-canvas-color) 6%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-expanding-canvas[data-focused] .thesa-expanding-canvas__fallback {
-    box-shadow:
-      0 7px 0 -3px var(--background),
-      0 9px 0 -3px color-mix(in srgb, var(--expanding-canvas-color) 70%, transparent),
-      0 15px 0 -6px var(--background),
-      0 17px 0 -6px color-mix(in srgb, var(--expanding-canvas-color) 45%, transparent);
+    background: radial-gradient(
+      90% 105% at 50% 0%,
+      color-mix(in srgb, var(--expanding-canvas-color) 12%, transparent),
+      transparent 76%
+    );
   }
 
   .thesa-expanding-canvas[data-disabled] .thesa-expanding-canvas__fallback {
@@ -62,5 +81,21 @@
 
   .thesa-expanding-canvas[data-status="ready"] .thesa-expanding-canvas__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-expanding-canvas__fallback {
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--expanding-canvas-color) 4%, transparent),
+      transparent 74%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-expanding-canvas[data-focused] .thesa-expanding-canvas__fallback {
+    background: radial-gradient(
+      90% 105% at 50% 0%,
+      color-mix(in srgb, var(--expanding-canvas-color) 8%, transparent),
+      transparent 76%
+    );
   }
 }

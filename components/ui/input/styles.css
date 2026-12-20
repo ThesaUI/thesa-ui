@@ -2,9 +2,35 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Input. Colors come from tokens. The resting look of every state is declared here. */
+  /* Input. Sculpted tonal well with single crisp hairline edge and surface-integrated sheen. */
 
   .thesa-input {
+    --input-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --input-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --input-well-readonly: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 2.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --input-elevated: var(--card, hsl(220 7% 10.5%));
+    --input-edge: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --input-edge-hover: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --input-edge-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 42%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --input-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 12%, transparent);
+    --input-sheen: hsl(0 0% 100% / 0.12);
+
     display: grid;
     gap: var(--space-2);
     box-sizing: border-box;
@@ -15,18 +41,25 @@
   }
 
   .thesa-input__field {
-    --input-edge: color-mix(in srgb, var(--foreground) 50%, var(--background));
     position: relative;
     isolation: isolate;
-    border-radius: var(--radius-3);
+    border-radius: var(--radius-4, 10px);
   }
 
   .thesa-input__field[data-state="error"] {
-    --input-edge: var(--destructive-text);
+    --input-edge: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 58%, var(--shell-border, hsl(220 14% 96% / 0.085)));
+    --input-edge-hover: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 78%, transparent);
+    --input-edge-focus: var(--destructive-text, hsl(0 84% 76%));
+    --input-ring-aura: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 18%, transparent);
+    --input-sheen: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 20%, transparent);
   }
 
   .thesa-input__field[data-state="success"] {
-    --input-edge: var(--success-text);
+    --input-edge: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 56%, var(--shell-border, hsl(220 14% 96% / 0.085)));
+    --input-edge-hover: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 76%, transparent);
+    --input-edge-focus: var(--success-text, hsl(152 68% 70%));
+    --input-ring-aura: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 16%, transparent);
+    --input-sheen: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 22%, transparent);
   }
 
   .thesa-input__effect {
@@ -46,36 +79,60 @@
     height: 56px;
     margin: 0;
     padding: var(--space-6) var(--space-4) var(--space-1);
-    border: 1px solid var(--input-edge);
+    border: 0;
     border-radius: inherit;
-    background: var(--background);
+    background: var(--input-well);
     color: var(--foreground);
+    box-shadow:
+      inset 0 0 0 1px var(--input-edge),
+      inset 0 1px 2px hsl(220 24% 1% / 0.45);
     font: inherit;
     font-size: var(--text-body);
     line-height: 1.4;
+    outline: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out);
   }
 
-  .thesa-input__field[data-state] .thesa-input__control:focus {
-    outline: 2px solid var(--input-edge);
-    outline-offset: 0;
+  @media (hover: hover) {
+    .thesa-input__field:not([data-disabled]):hover .thesa-input__control:not(:focus) {
+      background: var(--input-well-hover);
+      box-shadow:
+        inset 0 0 0 1px var(--input-edge-hover),
+        inset 0 1px 2px hsl(220 24% 1% / 0.4);
+    }
   }
 
-  .thesa-input__field[data-state="idle"] .thesa-input__control:focus {
-    border-color: var(--foreground);
-    outline-color: var(--foreground);
+  .thesa-input__field[data-state] .thesa-input__control:focus,
+  .thesa-input__field[data-state] .thesa-input__control:focus-visible {
+    background: var(--input-elevated);
+    box-shadow:
+      0 0 0 1px var(--input-edge-focus),
+      0 0 0 4px var(--input-ring-aura);
+    outline: none;
   }
 
   .thesa-input__field[data-state="error"] .thesa-input__control {
-    border-width: 2px;
+    background: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 6%, var(--input-elevated));
+  }
+
+  .thesa-input__field[data-state="success"] .thesa-input__control {
+    background: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 5%, var(--input-well));
+  }
+
+  .thesa-input__field[data-state="success"] .thesa-input__control:focus {
+    background: var(--input-elevated);
   }
 
   .thesa-input__field[data-state] .thesa-input__control:read-only:not(:disabled) {
-    border-style: dashed;
+    background: var(--input-well-readonly);
   }
 
   .thesa-input__field[data-state] .thesa-input__control:disabled {
-    border-color: var(--border);
+    opacity: 0.5;
     color: var(--muted-foreground);
+    box-shadow: inset 0 0 0 1px var(--input-edge);
     cursor: not-allowed;
   }
 
@@ -92,22 +149,69 @@
     opacity: 1;
   }
 
+  .thesa-input__light {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-input__sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 42%;
+    transform: translate3d(-130%, 0, 0);
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--input-sheen) 45%, transparent) 34%,
+      var(--input-sheen) 50%,
+      color-mix(in srgb, var(--input-sheen) 45%, transparent) 66%,
+      transparent 100%
+    );
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
   /* The label rests on the text line and settles above it once there is focus or a value. */
   .thesa-input__label {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     top: 17px;
     left: var(--space-4);
     max-width: calc(100% - var(--space-4) * 2);
     overflow: hidden;
     color: var(--muted-foreground);
     font-size: var(--text-body);
+    font-weight: var(--thesa-ui-weight, 500);
     line-height: 22px;
     text-overflow: ellipsis;
     white-space: nowrap;
     transform-origin: left top;
     pointer-events: none;
-    transition: transform var(--motion-panel) var(--ease-out);
+    transition:
+      transform var(--motion-panel) var(--ease-out),
+      color var(--motion-menu, 120ms) var(--ease-out);
+  }
+
+  .thesa-input__field[data-focused] .thesa-input__label {
+    color: var(--foreground);
+  }
+
+  .thesa-input__field[data-state="error"] .thesa-input__label {
+    color: var(--destructive-text);
+  }
+
+  .thesa-input__field[data-state="success"] .thesa-input__label {
+    color: var(--success-text);
+  }
+
+  .thesa-input__field[data-disabled] .thesa-input__label {
+    opacity: 0.55;
   }
 
   .thesa-input__control:focus ~ .thesa-input__label,
@@ -120,42 +224,15 @@
     transform: translateY(-11px) scale(0.75);
   }
 
-  .thesa-input__trace {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .thesa-input__trace rect {
-    x: 1px;
-    y: 1px;
-    width: calc(100% - 2px);
-    height: calc(100% - 2px);
-    fill: none;
-    stroke: var(--input-edge);
-    stroke-width: 3px;
-    stroke-linecap: round;
-    stroke-dasharray: 30 70;
-    opacity: 0;
-  }
-
-  .thesa-input__field[data-state="idle"] .thesa-input__trace rect {
-    stroke: var(--foreground);
-  }
-
   .thesa-input__mark {
     position: absolute;
-    z-index: 2;
+    z-index: 3;
     top: 20px;
     right: var(--space-4);
     width: 16px;
     height: 16px;
     fill: none;
-    stroke: var(--input-edge);
+    stroke: var(--input-edge-focus);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -188,9 +265,94 @@
     color: var(--success-text);
   }
 
+  /* Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-input {
+    --input-well: hsl(220 18% 95.5%);
+    --input-well-hover: hsl(220 18% 97.5%);
+    --input-well-readonly: hsl(220 16% 93.5%);
+    --input-elevated: var(--card, hsl(0 0% 100%));
+    --input-edge: hsl(220 16% 85%);
+    --input-edge-hover: hsl(220 16% 76%);
+    --input-edge-focus: hsl(222 22% 18% / 0.34);
+    --input-ring-aura: hsl(220 26% 45% / 0.11);
+    --input-sheen: hsl(220 24% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__control {
+    box-shadow:
+      inset 0 0 0 1px var(--input-edge),
+      inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  @media (hover: hover) {
+    :is(.light, :where(:root:not(.dark))) .thesa-input__field:not([data-disabled]):hover .thesa-input__control:not(:focus) {
+      background: var(--input-well-hover);
+      box-shadow:
+        inset 0 0 0 1px var(--input-edge-hover),
+        inset 0 1px 2px hsl(220 22% 18% / 0.03);
+    }
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state] .thesa-input__control:focus,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state] .thesa-input__control:focus-visible {
+    background: var(--input-elevated);
+    box-shadow:
+      0 0 0 1px var(--input-edge-focus),
+      0 0 0 3px var(--input-ring-aura),
+      0 2px 6px hsl(220 22% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="error"] .thesa-input__control {
+    background: hsl(0 80% 99%);
+    box-shadow: inset 0 0 0 1px var(--destructive);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="error"] .thesa-input__control:focus,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="error"] .thesa-input__control:focus-visible {
+    background: var(--input-elevated);
+    box-shadow:
+      0 0 0 1px var(--destructive),
+      0 0 0 3px hsl(0 72% 50% / 0.14),
+      0 2px 6px hsl(0 72% 50% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="success"] .thesa-input__control {
+    background: hsl(152 60% 98.5%);
+    box-shadow: inset 0 0 0 1px var(--success);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="success"] .thesa-input__control:focus,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field[data-state="success"] .thesa-input__control:focus-visible {
+    background: var(--input-elevated);
+    box-shadow:
+      0 0 0 1px var(--success),
+      0 0 0 3px hsl(152 60% 36% / 0.14),
+      0 2px 6px hsl(152 60% 36% / 0.05);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .thesa-input__label {
+    .thesa-input__label,
+    .thesa-input__control {
       transition: none;
+    }
+
+    .thesa-input__sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-input__label,
+  [data-reduced-motion="true"] .thesa-input__control {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-input__sheen {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .thesa-input__control:focus {
+      outline: 2px solid Highlight;
     }
   }
 

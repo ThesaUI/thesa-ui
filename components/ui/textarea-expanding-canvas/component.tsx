@@ -26,11 +26,21 @@ export function ExpandingCanvas({ className }: ExpandingCanvasProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -84,10 +94,12 @@ export function ExpandingCanvas({ className }: ExpandingCanvasProps) {
           });
         };
         const shape = (): void => {
-          const bleed = (root.offsetWidth - host.offsetWidth) / 2;
+          const bleed = parseFloat(getComputedStyle(root).getPropertyValue("--expanding-canvas-bleed")) || 14;
           view.shape(host.offsetHeight, bleed, parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
         };
+        const onInput = (): void => view.pulse();
 
+        host.addEventListener("input", onInput);
         const attributeObserver = new MutationObserver(apply);
         attributeObserver.observe(host, { attributes: true, attributeFilter: attributes });
         const themes = new MutationObserver(paint);
@@ -98,6 +110,7 @@ export function ExpandingCanvas({ className }: ExpandingCanvasProps) {
         resize.observe(host);
 
         cleanup = () => {
+          host.removeEventListener("input", onInput);
           attributeObserver.disconnect();
           themes.disconnect();
           scheme.removeEventListener("change", paint);

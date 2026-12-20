@@ -2,12 +2,19 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Shifting Rail. All colors come from tokens. */
+  /* Shifting Rail. Calibrated 10px bleed for 3D liquid-mercury pill and elastic wake ripples. */
+
+  /* Elevate the effect slot above the opaque tray background while keeping clicks passing through. */
+  .thesa-tabs__rail:has(.thesa-shifting-rail) > .thesa-tabs__effect {
+    z-index: 2;
+  }
 
   .thesa-shifting-rail {
+    --shifting-rail-bleed: 10px;
     position: absolute;
-    inset: -24px;
+    inset: calc(var(--shifting-rail-bleed) * -1);
     display: block;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -25,21 +32,31 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: a lit strip below the selected tab. */
+  /* Clean interior radial specular fallback for no WebGL, lost context, and reduced motion. */
   .thesa-shifting-rail__fallback {
     position: absolute;
-    left: var(--rail-x, 0);
-    bottom: 21px;
-    width: var(--rail-w, 0);
-    height: 5px;
-    border-radius: 999px;
-    background: var(--foreground);
-    box-shadow:
-      0 0 14px color-mix(in srgb, var(--foreground) 45%, transparent),
-      0 10px 0 -2px color-mix(in srgb, var(--foreground) 18%, transparent);
+    inset: var(--shifting-rail-bleed);
+    border-radius: var(--tabs-radius, var(--radius-4, 10px));
+    background: radial-gradient(
+      max(var(--rail-w, 80px), 64px) 115% at calc(var(--rail-x, 0px) + var(--rail-w, 0px) * 0.5) 50%,
+      color-mix(in srgb, var(--foreground) 13%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-shifting-rail[data-status="ready"] .thesa-shifting-rail__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-shifting-rail[data-status="ready"] .thesa-shifting-rail__canvas {
+    opacity: 0.88;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-shifting-rail__fallback {
+    background: radial-gradient(
+      max(var(--rail-w, 80px), 64px) 115% at calc(var(--rail-x, 0px) + var(--rail-w, 0px) * 0.5) 50%,
+      color-mix(in srgb, var(--foreground) 8%, transparent),
+      transparent 74%
+    );
   }
 }

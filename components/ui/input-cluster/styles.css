@@ -1,0 +1,320 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-input-cluster {
+    --ic-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ic-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 6.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ic-elevated: var(--card, hsl(220 7% 10.5%));
+    --ic-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --ic-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 34%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --ic-capsule-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ic-capsule-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --ic-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 44%, transparent);
+    --ic-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 13%, transparent);
+    --ic-fg: var(--foreground, hsl(220 10% 94%));
+    --ic-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --ic-error: var(--destructive, hsl(0 72% 58%));
+    --ic-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --ic-radius: var(--radius-5, 12px);
+    --ic-capsule-radius: var(--radius-3, 8px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--ic-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster {
+    --ic-well: hsl(220 18% 94.5%);
+    --ic-well-hover: hsl(220 18% 96.5%);
+    --ic-elevated: hsl(0 0% 100%);
+    --ic-border: hsl(220 16% 86%);
+    --ic-border-focus: hsl(222 22% 18% / 0.28);
+    --ic-capsule-bg: hsl(220 18% 90.5% / 0.72);
+    --ic-capsule-border: hsl(220 16% 84%);
+    --ic-ring-core: hsl(222 22% 18% / 0.3);
+    --ic-ring-aura: hsl(220 26% 48% / 0.14);
+  }
+
+  .thesa-input-cluster__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--ic-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-input-cluster[data-focused="true"] .thesa-input-cluster__label {
+    color: var(--ic-fg);
+  }
+
+  .thesa-input-cluster[data-invalid="true"] .thesa-input-cluster__label {
+    color: var(--ic-error-text);
+  }
+
+  .thesa-input-cluster__req {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--ic-error);
+  }
+
+  .thesa-input-cluster__well {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 4px;
+    border-radius: var(--ic-radius);
+    background: var(--ic-well);
+    border: 1px solid var(--ic-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster__well {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-input-cluster[data-disabled="false"]:hover .thesa-input-cluster__well {
+    background: var(--ic-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster[data-disabled="false"]:hover .thesa-input-cluster__well {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-input-cluster[data-focused="true"] .thesa-input-cluster__well,
+  .thesa-input-cluster[data-focused="true"]:hover .thesa-input-cluster__well {
+    background: var(--ic-elevated);
+    border-color: var(--ic-border-focus);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster[data-focused="true"] .thesa-input-cluster__well,
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster[data-focused="true"]:hover .thesa-input-cluster__well {
+    box-shadow: 0 3px 10px -2px hsl(220 24% 18% / 0.06);
+  }
+
+  .thesa-input-cluster[data-invalid="true"] .thesa-input-cluster__well {
+    background: color-mix(in srgb, var(--ic-error) 6%, var(--ic-elevated));
+    border-color: color-mix(in srgb, var(--ic-error) 58%, var(--ic-border));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster[data-invalid="true"] .thesa-input-cluster__well {
+    background: hsl(0 85% 99%);
+    border-color: var(--ic-error);
+  }
+
+  .thesa-input-cluster[data-disabled="true"] .thesa-input-cluster__well {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .thesa-input-cluster__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--ic-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    box-shadow:
+      0 0 0 1.5px var(--ic-ring-core),
+      0 0 0 4.5px var(--ic-ring-aura);
+  }
+
+  .thesa-input-cluster[data-invalid="true"] .thesa-input-cluster__ring {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--ic-error) 76%, transparent),
+      0 0 0 4.5px color-mix(in srgb, var(--ic-error) 18%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster__ring {
+    box-shadow:
+      inset 0 0 0 1px var(--ic-ring-core),
+      0 0 0 3.5px var(--ic-ring-aura);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster[data-invalid="true"] .thesa-input-cluster__ring {
+    box-shadow:
+      inset 0 0 0 1px var(--ic-error),
+      0 0 0 3.5px hsl(0 72% 50% / 0.14);
+  }
+
+  .thesa-input-cluster__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Nested tonal capsules — zero vertical divider lines */
+  .thesa-input-cluster__capsule {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--ic-capsule-radius);
+    background: var(--ic-capsule-bg);
+    border: 1px solid var(--ic-capsule-border);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--ic-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster__capsule {
+    background: hsl(220 18% 93%);
+    border-color: hsl(220 16% 85%);
+  }
+
+  .thesa-input-cluster__input {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--ic-fg);
+    font-size: var(--text-body-s, 0.8125rem);
+    outline: none;
+  }
+
+  .thesa-input-cluster__input::placeholder {
+    color: color-mix(in srgb, var(--ic-muted) 78%, transparent);
+  }
+
+  .thesa-input-cluster__input:disabled {
+    cursor: not-allowed;
+  }
+
+  .thesa-input-cluster__action {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: var(--ic-capsule-radius);
+    border: 1px solid color-mix(in srgb, var(--ic-fg) 14%, transparent);
+    background: var(--ic-fg);
+    color: var(--background, hsl(220 8% 6.5%));
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster__action {
+    background: hsl(222 18% 12%);
+    color: hsl(0 0% 100%);
+    border-color: hsl(222 18% 12%);
+    box-shadow: 0 1px 3px hsl(220 24% 18% / 0.16);
+  }
+
+  .thesa-input-cluster__action:focus-visible {
+    outline: 2px solid var(--ic-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-input-cluster__action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .thesa-input-cluster__action-sheen {
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      hsl(0 0% 100% / 0.28) 50%,
+      transparent 65%
+    );
+    transform: translate3d(-110%, 0, 0);
+    transition: transform 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    pointer-events: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input-cluster__action-sheen {
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      hsl(220 60% 98% / 0.36) 50%,
+      transparent 65%
+    );
+  }
+
+  .thesa-input-cluster__action:hover:not(:disabled) .thesa-input-cluster__action-sheen {
+    transform: translate3d(110%, 0, 0);
+  }
+
+  .thesa-input-cluster__action-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-input-cluster__error {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--ic-error-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-input-cluster__well,
+    .thesa-input-cluster__label,
+    .thesa-input-cluster__action,
+    .thesa-input-cluster__action-sheen {
+      transition: none;
+    }
+  }
+}

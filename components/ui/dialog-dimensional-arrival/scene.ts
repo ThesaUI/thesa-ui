@@ -4,9 +4,9 @@ import { createStageView, disposeObject3D, type StageStatus } from "@/lib/thesa-
 export interface ArrivalView {
   /** The host's data-state. Always the source of truth for the resting look. */
   apply(state: string): void;
-  /** Pointer position relative to the dialog, -1..1 (y up). Shifts the depth frames. */
+  /** Pointer position relative to the dialog, -1..1 (y up). Shifts the 3D depth refraction. */
   point(x: number, y: number): void;
-  /** CSS pixels: how far the canvas extends past the dialog, and its corner radius. */
+  /** CSS pixels: calibrated outer bleed and corner radius. */
   shape(bleed: number, radius: number): void;
   color(rgb: readonly number[]): void;
   dispose(): void;
@@ -24,7 +24,7 @@ const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalf, uPointer;
-  uniform float uRadius, uArrive, uWave, uBleed;
+  uniform float uRadius, uBleed, uArrive, uWave, uTone;
   uniform vec3 uColor;
 
   float roundBox(vec2 p, vec2 b, float r) {
@@ -34,45 +34,48 @@ const SURFACE = /* glsl */ `
 
   void main() {
     float body = roundBox(vPx, uHalf, uRadius);
-    // Nothing is painted over the panel, and everything dies out before the canvas edge.
-    float outside = smoothstep(-0.5, 1.0, body);
-    vec2 edge = uHalf + uBleed - abs(vPx);
-    float fade = smoothstep(0.0, uBleed * 0.3, min(edge.x, edge.y));
+    float inside = 1.0 - smoothstep(-0.8, 0.6, body);
+    float outside = smoothstep(-0.5, 0.8, body);
+    vec2 uv = vPx / max(uHalf, vec2(1.0));
+    float innerDist = max(-body, 0.0);
+    float outDist = max(body, 0.0);
 
-    // Three planes behind the panel. Each opens from the centre point a little after the one before,
-    // sits lower and wider the deeper it is, and leans against the pointer.
-    float frames = 0.0;
-    for (int i = 1; i <= 3; i++) {
-      float k = float(i);
-      float t = clamp(uArrive * 1.6 - (k - 1.0) * 0.3, 0.0, 1.0);
-      float open = 1.0 - pow(1.0 - t, 3.0);
-      float grow = k * uBleed * 0.2;
-      vec2 size = (uHalf + vec2(grow, grow * 0.55)) * max(open, 0.02);
-      vec2 offset = (vec2(0.0, -k * 2.5) - uPointer * k * 3.5) * open;
-      vec2 p = vPx - offset;
-      // A slight keystone makes the deeper edges recede.
-      p.x *= 1.0 + 0.025 * k * (p.y / max(uHalf.y, 1.0));
-      float d = roundBox(p, size, min(uRadius + grow * 0.5, min(size.x, size.y)));
-      // Light catches the corners; the middle of each side stays quieter.
-      vec2 n = abs(p) / max(size, vec2(1.0));
-      float corner = 0.45 + 0.55 * smoothstep(0.9, 1.9, n.x + n.y);
-      float line = exp(-abs(d) * 1.3) + 0.22 * exp(-abs(d) / 5.0);
-      frames += line * corner * (0.95 - 0.22 * k) * min(1.0, t * 4.0);
-    }
+    float open = 1.0 - pow(1.0 - clamp(uArrive, 0.0, 1.0), 3.0);
 
-    // Soft atmosphere hugging the panel.
-    float halo = exp(-max(body, 0.0) / 14.0) * 0.2 * uArrive;
+    // Dimensional arrival portal horizon sweeping top-to-bottom across the dialog shell on open.
+    float arcCurve = 0.08 * (uv.x * uv.x);
+    float sweepPos = mix(1.22, -1.22, open);
+    float distHorizon = (uv.y + arcCurve) - sweepPos;
+    float arriveEnvelope = sin(3.14159265 * clamp(uArrive, 0.0, 1.0));
+    float horizonCore = exp(-pow(distHorizon / 0.085, 2.0)) * arriveEnvelope * 0.28;
+    float horizonWake = exp(-pow((distHorizon - 0.14) / 0.28, 2.0)) * arriveEnvelope * 0.12;
 
-    // The point of light, brightest as the frames leave it.
-    float flare = sin(3.14159265 * clamp(uArrive, 0.0, 1.0));
-    float spark = flare * (exp(-length(vPx) / 22.0) + 0.7 * exp(-abs(vPx.y) / 2.0 - abs(vPx.x) / (uHalf.x * 0.7)));
+    // Confirm portal horizon pulse sweeping cleanly across the shell.
+    float confirmEnvelope = sin(3.14159265 * clamp(uWave, 0.0, 1.0)) * step(0.001, uWave);
+    float cPos = mix(-1.15, 1.25, uWave);
+    float cDist = (uv.y - arcCurve) - cPos;
+    float confirmHorizon = exp(-pow(cDist / 0.11, 2.0)) * confirmEnvelope * 0.28;
 
-    // Confirm: one wave outwards in the panel's shape.
-    float w = body - uWave * uBleed * 0.9;
-    float wave = exp(-w * w / 14.0) * (1.0 - uWave) * step(0.001, uWave);
+    // Subtle cursor-reactive 3D depth refraction caustic, calm and legible over dialog copy.
+    vec2 lightPos = vec2(uPointer.x * 0.65, mix(0.68, uPointer.y * 0.65, 0.55));
+    vec2 dLight = (uv - lightPos) * vec2(0.85, 1.15);
+    float spot = exp(-dot(dLight, dLight) * 2.2);
+    float ambient = (spot * 0.075 + smoothstep(-0.25, 1.0, uv.y) * 0.04) * open;
 
-    float around = clamp(frames + halo + wave, 0.0, 1.0) * outside;
-    float alpha = clamp(around + spark * (1.0 - uArrive * uArrive), 0.0, 1.0) * fade;
+    // Crisp 1px optical rim kiss weighted toward the portal horizon, top edge, and cursor.
+    float rimWeight = 0.34 + 0.42 * smoothstep(-0.35, 1.0, uv.y) + 0.34 * spot + 0.55 * (horizonCore + confirmHorizon);
+    float rim = exp(-innerDist / 1.35) * rimWeight * 0.22 * open;
+
+    float interior = (horizonCore + horizonWake + confirmHorizon + ambient + rim) * inside;
+
+    // Soft outer corona fading smoothly to 0.0 strictly before 16px (zero receding ghost boxes).
+    float maxCorona = min(max(uBleed - 2.0, 4.0), 16.0);
+    float coronaFade = 1.0 - smoothstep(maxCorona * 0.52, maxCorona - 0.4, outDist);
+    float horizonBoost = 1.0 + 1.35 * (exp(-pow(distHorizon / 0.35, 2.0)) * arriveEnvelope + exp(-pow(cDist / 0.38, 2.0)) * confirmEnvelope);
+    float ptrOuter = 0.72 + 0.28 * exp(-length(uv - uPointer * 0.85) * 1.15);
+    float corona = exp(-outDist / 4.6) * coronaFade * 0.15 * horizonBoost * ptrOuter * open * outside;
+
+    float alpha = clamp((interior + corona) * uTone, 0.0, 0.38);
     gl_FragColor = vec4(uColor, alpha);
   }
 `;
@@ -96,9 +99,10 @@ export function createArrivalView(
     uHalf: { value: new THREE.Vector2(1, 1) },
     uPointer: { value: new THREE.Vector2(0, 0) },
     uRadius: { value: 1 },
+    uBleed: { value: 18 },
     uArrive: { value: 0 },
     uWave: { value: 0 },
-    uBleed: { value: 1 },
+    uTone: { value: 1 },
     uColor: { value: new THREE.Vector3() },
   };
   const surface = new THREE.Mesh(
@@ -115,7 +119,7 @@ export function createArrivalView(
   scene.add(surface);
 
   let state = "closed";
-  let bleed = 0;
+  let bleed = 18;
   let radius = 0;
   let width = 0;
   let height = 0;
@@ -127,8 +131,8 @@ export function createArrivalView(
     const hx = Math.max(1, width / 2 - bleed);
     const hy = Math.max(1, height / 2 - bleed);
     uniforms.uHalf.value.set(hx, hy);
-    uniforms.uBleed.value = Math.max(1, bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(radius, hx, hy));
+    uniforms.uBleed.value = bleed;
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
     camera.right = width / 2;
@@ -141,10 +145,9 @@ export function createArrivalView(
     const dt = Math.min(48, rawDt || 16);
     const leaving = state === "closing" || state === "closed";
     const goal = leaving ? 0 : 1;
-    // Linear travel; the shader eases each plane. Leaving is quicker than arriving.
-    const step = dt / (leaving ? timing.panel * 1.4 : timing.reveal * 1.6);
+    const step = dt / (leaving ? timing.panel * 1.4 : timing.reveal * 1.45);
     arrive = leaving ? Math.max(0, arrive - step) : Math.min(1, arrive + step);
-    wave = Math.min(1, wave + dt / (timing.reveal * 1.1));
+    wave = Math.min(1, wave + dt / (timing.reveal * 1.15));
     const pointer = uniforms.uPointer.value;
     pointer.set(
       approach(pointer.x, target.x, dt, timing.panel),
@@ -170,7 +173,6 @@ export function createArrivalView(
   return {
     apply(next) {
       if (next !== state) {
-        // A new arrival, and anything after a closed dialog, starts from the point.
         if (next === "opening" || next === "closed") {
           arrive = 0;
           wave = 1;
@@ -185,13 +187,17 @@ export function createArrivalView(
       view.invalidate();
     },
     shape(nextBleed, nextRadius) {
-      bleed = nextBleed;
+      bleed = Math.max(0, nextBleed);
       radius = nextRadius;
       layout();
       view.invalidate();
     },
     color(rgb) {
-      uniforms.uColor.value.set(rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0);
+      const r = rgb[0] ?? 0;
+      const g = rgb[1] ?? 0;
+      const b = rgb[2] ?? 0;
+      uniforms.uColor.value.set(r, g, b);
+      uniforms.uTone.value = (r + g + b) / 3 < 0.5 ? 0.56 : 1;
       view.invalidate();
     },
     dispose() {

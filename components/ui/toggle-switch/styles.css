@@ -1,0 +1,286 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-toggle-switch {
+    --ts-track-off: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ts-track-on: var(--foreground, hsl(220 10% 94%));
+    --ts-border-off: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --ts-thumb-off: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 26%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --ts-thumb-on: var(--card, hsl(220 7% 10.5%));
+    --ts-glow-inner: hsl(0 0% 100% / 0.48);
+    --ts-glow-outer: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 34%, transparent);
+    --ts-glow-core: hsl(0 0% 100% / 0.42);
+    --ts-fg: var(--foreground, hsl(220 10% 94%));
+    --ts-muted: var(--muted-foreground, hsl(220 7% 61%));
+
+    display: inline-flex;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--ts-fg);
+  }
+
+  .thesa-toggle-switch[data-tone="success"] {
+    --ts-track-on: var(--success, hsl(152 56% 46%));
+    --ts-thumb-on: hsl(0 0% 100%);
+    --ts-glow-inner: color-mix(in srgb, var(--success-text, hsl(152 68% 70%)) 62%, hsl(0 0% 100%));
+    --ts-glow-outer: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 42%, transparent);
+    --ts-glow-core: hsl(152 90% 82% / 0.45);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch {
+    --ts-track-off: hsl(220 15% 86%);
+    --ts-track-on: hsl(222 20% 16%);
+    --ts-border-off: hsl(220 14% 79%);
+    --ts-thumb-off: hsl(0 0% 100%);
+    --ts-thumb-on: hsl(0 0% 100%);
+    --ts-glow-inner: hsl(0 0% 100% / 0.16);
+    --ts-glow-outer: transparent;
+    --ts-glow-core: hsl(0 0% 100% / 0.26);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch[data-tone="success"] {
+    --ts-track-on: hsl(152 62% 36%);
+    --ts-thumb-on: hsl(0 0% 100%);
+    --ts-glow-inner: hsl(152 72% 76% / 0.28);
+    --ts-glow-outer: hsl(152 62% 36% / 0.2);
+    --ts-glow-core: hsl(152 88% 84% / 0.32);
+  }
+
+  .thesa-toggle-switch__row {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-toggle-switch[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-toggle-switch[data-disabled="true"] .thesa-toggle-switch__row {
+    cursor: not-allowed;
+  }
+
+  .thesa-toggle-switch__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-toggle-switch__control {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 32px;
+  }
+
+  .thesa-toggle-switch__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: inherit;
+    z-index: 3;
+  }
+
+  .thesa-toggle-switch__track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 48px;
+    height: 28px;
+    padding: 3px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--ts-border-off);
+    background: var(--ts-track-off);
+    box-shadow: var(--shadow-inset, none);
+    transition:
+      background-color 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch__track {
+    box-shadow: inset 0 1px 2px hsl(220 20% 20% / 0.06);
+  }
+
+  .thesa-toggle-switch[data-size="sm"] .thesa-toggle-switch__track {
+    width: 38px;
+    height: 22px;
+    padding: 2px;
+  }
+
+  .thesa-toggle-switch:not([data-disabled="true"])
+    .thesa-toggle-switch__row:hover
+    .thesa-toggle-switch__track {
+    border-color: color-mix(in srgb, var(--ts-fg) 42%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-toggle-switch:not([data-disabled="true"]):not([data-checked="true"])
+    .thesa-toggle-switch__row:hover
+    .thesa-toggle-switch__track {
+    background: hsl(220 15% 82.5%);
+    border-color: hsl(220 14% 72%);
+  }
+
+  .thesa-toggle-switch[data-checked="true"] .thesa-toggle-switch__track {
+    background: var(--ts-track-on);
+    border-color: color-mix(in srgb, var(--ts-track-on) 88%, hsl(0 0% 100%));
+    box-shadow:
+      inset 0 1px 1px hsl(0 0% 100% / 0.38),
+      inset 0 -1px 2px color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 22%, transparent),
+      inset 0 0 11px 1px var(--ts-glow-inner),
+      0 0 16px -3px var(--ts-glow-outer);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch[data-checked="true"] .thesa-toggle-switch__track {
+    border-color: var(--ts-track-on);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.2),
+      inset 0 0 8px var(--ts-glow-inner),
+      0 1px 2px hsl(220 22% 18% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-toggle-switch[data-tone="success"][data-checked="true"]
+    .thesa-toggle-switch__track {
+    border-color: hsl(152 64% 32%);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.24),
+      inset 0 0 8px var(--ts-glow-inner),
+      0 2px 8px -2px var(--ts-glow-outer);
+  }
+
+  /* Luminous inner track illumination layer */
+  .thesa-toggle-switch__glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.28) 0%, transparent 52%),
+      radial-gradient(circle at 26% 50%, var(--ts-glow-core) 0%, transparent 72%);
+    will-change: opacity;
+  }
+
+  .thesa-toggle-switch__input:focus-visible + .thesa-toggle-switch__track {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-toggle-switch__thumb-carrier {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+
+  .thesa-toggle-switch__thumb {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--ts-thumb-off);
+    border: 1px solid color-mix(in srgb, var(--ts-fg) 12%, transparent);
+    box-shadow:
+      var(--shadow-sm, none),
+      inset 0 1px 0 hsl(0 0% 100% / 0.34);
+    transform-origin: center center;
+    will-change: transform;
+    transition:
+      background-color 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch__thumb {
+    border-color: hsl(220 18% 16% / 0.08);
+    box-shadow: 0 1px 3px hsl(220 20% 16% / 0.18);
+  }
+
+  .thesa-toggle-switch[data-size="sm"] .thesa-toggle-switch__thumb {
+    width: 16px;
+    height: 16px;
+  }
+
+  .thesa-toggle-switch[data-checked="true"] .thesa-toggle-switch__thumb {
+    background: var(--ts-thumb-on);
+    border-color: hsl(0 0% 100% / 0.14);
+    box-shadow:
+      0 2px 6px hsl(220 24% 2% / 0.36),
+      inset 0 1px 0 hsl(0 0% 100% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toggle-switch[data-checked="true"] .thesa-toggle-switch__thumb {
+    background: hsl(0 0% 100%);
+    border-color: hsl(0 0% 100% / 0.7);
+    box-shadow: 0 1px 3px hsl(220 20% 16% / 0.18);
+  }
+
+  .thesa-toggle-switch__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-toggle-switch__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.35;
+    color: var(--ts-fg);
+  }
+
+  .thesa-toggle-switch__description {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--ts-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-toggle-switch__track,
+    .thesa-toggle-switch__thumb {
+      transition: none;
+    }
+
+    .thesa-toggle-switch__glow,
+    .thesa-toggle-switch__thumb-carrier,
+    .thesa-toggle-switch__thumb {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-toggle-switch__track,
+  [data-reduced-motion="true"] .thesa-toggle-switch__thumb {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-toggle-switch__glow,
+  [data-reduced-motion="true"] .thesa-toggle-switch__thumb-carrier,
+  [data-reduced-motion="true"] .thesa-toggle-switch__thumb {
+    will-change: auto;
+  }
+}

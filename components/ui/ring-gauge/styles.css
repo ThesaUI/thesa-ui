@@ -1,0 +1,491 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-ring-gauge {
+    --ring-gauge-size: 132px;
+    --ring-gauge-bg: var(--card, hsl(220 7% 10.5%));
+    --ring-gauge-fg: var(--foreground, hsl(220 10% 94%));
+    --ring-gauge-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --ring-gauge-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --ring-gauge-track: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ring-gauge-stroke: var(--foreground, hsl(220 10% 94%));
+    --ring-gauge-stop-1: hsl(226 68% 62%);
+    --ring-gauge-stop-2: hsl(196 78% 58%);
+    --ring-gauge-stop-3: hsl(168 68% 60%);
+    --ring-gauge-halo-core: hsl(212 86% 64%);
+    --ring-gauge-halo: hsl(212 86% 64% / 0.55);
+    --ring-gauge-halo-soft: hsl(196 82% 58% / 0.28);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--ring-gauge-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    isolation: isolate;
+  }
+
+  .thesa-ring-gauge[data-size="sm"] {
+    --ring-gauge-size: 96px;
+  }
+
+  .thesa-ring-gauge[data-size="md"] {
+    --ring-gauge-size: 132px;
+  }
+
+  .thesa-ring-gauge[data-size="lg"] {
+    --ring-gauge-size: 168px;
+  }
+
+  .thesa-ring-gauge[data-tone="neutral"] {
+    --ring-gauge-stroke: var(--foreground, hsl(220 10% 94%));
+    --ring-gauge-stop-1: hsl(228 68% 62%);
+    --ring-gauge-stop-2: hsl(204 82% 58%);
+    --ring-gauge-stop-3: hsl(178 72% 62%);
+    --ring-gauge-halo-core: hsl(208 86% 66%);
+    --ring-gauge-halo: hsl(208 86% 66% / 0.54);
+    --ring-gauge-halo-soft: hsl(186 80% 58% / 0.28);
+  }
+
+  .thesa-ring-gauge[data-tone="success"] {
+    --ring-gauge-stroke: var(--success, hsl(152 56% 46%));
+    --ring-gauge-stop-1: hsl(166 64% 42%);
+    --ring-gauge-stop-2: var(--success, hsl(152 56% 46%));
+    --ring-gauge-stop-3: hsl(142 74% 66%);
+    --ring-gauge-halo-core: var(--success, hsl(152 56% 46%));
+    --ring-gauge-halo: hsl(152 72% 52% / 0.56);
+    --ring-gauge-halo-soft: hsl(164 78% 48% / 0.3);
+  }
+
+  .thesa-ring-gauge[data-tone="warning"] {
+    --ring-gauge-stroke: var(--gold, hsl(38 72% 60%));
+    --ring-gauge-stop-1: hsl(28 76% 52%);
+    --ring-gauge-stop-2: var(--gold, hsl(38 72% 60%));
+    --ring-gauge-stop-3: hsl(48 92% 70%);
+    --ring-gauge-halo-core: var(--gold, hsl(38 72% 60%));
+    --ring-gauge-halo: hsl(40 88% 58% / 0.56);
+    --ring-gauge-halo-soft: hsl(48 92% 62% / 0.3);
+  }
+
+  .thesa-ring-gauge[data-tone="destructive"] {
+    --ring-gauge-stroke: var(--destructive, hsl(0 72% 58%));
+    --ring-gauge-stop-1: hsl(346 72% 54%);
+    --ring-gauge-stop-2: var(--destructive, hsl(0 72% 58%));
+    --ring-gauge-stop-3: hsl(18 86% 64%);
+    --ring-gauge-halo-core: var(--destructive, hsl(0 72% 58%));
+    --ring-gauge-halo: hsl(4 82% 58% / 0.56);
+    --ring-gauge-halo-soft: hsl(18 86% 60% / 0.3);
+  }
+
+  .thesa-ring-gauge__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-ring-gauge__dial {
+    position: relative;
+    z-index: 1;
+    width: var(--ring-gauge-size);
+    height: var(--ring-gauge-size);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--ring-gauge-bg);
+    border: 1px solid var(--ring-gauge-border);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    display: grid;
+    place-items: center;
+    overflow: visible;
+    transition:
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform;
+  }
+
+  .thesa-ring-gauge[data-hovered="true"] .thesa-ring-gauge__dial {
+    box-shadow:
+      0 12px 30px -8px hsl(220 24% 2% / 0.62),
+      0 0 22px -4px var(--ring-gauge-halo-soft),
+      inset 0 1px 0 hsl(220 16% 100% / 0.1);
+  }
+
+  .thesa-ring-gauge__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .thesa-ring-gauge__stop-start {
+    stop-color: var(--ring-gauge-stop-1);
+  }
+
+  .thesa-ring-gauge__stop-mid {
+    stop-color: var(--ring-gauge-stop-2);
+  }
+
+  .thesa-ring-gauge__stop-end {
+    stop-color: var(--ring-gauge-stop-3);
+  }
+
+  .thesa-ring-gauge__track {
+    stroke: var(--ring-gauge-track);
+  }
+
+  .thesa-ring-gauge__glow-arc {
+    filter: blur(4.5px);
+    transition: opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-ring-gauge[data-hovered="true"] .thesa-ring-gauge__glow-arc {
+    filter: blur(5.5px);
+  }
+
+  .thesa-ring-gauge__arc {
+    filter: drop-shadow(0 1px 2px hsl(220 24% 2% / 0.35));
+  }
+
+  /* Unclipped focal starlight head stage matching meter-bar's lens-flare craft */
+  .thesa-ring-gauge__tip-stage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .thesa-ring-gauge__tip-anchor {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .thesa-ring-gauge__tip-aura {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    margin-left: -12px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      hsl(0 0% 100% / 0.92) 0%,
+      color-mix(in srgb, var(--ring-gauge-halo-core) 60%, hsl(0 0% 100%)) 34%,
+      var(--ring-gauge-halo-soft) 64%,
+      transparent 82%
+    );
+    opacity: 0.86;
+    will-change: transform, opacity;
+  }
+
+  .thesa-ring-gauge[data-size="sm"] .thesa-ring-gauge__tip-aura {
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    margin-left: -9px;
+  }
+
+  .thesa-ring-gauge[data-size="lg"] .thesa-ring-gauge__tip-aura {
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    margin-left: -14px;
+  }
+
+  .thesa-ring-gauge__head-core {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    margin-left: -3px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 6px 1px hsl(0 0% 100% / 0.96),
+      0 0 12px 2px color-mix(in srgb, var(--ring-gauge-halo-core) 72%, hsl(0 0% 100%));
+    will-change: transform;
+  }
+
+  .thesa-ring-gauge[data-size="sm"] .thesa-ring-gauge__head-core {
+    width: 5px;
+    height: 5px;
+    margin-top: -2.5px;
+    margin-left: -2.5px;
+  }
+
+  .thesa-ring-gauge[data-size="lg"] .thesa-ring-gauge__head-core {
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    margin-left: -3.5px;
+  }
+
+  /* Crisp unclipped 4-point lens-flare star cross */
+  .thesa-ring-gauge__head-flare {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    margin-left: -8px;
+    color: hsl(0 0% 100%);
+    filter: drop-shadow(0 0 4px hsl(0 0% 100% / 0.94));
+    will-change: transform, opacity;
+  }
+
+  .thesa-ring-gauge[data-size="sm"] .thesa-ring-gauge__head-flare {
+    width: 13px;
+    height: 13px;
+    margin-top: -6.5px;
+    margin-left: -6.5px;
+  }
+
+  .thesa-ring-gauge[data-size="lg"] .thesa-ring-gauge__head-flare {
+    width: 19px;
+    height: 19px;
+    margin-top: -9.5px;
+    margin-left: -9.5px;
+  }
+
+  .thesa-ring-gauge__burst-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    margin-left: -7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow:
+      inset 0 0 0 1.5px hsl(0 0% 100% / 0.95),
+      0 0 8px color-mix(in srgb, var(--ring-gauge-halo-core) 68%, hsl(0 0% 100%));
+    opacity: 0;
+    transform: scale(0.3);
+    will-change: transform, opacity;
+  }
+
+  .thesa-ring-gauge__burst-sparks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: hsl(0 0% 100%);
+  }
+
+  .thesa-ring-gauge__burst-spark {
+    position: absolute;
+    top: -3.5px;
+    left: -3.5px;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px hsl(0 0% 100% / 0.92));
+    will-change: transform, opacity;
+  }
+
+  .thesa-ring-gauge__center {
+    position: absolute;
+    inset: 18px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .thesa-ring-gauge__value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 1.375rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ring-gauge-fg);
+  }
+
+  .thesa-ring-gauge[data-size="sm"] .thesa-ring-gauge__value {
+    font-size: 1.0625rem;
+  }
+
+  .thesa-ring-gauge[data-size="lg"] .thesa-ring-gauge__value {
+    font-size: 1.75rem;
+  }
+
+  .thesa-ring-gauge__unit {
+    font-size: 0.72em;
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--ring-gauge-muted);
+  }
+
+  .thesa-ring-gauge__label {
+    max-width: 86%;
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--ring-gauge-muted);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-ring-gauge__caption {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--ring-gauge-muted);
+  }
+
+  /* Porcelain Daylight Light Mode with Jewel Halo Starlight */
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge {
+    --ring-gauge-bg: hsl(0 0% 100%);
+    --ring-gauge-border: hsl(220 18% 18% / 0.065);
+    --ring-gauge-track: hsl(220 18% 92.5%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge[data-tone="neutral"] {
+    --ring-gauge-stroke: hsl(222 24% 22%);
+    --ring-gauge-stop-1: hsl(228 72% 50%);
+    --ring-gauge-stop-2: hsl(204 78% 46%);
+    --ring-gauge-stop-3: hsl(178 68% 42%);
+    --ring-gauge-halo-core: hsl(224 76% 52%);
+    --ring-gauge-halo: hsl(224 72% 54% / 0.62);
+    --ring-gauge-halo-soft: hsl(204 86% 52% / 0.34);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge[data-tone="success"] {
+    --ring-gauge-stroke: hsl(152 60% 36%);
+    --ring-gauge-stop-1: hsl(166 64% 34%);
+    --ring-gauge-stop-2: hsl(152 60% 38%);
+    --ring-gauge-stop-3: hsl(140 62% 48%);
+    --ring-gauge-halo-core: hsl(152 60% 36%);
+    --ring-gauge-halo: hsl(152 66% 40% / 0.66);
+    --ring-gauge-halo-soft: hsl(166 76% 42% / 0.34);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge[data-tone="warning"] {
+    --ring-gauge-stroke: hsl(36 82% 42%);
+    --ring-gauge-stop-1: hsl(26 82% 46%);
+    --ring-gauge-stop-2: hsl(36 84% 46%);
+    --ring-gauge-stop-3: hsl(46 90% 52%);
+    --ring-gauge-halo-core: hsl(36 82% 40%);
+    --ring-gauge-halo: hsl(36 86% 44% / 0.72);
+    --ring-gauge-halo-soft: hsl(44 92% 48% / 0.36);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge[data-tone="destructive"] {
+    --ring-gauge-stroke: hsl(0 72% 48%);
+    --ring-gauge-stop-1: hsl(346 72% 46%);
+    --ring-gauge-stop-2: hsl(0 72% 48%);
+    --ring-gauge-stop-3: hsl(18 82% 52%);
+    --ring-gauge-halo-core: hsl(0 72% 50%);
+    --ring-gauge-halo: hsl(0 74% 50% / 0.68);
+    --ring-gauge-halo-soft: hsl(14 86% 54% / 0.36);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__dial {
+    background: var(--ring-gauge-bg);
+    border-color: var(--ring-gauge-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge[data-hovered="true"] .thesa-ring-gauge__dial {
+    box-shadow:
+      var(--shadow-md),
+      0 0 20px -4px var(--ring-gauge-halo-soft);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__arc {
+    filter: drop-shadow(0 1px 2px hsl(220 26% 48% / 0.14));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__tip-aura {
+    background: radial-gradient(
+      circle,
+      hsl(0 0% 100% / 0.96) 0%,
+      color-mix(in srgb, var(--ring-gauge-halo-core) 64%, hsl(0 0% 100%)) 30%,
+      var(--ring-gauge-halo) 52%,
+      var(--ring-gauge-halo-soft) 72%,
+      transparent 88%
+    );
+    opacity: 0.94;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__head-core {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ring-gauge-halo-core) 64%, transparent),
+      0 0 6px 1.5px var(--ring-gauge-halo),
+      0 0 13px 3px var(--ring-gauge-halo-soft);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__head-flare {
+    color: hsl(0 0% 100%);
+    filter:
+      drop-shadow(0 0 1.25px color-mix(in srgb, var(--ring-gauge-halo-core) 92%, hsl(222 30% 14%)))
+      drop-shadow(0 0 4.5px var(--ring-gauge-halo))
+      drop-shadow(0 0 9px var(--ring-gauge-halo-soft));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__burst-ring {
+    box-shadow:
+      inset 0 0 0 1.75px var(--ring-gauge-halo-core),
+      0 0 8px 1px var(--ring-gauge-halo),
+      0 0 14px 2px var(--ring-gauge-halo-soft);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-ring-gauge__burst-spark {
+    color: hsl(0 0% 100%);
+    filter:
+      drop-shadow(0 0 1.2px color-mix(in srgb, var(--ring-gauge-halo-core) 92%, hsl(222 30% 14%)))
+      drop-shadow(0 0 4px var(--ring-gauge-halo));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-ring-gauge__dial,
+    .thesa-ring-gauge__glow-arc {
+      transition: none;
+    }
+
+    .thesa-ring-gauge__dial,
+    .thesa-ring-gauge__tip-aura,
+    .thesa-ring-gauge__head-core,
+    .thesa-ring-gauge__head-flare,
+    .thesa-ring-gauge__burst-ring,
+    .thesa-ring-gauge__burst-spark {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-ring-gauge__dial,
+  [data-reduced-motion="true"] .thesa-ring-gauge__glow-arc {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-ring-gauge__dial,
+  [data-reduced-motion="true"] .thesa-ring-gauge__tip-aura,
+  [data-reduced-motion="true"] .thesa-ring-gauge__head-core,
+  [data-reduced-motion="true"] .thesa-ring-gauge__head-flare,
+  [data-reduced-motion="true"] .thesa-ring-gauge__burst-ring,
+  [data-reduced-motion="true"] .thesa-ring-gauge__burst-spark {
+    will-change: auto;
+  }
+}

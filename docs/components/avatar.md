@@ -1,11 +1,147 @@
-# Avatar
+# Avatar Stack
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/avatar-dark.png">
-  <img alt="Avatar with its 3D effect" src="../../assets/avatar-light.png" width="480">
+  <img alt="Avatar Stack" src="../../assets/avatar-light.png" width="480">
 </picture>
 
-Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+Registry items: the Sculpted component, an optional Three.js effect that plugs into its `effect` prop, and the standard component. Set up the registry first ([installation](../installation.md)).
+
+## Sculpted
+
+Overlapping circular user medallions that fan apart smoothly on hover or focus with a floating name-and-role pill and live status dots.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/avatar-stack
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`, `animejs@5.0.0`
+- registry: none
+- peer: React 19
+
+### Usage
+
+```tsx
+import { AvatarStack } from "@/components/ui/avatar-stack/component";
+
+export function Example() {
+  return (
+    <AvatarStack
+      items={[
+        { id: "1", name: "Nadia K.", initials: "NK", role: "Design", status: "online", tone: "emerald" },
+        { id: "2", name: "Marcus T.", initials: "MT", role: "Systems", status: "busy", tone: "gold" }
+      ]}
+    />
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `ReadonlyArray<AvatarStackItem>` | — | Ordered user medallion descriptors with id, name, initials, optional role, status, and tonal preset. |
+| `max` | `number` | `5` | Maximum number of medallions displayed before summarizing remaining entries in a +N counter pill. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Medallion diameter preset (32px, 40px, or 48px). |
+| `previewHoverIndex` | `number` | — | Optional controlled hover index for non-intrusive automated showcase previews. |
+| `onSelectItem` | `(item: AvatarStackItem, index: number) => void` | — | Callback invoked when a medallion button is activated. |
+| `effect` | `ReactNode` | — | Optional decorative layer mounted behind the medallion cluster. |
+| `ref` | `Ref<HTMLDivElement>` | — | Forwarded reference to the root cluster container. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--avatar-stack-size` | `40px` | Diameter of each circular medallion. |
+| `--avatar-stack-overlap` | `-10px` | Negative horizontal overlap applied between adjacent medallions. |
+| `--avatar-stack-cutout` | `var(--background)` | Outer cutout halo color separating overlapping medallions cleanly. |
+| `--avatar-stack-tooltip-bg` | `var(--card)` | Background surface for the floating name-and-role pill. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-size` | sm \| md \| lg | Reflects the active medallion size scale. |
+| `data-state` | idle \| active | Indicates whether any medallion is currently hovered, focused, or previewed. |
+| `data-tone` | slate \| emerald \| gold \| rose | Tonal medallion surface preset on each avatar button. |
+
+- Provide at least 48px of clear headroom above the stack when rendering inside tight containers so floating tooltip pills never clip.
+- Online status halo animations automatically observe viewport visibility and document.hidden.
+
+### Motion
+
+- **pointerenter / focus / previewHoverIndex** — spring settle; spring(stiffness: 480, damping: 21, mass: 0.74). Reduced motion: Positions medallions and floating tooltip statically with zero spring animation.
+- **online status dot while in view** — 1650ms pulse with 650ms loopDelay; outCubic. Reduced motion: Displays steady solid status indicator with no pulsing halo.
+
+### Fallback
+
+Applies static horizontal separation, elevated z-index, and immediate floating tooltip visibility without spring transforms or status pulses under reduced motion.
+
+## 3D effect
+
+A Three.js layer for Avatar: a tilted orbit, particle halo and depth rim that react to presence, selection and hover.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/avatar-orbit-halo
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`
+- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
+- peer: React 19
+
+### Usage
+
+```tsx
+import { Avatar } from "@/components/ui/avatar/component";
+import { OrbitHalo } from "@/components/ui/avatar-orbit-halo/component";
+
+export function Example() {
+  return <Avatar name="Ada Lovelace" presence="online" size="lg" effect={<OrbitHalo />} />;
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `className` | `string?` | — | Merged onto the effect root. The root reads the closest ancestor with data-state, plus data-presence and data-selected; that element's text color tints the effect. While live it sets data-owns-ring and data-status="ready", replacing the avatar's own selection ring. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--orbit-halo-bleed` | `calc(var(--thesa-avatar-size, 48px) * 0.2 + 12px)` | How far the effect extends past the avatar. Set on .thesa-orbit-halo. |
+| `--orbit-halo-ink` | — | Read only: written inline from the avatar's text color. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-status` | pending \| ready \| lost \| fallback | On the effect root. |
+| `data-presence` | online \| away \| busy \| offline \| none | Mirrored from the avatar. |
+| `data-selected` | — | Mirrored from the avatar. |
+| `data-owns-ring` | — | With data-status="ready" it hides the avatar's selection ring. |
+| `data-gl-effect` | — | Marks the effect root. |
+
+- Install avatar too: this item does not depend on it. Pass the effect through the avatar effect prop.
+- Recolor by setting color on the avatar, for example .thesa-avatar.my-avatar { color: var(--primary); }.
+- Leave room around the avatar for the orbit and do not clip it.
+- Requires the THESA design tokens (colors, motion) in your theme.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **host data-presence change** — one orbit lap over 2.4 x --motion-reveal and a pulse over 1.4 x --motion-reveal; cubic ease-out in the frame loop. Reduced motion: no canvas; static ring shaped by presence.
+- **host data-selected** — ring flattens and closes with a --motion-panel time constant; exponential ease-out. Reduced motion: static solid ring.
+- **host pointer enter or keyboard focus** — one lap; halo brightens with a --motion-panel time constant; ease-out. Reduced motion: none.
+
+### Fallback
+
+Without WebGL, with a lost context or under reduced motion a static CSS ring shows: dashed for away and offline, double for busy, solid when selected.
 
 ## Standard
 
@@ -85,67 +221,3 @@ export function Example() {
 ### Fallback
 
 Reduced motion runs no Anime.js: the image, presence badge, selection ring and group members appear as static changes.
-
-## 3D effect
-
-A Three.js layer for Avatar: a tilted orbit, particle halo and depth rim that react to presence, selection and hover.
-
-### Install
-
-```bash
-npx shadcn@latest add @thesa/avatar-orbit-halo
-```
-
-### Dependencies
-
-- npm: `cn@0.2.6`
-- registry: `@thesa/gl-kit`, `@thesa/gl-kit-three`
-- peer: React 19
-
-### Usage
-
-```tsx
-import { Avatar } from "@/components/ui/avatar/component";
-import { OrbitHalo } from "@/components/ui/avatar-orbit-halo/component";
-
-export function Example() {
-  return <Avatar name="Ada Lovelace" presence="online" size="lg" effect={<OrbitHalo />} />;
-}
-```
-
-### Props
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `className` | `string?` | — | Merged onto the effect root. The root reads the closest ancestor with data-state, plus data-presence and data-selected; that element's text color tints the effect. While live it sets data-owns-ring and data-status="ready", replacing the avatar's own selection ring. |
-
-### Customization
-
-| CSS variable | Default | Description |
-| --- | --- | --- |
-| `--orbit-halo-bleed` | `calc(var(--thesa-avatar-size, 48px) * 0.2 + 12px)` | How far the effect extends past the avatar. Set on .thesa-orbit-halo. |
-| `--orbit-halo-ink` | — | Read only: written inline from the avatar's text color. |
-
-| Data attribute | Values | Description |
-| --- | --- | --- |
-| `data-status` | pending \| ready \| lost \| fallback | On the effect root. |
-| `data-presence` | online \| away \| busy \| offline \| none | Mirrored from the avatar. |
-| `data-selected` | — | Mirrored from the avatar. |
-| `data-owns-ring` | — | With data-status="ready" it hides the avatar's selection ring. |
-| `data-gl-effect` | — | Marks the effect root. |
-
-- Install avatar too: this item does not depend on it. Pass the effect through the avatar effect prop.
-- Recolor by setting color on the avatar, for example .thesa-avatar.my-avatar { color: var(--primary); }.
-- Leave room around the avatar for the orbit and do not clip it.
-- Requires the THESA design tokens (colors, motion) in your theme.
-- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
-
-### Motion
-
-- **host data-presence change** — one orbit lap over 2.4 x --motion-reveal and a pulse over 1.4 x --motion-reveal; cubic ease-out in the frame loop. Reduced motion: no canvas; static ring shaped by presence.
-- **host data-selected** — ring flattens and closes with a --motion-panel time constant; exponential ease-out. Reduced motion: static solid ring.
-- **host pointer enter or keyboard focus** — one lap; halo brightens with a --motion-panel time constant; ease-out. Reduced motion: none.
-
-### Fallback
-
-Without WebGL, with a lost context or under reduced motion a static CSS ring shows: dashed for away and offline, double for busy, solid when selected.

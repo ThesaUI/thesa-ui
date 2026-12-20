@@ -1,0 +1,298 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-surface-card {
+    --surface-card-bg: var(--card, hsl(220 7% 10.5%));
+    --surface-card-fg: var(--foreground, hsl(220 10% 94%));
+    --surface-card-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --surface-card-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --surface-card-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --surface-card-spotlight: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9.5%,
+      transparent
+    );
+    --surface-card-border-glow: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 48%,
+      transparent
+    );
+    --surface-card-border-glow-soft: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 16%,
+      transparent
+    );
+    --surface-card-radius: var(--radius-card, 20px);
+    --surface-card-well-radius: var(--radius-card-well, 14px);
+    --surface-card-padding: 18px;
+    --glaze-x: 50%;
+    --glaze-y: 20%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    border: 1px solid var(--surface-card-border);
+    border-radius: var(--surface-card-radius);
+    background: var(--surface-card-bg);
+    color: var(--surface-card-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-surface-card[data-variant="elevated"] {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-surface-card[data-variant="recessed"] {
+    background: var(--surface-card-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-surface-card[data-interactive="true"] {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-surface-card[data-interactive="true"][data-state="active"] {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-surface-card:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-surface-card__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  /* Cursor-tracking radial spotlight glow across the card surface */
+  .thesa-surface-card__glaze {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      280px circle at var(--glaze-x) var(--glaze-y),
+      var(--surface-card-spotlight) 0%,
+      color-mix(in srgb, var(--surface-card-spotlight) 42%, transparent) 38%,
+      transparent 74%
+    );
+    will-change: opacity;
+  }
+
+  /* Cursor-tracking luminous 1px border shimmer masked cleanly to the rounded perimeter */
+  .thesa-surface-card__border-shimmer {
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    pointer-events: none;
+    z-index: 3;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      220px circle at var(--glaze-x) var(--glaze-y),
+      var(--surface-card-border-glow) 0%,
+      var(--surface-card-border-glow-soft) 44%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    mask-composite: exclude;
+    will-change: opacity;
+  }
+
+  .thesa-surface-card__inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: var(--surface-card-padding);
+    height: 100%;
+  }
+
+  .thesa-surface-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .thesa-surface-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+  }
+
+  .thesa-surface-card__eyebrow {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--surface-card-muted);
+  }
+
+  .thesa-surface-card__index {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    color: var(--surface-card-muted);
+  }
+
+  .thesa-surface-card__title {
+    margin: 0;
+    font-size: var(--text-h3, 1.0625rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--surface-card-fg);
+  }
+
+  .thesa-surface-card__description {
+    margin: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.5;
+    color: var(--surface-card-muted);
+  }
+
+  .thesa-surface-card__body {
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    color: var(--surface-card-fg);
+    flex: 1 1 auto;
+  }
+
+  .thesa-surface-card__body--well {
+    padding: 12px 14px;
+    border-radius: var(--surface-card-well-radius);
+    background: var(--surface-card-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-surface-card[data-variant="recessed"] .thesa-surface-card__body--well {
+    background: var(--surface-card-bg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+  }
+
+  .thesa-surface-card__footer {
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--surface-card-muted);
+  }
+
+  /* Crisp Porcelain & Pearlescent-Slate Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card {
+    --surface-card-bg: hsl(0 0% 100%);
+    --surface-card-border: hsl(0 0% 100% / 0.92);
+    --surface-card-well: hsl(220 18% 96%);
+    --surface-card-spotlight: hsl(220 34% 58% / 0.11);
+    --surface-card-border-glow: hsl(220 32% 46% / 0.36);
+    --surface-card-border-glow-soft: hsl(220 32% 54% / 0.14);
+    background: var(--surface-card-bg);
+    border-color: var(--surface-card-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card[data-variant="elevated"],
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card:not([data-variant="recessed"])[data-state="active"] {
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card[data-variant="recessed"] {
+    background: var(--surface-card-well);
+    border-color: transparent;
+    box-shadow: var(--shadow-inset);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card__index {
+    background: hsl(220 18% 94.5%);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.055);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-surface-card__body--well {
+    background: var(--surface-card-well);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.055);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-surface-card[data-variant="recessed"]
+    .thesa-surface-card__body--well {
+    background: var(--surface-card-bg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-surface-card,
+    .thesa-surface-card__glaze,
+    .thesa-surface-card__border-shimmer {
+      transition: none;
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-surface-card,
+  [data-reduced-motion="true"] .thesa-surface-card__glaze,
+  [data-reduced-motion="true"] .thesa-surface-card__border-shimmer {
+    transition: none;
+    will-change: auto;
+  }
+}

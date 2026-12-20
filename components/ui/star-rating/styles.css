@@ -1,0 +1,249 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-star-rating {
+    --sr-fg: var(--foreground, hsl(220 10% 94%));
+    --sr-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --sr-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --sr-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --sr-star-idle: hsl(220 12% 30%);
+    --sr-star-idle-stroke: hsl(220 10% 42%);
+    --sr-gold-fill: hsl(42 94% 58%);
+    --sr-gold-stroke: hsl(46 98% 72%);
+    --sr-gold-glow: hsl(40 94% 56% / 0.36);
+    --sr-spark-gold: hsl(44 98% 66%);
+    --sr-spark-amber: hsl(28 96% 62%);
+    --sr-spark-prism: hsl(188 86% 66%);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--sr-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-star-rating {
+    --sr-tray-bg: hsl(220 18% 94.5%);
+    --sr-border: hsl(220 16% 86%);
+    --sr-star-idle: hsl(220 16% 86%);
+    --sr-star-idle-stroke: hsl(220 14% 72%);
+    --sr-gold-fill: hsl(39 94% 49%);
+    --sr-gold-stroke: hsl(34 88% 38%);
+    --sr-gold-glow: hsl(38 92% 48% / 0.22);
+    --sr-spark-gold: hsl(38 94% 46%);
+    --sr-spark-amber: hsl(20 90% 50%);
+    --sr-spark-prism: hsl(194 84% 42%);
+  }
+
+  .thesa-star-rating__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-star-rating__label {
+    position: relative;
+    z-index: 1;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    color: var(--sr-fg);
+    user-select: none;
+  }
+
+  .thesa-star-rating__row {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .thesa-star-rating__tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sr-tray-bg);
+    border: 1px solid var(--sr-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-star-rating__tray {
+    background: hsl(0 0% 100%);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 24% 18% / 0.05));
+  }
+
+  .thesa-star-rating__star {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-star-rating__star:focus-visible {
+    outline: 2px solid var(--sr-fg);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 4px hsl(220 26% 48% / 0.14);
+  }
+
+  .thesa-star-rating__glyph {
+    position: relative;
+    z-index: 1;
+    display: block;
+    overflow: visible;
+    transition: filter var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-star-rating__glyph-fill {
+    fill: var(--sr-star-idle);
+    stroke: var(--sr-star-idle-stroke);
+    transition:
+      fill var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      stroke var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-star-rating__star[data-filled="true"] .thesa-star-rating__glyph-fill {
+    fill: var(--sr-gold-fill);
+    stroke: var(--sr-gold-stroke);
+  }
+
+  .thesa-star-rating__star[data-filled="true"] .thesa-star-rating__glyph {
+    filter: drop-shadow(0 0 6px var(--sr-gold-glow));
+  }
+
+  .thesa-star-rating__star[data-preview="true"] .thesa-star-rating__glyph {
+    filter: drop-shadow(0 2px 8px var(--sr-gold-glow));
+  }
+
+  .thesa-star-rating__sparkles {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .thesa-star-rating__spark-ring {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow: inset 0 0 0 1.5px var(--sr-gold-fill);
+    opacity: 0;
+  }
+
+  .thesa-star-rating__spark {
+    position: absolute;
+    display: block;
+    opacity: 0;
+  }
+
+  .thesa-star-rating__spark[data-tone="gold"] {
+    color: var(--sr-spark-gold);
+  }
+
+  .thesa-star-rating__spark[data-tone="amber"] {
+    color: var(--sr-spark-amber);
+  }
+
+  .thesa-star-rating__spark[data-tone="prism"] {
+    color: var(--sr-spark-prism);
+  }
+
+  .thesa-star-rating__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sr-tray-bg);
+    border: 1px solid var(--sr-border);
+    box-shadow: var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.45));
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-star-rating__pill {
+    background: hsl(220 18% 94.5%);
+    box-shadow: inset 0 0 0 1px hsl(220 16% 87%);
+  }
+
+  .thesa-star-rating__slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 12px;
+    height: 18px;
+    overflow: hidden;
+  }
+
+  .thesa-star-rating__digit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    color: var(--sr-fg);
+  }
+
+  .thesa-star-rating__digit--ghost {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .thesa-star-rating__max {
+    color: var(--sr-muted);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+  }
+
+  .thesa-star-rating[data-readonly="true"] .thesa-star-rating__star {
+    cursor: default;
+  }
+
+  .thesa-star-rating[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-star-rating[data-disabled="true"] .thesa-star-rating__star {
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-star-rating__glyph,
+    .thesa-star-rating__glyph-fill {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-star-rating__glyph,
+  [data-reduced-motion="true"] .thesa-star-rating__glyph-fill {
+    transition: none;
+  }
+}

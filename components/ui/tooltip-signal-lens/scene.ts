@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createStageView, disposeObject3D, type StageStatus } from "@/lib/thesa-gl/three";
 
 export interface LensShape {
-  /** How far the canvas extends past the bubble, CSS pixels. */
+  /** Calibrated outer bleed in CSS pixels. */
   bleed: number;
   radius: number;
   side: string;
@@ -30,63 +30,69 @@ const VERTEX = /* glsl */ `
 const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
-  uniform vec2 uHalf, uFoot, uOut;
-  uniform float uRadius, uGap, uForm, uSweep, uBleed;
+  uniform vec2 uHalf, uFoot, uOutward;
+  uniform float uRadius, uBleed, uForm, uSweep, uTone;
   uniform vec3 uTint;
 
   float roundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
-  float band(float d, float width) {
-    return 1.0 - smoothstep(width - 0.6, width + 0.6, abs(d));
-  }
 
   void main() {
     float d = roundBox(vPx, uHalf, uRadius);
+    float inside = 1.0 - smoothstep(-0.8, 0.6, d);
     float outside = smoothstep(-0.5, 0.8, d);
-    float angle = atan(vPx.y / uHalf.y, vPx.x / uHalf.x);
-    float towards = atan(uOut.y, uOut.x);
+    vec2 uv = vPx / max(uHalf, vec2(1.0));
+    float innerDist = max(-d, 0.0);
+    float outDist = max(d, 0.0);
 
-    // Refractive edge: two split rims around the bubble, lit by a glint that crosses once.
-    float turn = 0.5 + 0.5 * cos(angle - towards - 6.2831853 * uSweep);
-    float glint = pow(turn, 6.0) * sin(3.14159265 * clamp(uSweep, 0.0, 1.0));
-    float off = 3.5 + 5.0 * (1.0 - uForm);
-    float rim = band(d - off, 0.6) * (0.28 + 0.72 * glint)
-              + band(d - off - 2.5 - 1.5 * glint, 0.4) * (0.1 + 0.55 * glint)
-              + exp(-max(d, 0.0) / 5.0) * glint * 0.45;
+    // Entry axis running from the trigger anchor (0) across the tooltip surface (1).
+    vec2 entryDir = -uOutward;
+    float axisSpan = abs(entryDir.x) * (uHalf.x * 2.0) + abs(entryDir.y) * (uHalf.y * 2.0);
+    float entryCoord = clamp(dot(vPx - uFoot, entryDir) / max(axisSpan, 1.0), 0.0, 1.0);
 
-    // The lens sits in the gap, between the bubble edge and the trigger.
-    float r = min(8.0, uGap * 0.34) * uForm;
-    vec2 centre = uFoot + uOut * (uGap - 11.0);
-    vec2 p = vPx - centre;
-    float l = length(p);
-    vec2 n = p / max(l, 0.001);
-    float disc = 1.0 - smoothstep(r - 0.6, r + 0.6, l);
-    float glass = disc * (0.08 + 0.3 * smoothstep(r * 0.35, r, l));
-    float edge = band(l - r, 0.9);
-    float crescent = band(l - r * 0.62, 0.8) * smoothstep(0.5, 0.95, dot(n, normalize(vec2(-0.6, 0.8))));
-    float dispersion = band(l - r - 2.4, 0.4) * (0.2 + 0.5 * smoothstep(0.2, 1.0, dot(n, vec2(0.7, -0.7))));
-    float core = 1.0 - smoothstep(1.0, 2.2, l);
-    float halo = exp(-max(l - r, 0.0) / 4.0) * (1.0 - disc) * 0.22;
-    float lens = max(max(edge, glass), max(crescent, core)) + dispersion + halo;
+    // Optical signal focus pulse snapping crisply from the trigger anchor on reveal.
+    float snap = 1.0 - pow(1.0 - clamp(uSweep, 0.0, 1.0), 3.0);
+    float pulseEnv = sin(3.14159265 * clamp(uSweep, 0.0, 1.0));
+    float front = mix(-0.15, 1.25, snap);
+    float signalPulse = exp(-pow((entryCoord - front) / 0.16, 2.0)) * pulseEnv * 0.24;
 
-    // Precise pointer connection: a hairline from the bubble edge to the lens.
-    vec2 q = vPx - uFoot;
-    float t = dot(q, uOut);
-    float across = abs(q.x * uOut.y - q.y * uOut.x);
-    float reach = max(0.0, uGap - 11.0 - r) * uForm;
-    float line = band(across, 0.6) * step(0.0, t) * step(t, reach);
-    float node = 1.0 - smoothstep(1.4, 2.6, length(q));
+    // Anisotropic prism sheen tracking entry direction across the tooltip bubble.
+    vec2 perpDir = vec2(-entryDir.y, entryDir.x);
+    float crossCoord = dot(uv, perpDir);
+    float anisoSheen = exp(-pow(crossCoord * 0.95, 2.0)) * exp(-entryCoord * 1.9) * 0.11;
+    float dome = smoothstep(-0.3, 1.0, uv.y) * 0.055;
 
-    float fade = 1.0 - smoothstep(uBleed - 6.0, uBleed - 1.0, d);
-    float alpha = clamp(rim * outside + (lens + line + node) * step(0.01, uForm), 0.0, 1.0)
-                * fade * clamp(uForm * 1.4, 0.0, 1.0);
-    gl_FragColor = vec4(uTint, alpha);
+    // Crisp 1px optical prism rim weighted toward the entry face and signal pulse front.
+    float rimWeight = 0.36 + 0.44 * exp(-entryCoord * 2.2) + 0.65 * signalPulse * 3.0;
+    float prismRim = exp(-innerDist / 1.25) * rimWeight * 0.24;
+
+    float interior = (signalPulse + anisoSheen + dome + prismRim) * inside;
+
+    // Calibrated 10px outer bleed: directional optical signal beacon + prism corona fading before 10px.
+    float bleedMax = max(uBleed, 1.0);
+    float outerFade = 1.0 - smoothstep(bleedMax * 0.48, bleedMax - 0.9, outDist);
+    vec2 rel = vPx - uFoot;
+    float along = dot(rel, uOutward);
+    float perp = length(rel - uOutward * along);
+    float beaconMask = smoothstep(-0.8, 1.0, along) * (1.0 - smoothstep(bleedMax * 0.45, bleedMax - 1.0, along));
+    float beacon = exp(-length(rel - uOutward * min(3.8, bleedMax * 0.38)) / 2.6) * beaconMask * 0.3;
+    float outerCorona = exp(-outDist / 2.8) * outerFade * (0.09 + 0.12 * exp(-perp / 18.0) + signalPulse * 0.4);
+
+    float exterior = (beacon + outerCorona) * outside;
+
+    // Subtle anisotropic prismatic micro-dispersion derived cleanly from uTint.
+    float prismShift = clamp(crossCoord * 0.5 + 0.5, 0.0, 1.0);
+    vec3 prismColor = mix(uTint * vec3(0.92, 0.98, 1.04), uTint * vec3(1.04, 0.97, 0.92), prismShift);
+    vec3 finalColor = clamp(mix(uTint, prismColor, 0.65), 0.0, 1.0);
+
+    float alpha = clamp((interior + exterior) * uForm * uTone, 0.0, 0.36);
+    gl_FragColor = vec4(finalColor, alpha);
   }
 `;
 
-/** One lens on the shared stage. Frames run only while it forms, contracts or the glint crosses. */
+/** One lens on the shared stage. Frames run only while it forms, contracts or the focus pulse crosses. */
 export function createSignalLensView(
   canvas: HTMLCanvasElement,
   timing: { panel: number; reveal: number },
@@ -98,12 +104,12 @@ export function createSignalLensView(
   const uniforms = {
     uHalf: { value: new THREE.Vector2(1, 1) },
     uFoot: { value: new THREE.Vector2(0, -1) },
-    uOut: { value: new THREE.Vector2(0, -1) },
+    uOutward: { value: new THREE.Vector2(0, -1) },
     uRadius: { value: 1 },
-    uGap: { value: 24 },
+    uBleed: { value: 10 },
     uForm: { value: 0 },
     uSweep: { value: 0 },
-    uBleed: { value: 32 },
+    uTone: { value: 1 },
     uTint: { value: new THREE.Vector3() },
   };
   const surface = new THREE.Mesh(
@@ -119,7 +125,7 @@ export function createSignalLensView(
   );
   scene.add(surface);
 
-  let shape: LensShape = { bleed: 32, radius: 12, side: "top", arrow: 0, gap: 24 };
+  let shape: LensShape = { bleed: 10, radius: 12, side: "top", arrow: 0, gap: 24 };
   let width = 0;
   let height = 0;
   let isOpen = false;
@@ -127,27 +133,26 @@ export function createSignalLensView(
   let sweep = 0;
 
   const layout = (): void => {
-    const hx = Math.max(1, width / 2 - shape.bleed);
-    const hy = Math.max(1, height / 2 - shape.bleed);
+    const b = Math.max(0, shape.bleed);
+    const hx = Math.max(1, width / 2 - b);
+    const hy = Math.max(1, height / 2 - b);
     uniforms.uHalf.value.set(hx, hy);
-    uniforms.uBleed.value = Math.max(1, shape.bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(shape.radius, hx, hy));
-    uniforms.uGap.value = shape.gap;
-    // Y points up in the scene, down in CSS.
-    const x = shape.arrow - hx;
-    const y = hy - shape.arrow;
+    uniforms.uBleed.value = b;
+    const x = Math.max(-hx, Math.min(hx, shape.arrow - hx));
+    const y = Math.max(-hy, Math.min(hy, hy - shape.arrow));
     if (shape.side === "bottom") {
       uniforms.uFoot.value.set(x, hy);
-      uniforms.uOut.value.set(0, 1);
+      uniforms.uOutward.value.set(0, 1);
     } else if (shape.side === "left") {
       uniforms.uFoot.value.set(hx, y);
-      uniforms.uOut.value.set(1, 0);
+      uniforms.uOutward.value.set(1, 0);
     } else if (shape.side === "right") {
       uniforms.uFoot.value.set(-hx, y);
-      uniforms.uOut.value.set(-1, 0);
+      uniforms.uOutward.value.set(-1, 0);
     } else {
       uniforms.uFoot.value.set(x, -hy);
-      uniforms.uOut.value.set(0, -1);
+      uniforms.uOutward.value.set(0, -1);
     }
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
@@ -160,15 +165,14 @@ export function createSignalLensView(
   const update = (_time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
     const goal = isOpen ? 1 : 0;
-    form += (goal - form) * (1 - Math.exp(-dt / (timing.panel * (isOpen ? 0.7 : 0.4))));
+    form += (goal - form) * (1 - Math.exp(-dt / (timing.panel * (isOpen ? 0.65 : 0.4))));
     if (Math.abs(goal - form) < 0.004) form = goal;
-    if (isOpen) sweep = Math.min(1, sweep + dt / (timing.reveal * 1.8));
+    if (isOpen) sweep = Math.min(1, sweep + dt / (timing.reveal * 1.4));
     uniforms.uForm.value = form;
     uniforms.uSweep.value = sweep;
     return form !== goal || (isOpen && sweep < 1);
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -193,7 +197,11 @@ export function createSignalLensView(
       view.invalidate();
     },
     colors(tint) {
-      uniforms.uTint.value.set(tint[0] ?? 0, tint[1] ?? 0, tint[2] ?? 0);
+      const r = tint[0] ?? 0;
+      const g = tint[1] ?? 0;
+      const b = tint[2] ?? 0;
+      uniforms.uTint.value.set(r, g, b);
+      uniforms.uTone.value = (r + g + b) / 3 < 0.5 ? 0.62 : 1;
       view.invalidate();
     },
     dispose() {

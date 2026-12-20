@@ -1,0 +1,254 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-hover-peek {
+    --hp-bg: var(--card, hsl(220 7% 10.5%));
+    --hp-fg: var(--foreground, hsl(220 10% 94%));
+    --hp-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --hp-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --hp-trigger-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --hp-trigger-hover: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --hp-well: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 4.5%, var(--background, hsl(220 8% 6.5%)));
+    --hp-status-bg: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 16%, transparent);
+    --hp-status-fg: var(--success-text, hsl(152 68% 70%));
+    --hp-shimmer: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.06) 35%,
+      hsl(0 0% 100% / 0.14) 50%,
+      hsl(0 0% 100% / 0.05) 65%,
+      transparent 100%
+    );
+    --hp-rim: hsl(0 0% 100% / 0.28);
+    --hp-radius: var(--radius-6, 16px);
+    --hp-width: 284px;
+    --hp-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.09)
+    );
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--hp-fg);
+  }
+
+  .thesa-hover-peek__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: var(--radius-3, 8px);
+    border: 1px solid transparent;
+    background: var(--hp-trigger-bg);
+    color: var(--hp-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-hover-peek__trigger:hover,
+  .thesa-hover-peek[data-open="true"] .thesa-hover-peek__trigger {
+    background: var(--hp-trigger-hover);
+    border-color: var(--shell-border, hsl(220 14% 96% / 0.085));
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-hover-peek__trigger:focus-visible {
+    outline: 2px solid var(--hp-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-hover-peek__positioner {
+    position: absolute;
+    left: 0;
+    z-index: 40;
+    width: var(--hp-width);
+  }
+
+  .thesa-hover-peek__positioner--bottom {
+    top: 100%;
+    padding-top: 10px;
+  }
+
+  .thesa-hover-peek__positioner--top {
+    bottom: 100%;
+    padding-bottom: 10px;
+  }
+
+  .thesa-hover-peek__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--hp-radius);
+    border: 1px solid var(--hp-border);
+    background: var(--hp-bg);
+    color: var(--hp-fg);
+    box-shadow: var(--hp-shadow);
+    isolation: isolate;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  .thesa-hover-peek__card--bottom {
+    transform-origin: top center;
+  }
+
+  .thesa-hover-peek__card--top {
+    transform-origin: bottom center;
+  }
+
+  .thesa-hover-peek__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-hover-peek__rim {
+    position: absolute;
+    inset: 0 16px auto 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--hp-rim) 50%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .thesa-hover-peek__card--top .thesa-hover-peek__rim {
+    inset: auto 16px 0 16px;
+  }
+
+  .thesa-hover-peek__shimmer {
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 55%;
+    background: var(--hp-shimmer);
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .thesa-hover-peek__header {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .thesa-hover-peek__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .thesa-hover-peek__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--hp-fg);
+  }
+
+  .thesa-hover-peek__subtitle {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.35;
+    color: var(--hp-muted);
+  }
+
+  .thesa-hover-peek__status {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--hp-status-bg);
+    color: var(--hp-status-fg);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.4;
+  }
+
+  .thesa-hover-peek__body {
+    position: relative;
+    z-index: 3;
+    padding: 10px 12px;
+    border-radius: var(--radius-4, 10px);
+    background: var(--hp-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.5;
+    color: var(--hp-muted);
+  }
+
+  .thesa-hover-peek__meta {
+    position: relative;
+    z-index: 3;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: var(--hp-muted);
+    letter-spacing: 0.01em;
+  }
+
+  /* Crisp Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-hover-peek {
+    --hp-bg: hsl(0 0% 100%);
+    --hp-border: hsl(220 26% 48% / 0.14);
+    --hp-trigger-bg: hsl(220 18% 94.5%);
+    --hp-trigger-hover: hsl(0 0% 100%);
+    --hp-well: hsl(220 18% 95.5%);
+    --hp-status-bg: hsl(152 60% 93%);
+    --hp-status-fg: hsl(152 64% 28%);
+    --hp-shimmer: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(210 65% 88% / 0.25) 35%,
+      hsl(0 0% 100% / 0.85) 50%,
+      hsl(260 45% 90% / 0.22) 65%,
+      transparent 100%
+    );
+    --hp-rim: hsl(0 0% 100% / 0.95);
+    --hp-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-hover-peek__trigger:hover,
+  :is(.light, :where(:root:not(.dark))) .thesa-hover-peek[data-open="true"] .thesa-hover-peek__trigger {
+    border-color: hsl(220 26% 48% / 0.16);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-hover-peek__body {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-hover-peek__trigger {
+      transition: none;
+    }
+  }
+}

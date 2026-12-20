@@ -1,0 +1,259 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-crumb-trail {
+    --crumb-chip-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --crumb-chip-hover-bg: var(--card, hsl(220 7% 10.5%));
+    --crumb-current-bg: var(--card, hsl(220 7% 10.5%));
+    --crumb-fg: var(--foreground, hsl(220 10% 94%));
+    --crumb-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --crumb-sheen: hsl(0 0% 100% / 0.2);
+    --crumb-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--crumb-fg);
+    isolation: isolate;
+  }
+
+  .thesa-crumb-trail__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-crumb-trail__list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thesa-crumb-trail__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    min-width: 0;
+  }
+
+  .thesa-crumb-trail__link,
+  .thesa-crumb-trail__ellipsis {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 11px;
+    margin: 0;
+    border: 0;
+    border-radius: var(--crumb-radius);
+    background: var(--crumb-chip-bg);
+    color: var(--crumb-muted);
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-crumb-trail__link:hover,
+  .thesa-crumb-trail__ellipsis:hover {
+    color: var(--crumb-fg);
+    background: var(--crumb-chip-hover-bg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      0 0 12px -4px color-mix(in srgb, var(--crumb-fg) 20%, transparent);
+  }
+
+  .thesa-crumb-trail__label {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Line-free diagonal capsule shimmer sheen sweeping smoothly on hover & current arrival */
+  .thesa-crumb-trail__sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 44%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--crumb-sheen) 45%, transparent) 34%,
+      var(--crumb-sheen) 50%,
+      color-mix(in srgb, var(--crumb-sheen) 45%, transparent) 66%,
+      transparent 100%
+    );
+    transform: translate3d(-120%, 0, 0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-crumb-trail__ellipsis {
+    min-width: 32px;
+    padding: 0 9px;
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    letter-spacing: 0.06em;
+  }
+
+  .thesa-crumb-trail__link:focus-visible,
+  .thesa-crumb-trail__ellipsis:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-crumb-trail__dots {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .thesa-crumb-trail__static {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: var(--crumb-radius);
+    background: var(--crumb-chip-bg);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--crumb-muted);
+    white-space: nowrap;
+  }
+
+  .thesa-crumb-trail__current {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: var(--crumb-radius);
+    background: var(--crumb-current-bg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12),
+      0 0 14px -6px color-mix(in srgb, var(--crumb-fg) 26%, transparent);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    color: var(--crumb-fg);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .thesa-crumb-trail__sep {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    color: color-mix(in srgb, var(--muted-foreground, hsl(220 7% 61%)) 65%, transparent);
+    flex-shrink: 0;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-crumb-trail__item:hover .thesa-crumb-trail__sep {
+    color: color-mix(in srgb, var(--crumb-fg) 78%, transparent);
+  }
+
+  .thesa-crumb-trail__sep-svg {
+    display: block;
+  }
+
+  .thesa-crumb-trail__sep-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: currentColor;
+  }
+
+  /* Crisp porcelain daylight capsules with pearlescent shimmer sheen (zero lines, zero muddy glow) */
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail {
+    --crumb-chip-bg: hsl(220 18% 94.5%);
+    --crumb-chip-hover-bg: hsl(0 0% 100%);
+    --crumb-current-bg: hsl(0 0% 100%);
+    --crumb-fg: hsl(222 18% 12%);
+    --crumb-muted: hsl(220 10% 42%);
+    --crumb-sheen: hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__link:hover,
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__ellipsis:hover {
+    color: hsl(222 18% 12%);
+    background: hsl(0 0% 100%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__ellipsis {
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.05),
+      inset 0 0 0 1px hsl(220 16% 86%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__current {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 1px 3px hsl(220 22% 18% / 0.07),
+      0 0 0 1px hsl(220 18% 18% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__sep {
+    color: hsl(220 12% 58%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-crumb-trail__item:hover .thesa-crumb-trail__sep {
+    color: hsl(222 18% 18%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-crumb-trail__link,
+    .thesa-crumb-trail__ellipsis,
+    .thesa-crumb-trail__sep {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-crumb-trail__link,
+  [data-reduced-motion="true"] .thesa-crumb-trail__ellipsis,
+  [data-reduced-motion="true"] .thesa-crumb-trail__sep {
+    transition: none;
+  }
+}

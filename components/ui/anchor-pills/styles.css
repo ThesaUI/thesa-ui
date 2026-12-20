@@ -1,0 +1,430 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-anchor-pills {
+    --anchor-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --anchor-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --anchor-fg: var(--foreground, hsl(220 10% 94%));
+    --anchor-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --anchor-active-bg: var(--foreground, hsl(220 10% 94%));
+    --anchor-active-fg: var(--background, hsl(220 8% 6.5%));
+    --anchor-pill-surface: var(--card, hsl(220 7% 10.5%));
+    --anchor-hover-bg: radial-gradient(
+      ellipse at 50% 0%,
+      hsl(220 16% 96% / 0.1) 0%,
+      hsl(220 14% 96% / 0.04) 70%
+    );
+    --anchor-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--anchor-fg);
+    isolation: isolate;
+  }
+
+  .thesa-anchor-pills__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-anchor-pills__scroller {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none;
+  }
+
+  .thesa-anchor-pills__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .thesa-anchor-pills[data-fade-left="true"][data-fade-right="true"] .thesa-anchor-pills__scroller {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) 18px,
+      hsl(0 0% 0%) calc(100% - 18px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) 18px,
+      hsl(0 0% 0%) calc(100% - 18px),
+      transparent 100%
+    );
+  }
+
+  .thesa-anchor-pills[data-fade-left="true"][data-fade-right="false"] .thesa-anchor-pills__scroller {
+    mask-image: linear-gradient(90deg, transparent 0%, hsl(0 0% 0%) 18px, hsl(0 0% 0%) 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, hsl(0 0% 0%) 18px, hsl(0 0% 0%) 100%);
+  }
+
+  .thesa-anchor-pills[data-fade-left="false"][data-fade-right="true"] .thesa-anchor-pills__scroller {
+    mask-image: linear-gradient(90deg, hsl(0 0% 0%) 0%, hsl(0 0% 0%) calc(100% - 18px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, hsl(0 0% 0%) 0%, hsl(0 0% 0%) calc(100% - 18px), transparent 100%);
+  }
+
+  .thesa-anchor-pills__track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--anchor-radius);
+    background: var(--anchor-tray-bg);
+    border: 1px solid var(--anchor-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__track {
+    gap: 8px;
+    padding: 10px 6px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .thesa-anchor-pills__slot {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__slot {
+    position: relative;
+  }
+
+  .thesa-anchor-pills__glider {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: var(--anchor-radius);
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.18) 0%, transparent 58%),
+      var(--anchor-active-bg);
+    box-shadow:
+      0 3px 10px -2px hsl(220 26% 2% / 0.52),
+      inset 0 1px 0 hsl(0 0% 100% / 0.38);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: width 200ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-anchor-pills__glider-sheen {
+    position: absolute;
+    top: -45%;
+    bottom: -45%;
+    left: 0;
+    width: 52%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.58) 50%,
+      transparent 100%
+    );
+  }
+
+  .thesa-anchor-pills__item {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: var(--anchor-radius);
+    background: transparent;
+    color: var(--anchor-muted);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-anchor-pills[data-mode="single"] .thesa-anchor-pills__item:hover:not(:disabled):not([data-active="true"]) {
+    color: var(--anchor-fg);
+    background: var(--anchor-hover-bg);
+    transform: translateY(-1px);
+  }
+
+  .thesa-anchor-pills[data-mode="single"] .thesa-anchor-pills__item[data-active="true"] {
+    color: var(--anchor-active-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  /* Multi-select sculpted pill chips */
+  .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item {
+    background: var(--anchor-pill-surface);
+    border-color: var(--anchor-border);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+  }
+
+  .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item:hover:not(:disabled):not([data-active="true"]) {
+    color: var(--anchor-fg);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item[data-active="true"] {
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.16) 0%, transparent 58%),
+      var(--anchor-active-bg);
+    border-color: transparent;
+    color: var(--anchor-active-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+    box-shadow:
+      0 4px 12px -2px hsl(220 26% 2% / 0.52),
+      inset 0 1px 0 hsl(0 0% 100% / 0.36);
+  }
+
+  .thesa-anchor-pills__shimmer-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-anchor-pills__shimmer {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 48%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.48) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-anchor-pills__check {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  /* 4-star mini starlight sparkle burst (multi-tone jewel palette) */
+  .thesa-anchor-pills__sparks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .thesa-anchor-pills__spark {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-anchor-pills__spark[data-tone="0"] {
+    color: hsl(40 94% 64%);
+    filter: drop-shadow(0 0 5px hsl(40 94% 64% / 0.65));
+  }
+
+  .thesa-anchor-pills__spark[data-tone="1"] {
+    color: hsl(156 76% 56%);
+    filter: drop-shadow(0 0 5px hsl(156 76% 56% / 0.6));
+  }
+
+  .thesa-anchor-pills__spark[data-tone="2"] {
+    color: hsl(212 94% 68%);
+    filter: drop-shadow(0 0 5px hsl(212 94% 68% / 0.65));
+  }
+
+  .thesa-anchor-pills__spark[data-tone="3"] {
+    color: hsl(278 88% 72%);
+    filter: drop-shadow(0 0 5px hsl(278 88% 72% / 0.6));
+  }
+
+  .thesa-anchor-pills__item:focus-visible {
+    outline: 2px solid var(--anchor-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-anchor-pills__item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .thesa-anchor-pills__label {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-anchor-pills__count {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, transparent);
+    color: var(--anchor-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .thesa-anchor-pills__item[data-active="true"] .thesa-anchor-pills__count {
+    background: color-mix(in srgb, var(--anchor-active-fg) 16%, transparent);
+    color: var(--anchor-active-fg);
+  }
+
+  /* Porcelain daylight light theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills {
+    --anchor-tray-bg: hsl(220 18% 94.5%);
+    --anchor-border: hsl(220 16% 86%);
+    --anchor-fg: hsl(222 18% 12%);
+    --anchor-muted: hsl(220 10% 44%);
+    --anchor-active-bg: hsl(0 0% 100%);
+    --anchor-active-fg: hsl(222 18% 12%);
+    --anchor-pill-surface: hsl(0 0% 100%);
+    --anchor-hover-bg: radial-gradient(
+      ellipse at 50% 0%,
+      hsl(220 24% 20% / 0.065) 0%,
+      hsl(220 18% 18% / 0.025) 70%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__track {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.055);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__glider {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 2px 7px -2px hsl(220 24% 18% / 0.09),
+      0 0 0 1px hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__glider-sheen {
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(216 86% 62% / 0.28) 50%,
+      transparent 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item {
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item[data-active="true"] {
+    background: hsl(222 18% 12%);
+    color: hsl(0 0% 100%);
+    box-shadow:
+      0 4px 12px -4px hsl(220 24% 18% / 0.28),
+      0 0 0 1px hsl(222 18% 12%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills[data-mode="multiple"] .thesa-anchor-pills__item[data-active="true"] .thesa-anchor-pills__count {
+    background: hsl(0 0% 100% / 0.18);
+    color: hsl(0 0% 100%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__count {
+    background: hsl(220 18% 18% / 0.065);
+    color: hsl(220 10% 42%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills[data-mode="single"] .thesa-anchor-pills__item[data-active="true"] .thesa-anchor-pills__count {
+    background: hsl(220 20% 93%);
+    color: hsl(222 18% 14%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__shimmer {
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      hsl(200 100% 96% / 0.65) 50%,
+      transparent 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__spark[data-tone="0"] {
+    color: hsl(34 92% 46%);
+    filter: drop-shadow(0 0 4px hsl(34 92% 46% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__spark[data-tone="1"] {
+    color: hsl(154 70% 36%);
+    filter: drop-shadow(0 0 4px hsl(154 70% 36% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__spark[data-tone="2"] {
+    color: hsl(216 86% 50%);
+    filter: drop-shadow(0 0 4px hsl(216 86% 50% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-anchor-pills__spark[data-tone="3"] {
+    color: hsl(274 78% 54%);
+    filter: drop-shadow(0 0 4px hsl(274 78% 54% / 0.45));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-anchor-pills__item {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-anchor-pills__item {
+    transition: none;
+  }
+}

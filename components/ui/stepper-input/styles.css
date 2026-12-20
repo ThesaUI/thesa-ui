@@ -1,0 +1,336 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-stepper-input {
+    --stepper-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --stepper-key-bg: var(--card, hsl(220 7% 10.5%));
+    --stepper-key-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --stepper-fg: var(--foreground, hsl(220 10% 94%));
+    --stepper-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --stepper-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --stepper-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 42%, transparent);
+    --stepper-error: var(--destructive, hsl(0 72% 58%));
+    --stepper-radius: var(--radius-4, 10px);
+    --stepper-key-radius: var(--radius-3, 8px);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--space-2, 8px);
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--stepper-fg);
+    isolation: isolate;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input {
+    --stepper-tray-bg: hsl(220 18% 95%);
+    --stepper-key-bg: hsl(0 0% 100%);
+    --stepper-key-hover: hsl(220 20% 98.5%);
+    --stepper-border: hsl(220 16% 86%);
+    --stepper-glow: hsl(220 26% 45% / 0.18);
+  }
+
+  .thesa-stepper-input__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-stepper-input__label {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--stepper-muted);
+    line-height: 1.2;
+  }
+
+  .thesa-stepper-input__frame {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1, 4px);
+    padding: var(--space-1, 4px);
+    min-height: 44px;
+    background: var(--stepper-tray-bg);
+    border: 1px solid var(--stepper-border);
+    border-radius: var(--stepper-radius);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input__frame {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-stepper-input[data-boundary] .thesa-stepper-input__frame {
+    background: color-mix(in srgb, var(--stepper-error) 12%, var(--stepper-tray-bg));
+    border-color: color-mix(in srgb, var(--stepper-error) 58%, transparent);
+    box-shadow:
+      var(
+        --shadow-inset,
+        inset 0 1px 2px hsl(220 24% 1% / 0.55),
+        inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+      ),
+      0 0 0 3px color-mix(in srgb, var(--stepper-error) 24%, transparent),
+      0 0 18px -2px color-mix(in srgb, var(--stepper-error) 40%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input[data-boundary] .thesa-stepper-input__frame {
+    background: hsl(0 75% 97%);
+    border-color: var(--stepper-error);
+    box-shadow:
+      inset 0 1px 2px hsl(0 60% 40% / 0.06),
+      0 0 0 3px hsl(0 72% 50% / 0.14);
+  }
+
+  .thesa-stepper-input__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--stepper-fg) 8%, transparent);
+    border-radius: var(--stepper-key-radius);
+    background: var(--stepper-key-bg);
+    color: var(--stepper-fg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      inset 0 1px 0 hsl(0 0% 100% / 0.1);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input__btn {
+    border-color: hsl(220 16% 84%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-stepper-input__btn-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: calc(var(--stepper-key-radius) + 2px);
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--stepper-fg) 68%, transparent),
+      0 0 10px 0 var(--stepper-glow);
+    opacity: 0;
+    transform: scale(0.88);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input__btn-ring {
+    box-shadow:
+      inset 0 0 0 1.5px hsl(220 26% 45% / 0.44),
+      0 0 0 2px hsl(220 26% 45% / 0.14);
+  }
+
+  .thesa-stepper-input[data-boundary="min"] .thesa-stepper-input__btn--dec .thesa-stepper-input__btn-ring,
+  .thesa-stepper-input[data-boundary="max"] .thesa-stepper-input__btn--inc .thesa-stepper-input__btn-ring {
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--stepper-error) 85%, transparent),
+      0 0 12px 0 color-mix(in srgb, var(--stepper-error) 55%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-stepper-input[data-boundary="min"]
+    .thesa-stepper-input__btn--dec
+    .thesa-stepper-input__btn-ring,
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-stepper-input[data-boundary="max"]
+    .thesa-stepper-input__btn--inc
+    .thesa-stepper-input__btn-ring {
+    box-shadow:
+      inset 0 0 0 1.5px var(--stepper-error),
+      0 0 0 2px hsl(0 72% 50% / 0.16);
+  }
+
+  .thesa-stepper-input__btn:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--stepper-key-hover);
+    border-color: color-mix(in srgb, var(--stepper-fg) 18%, transparent);
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 12px -3px var(--stepper-glow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stepper-input__btn:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--stepper-key-hover);
+    border-color: hsl(220 16% 74%);
+    box-shadow:
+      0 2px 6px -1px hsl(220 22% 18% / 0.08),
+      0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  .thesa-stepper-input__btn[data-pulsing="true"]:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--stepper-key-hover);
+    border-color: color-mix(in srgb, var(--stepper-fg) 28%, transparent);
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 0 2px color-mix(in srgb, var(--stepper-fg) 18%, transparent),
+      0 0 14px -2px var(--stepper-glow);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-stepper-input__btn[data-pulsing="true"]:not(:disabled):not([aria-disabled="true"]) {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 26% 45% / 0.36);
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 3px hsl(220 26% 45% / 0.14);
+  }
+
+  .thesa-stepper-input__btn[aria-disabled="true"] {
+    color: var(--stepper-muted);
+    opacity: 0.44;
+    border-color: transparent;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .thesa-stepper-input__btn:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+    z-index: 2;
+  }
+
+  .thesa-stepper-input__icon {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .thesa-stepper-input__readout {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1, 4px);
+    min-width: 82px;
+    height: 34px;
+    padding: 0 var(--space-4, 12px);
+    border-radius: var(--stepper-key-radius);
+    cursor: ns-resize;
+    user-select: none;
+  }
+
+  .thesa-stepper-input__readout:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 1px;
+    z-index: 2;
+  }
+
+  .thesa-stepper-input__slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding-inline: 2px;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      hsl(0 0% 0%) 18%,
+      hsl(0 0% 0%) 82%,
+      transparent 100%
+    );
+  }
+
+  .thesa-stepper-input__digit {
+    display: inline-block;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-body, 0.9375rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 24px;
+    color: var(--stepper-fg);
+  }
+
+  .thesa-stepper-input__digit--ghost {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--stepper-muted);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .thesa-stepper-input__unit {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--stepper-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .thesa-stepper-input[data-disabled="true"] {
+    opacity: 0.5;
+  }
+
+  .thesa-stepper-input[data-disabled="true"] .thesa-stepper-input__frame {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-stepper-input__frame,
+    .thesa-stepper-input__btn {
+      transition: none;
+    }
+
+    .thesa-stepper-input__frame,
+    .thesa-stepper-input__btn,
+    .thesa-stepper-input__btn-ring,
+    .thesa-stepper-input__digit {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-stepper-input__frame,
+  [data-reduced-motion="true"] .thesa-stepper-input__btn {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-stepper-input__frame,
+  [data-reduced-motion="true"] .thesa-stepper-input__btn,
+  [data-reduced-motion="true"] .thesa-stepper-input__btn-ring,
+  [data-reduced-motion="true"] .thesa-stepper-input__digit {
+    will-change: auto;
+  }
+}

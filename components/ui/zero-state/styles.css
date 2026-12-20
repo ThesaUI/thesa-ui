@@ -1,0 +1,331 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-zero-state {
+    --zs-surface: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --zs-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --zs-fg: var(--foreground, hsl(220 10% 94%));
+    --zs-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --zs-medallion-bg: var(--card, hsl(220 7% 10.5%));
+    --zs-medallion-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --zs-halo: hsl(220 24% 88% / 0.18);
+    --zs-medallion-sheen: hsl(0 0% 100% / 0.24);
+    --zs-primary-bg: var(--foreground, hsl(220 10% 94%));
+    --zs-primary-fg: var(--background, hsl(220 8% 6.5%));
+    --zs-primary-sheen: hsl(0 0% 100% / 0.36);
+    --zs-secondary-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --zs-secondary-hover: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --zs-radius: var(--radius-card, 20px);
+
+    position: relative;
+    width: 100%;
+    border-radius: var(--zs-radius);
+    background: var(--zs-surface);
+    border: 1px solid var(--zs-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    color: var(--zs-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-zero-state[data-state="hovered"] {
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  .thesa-zero-state__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-zero-state__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 36px 24px;
+  }
+
+  .thesa-zero-state[data-compact="true"] .thesa-zero-state__inner {
+    gap: 10px;
+    padding: 22px 18px;
+  }
+
+  .thesa-zero-state__medallion-wrap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    margin-bottom: 2px;
+  }
+
+  .thesa-zero-state__halo {
+    position: absolute;
+    inset: -14px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      var(--zs-halo) 0%,
+      color-mix(in srgb, var(--zs-halo) 35%, transparent) 45%,
+      transparent 72%
+    );
+    opacity: 0.48;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-zero-state__medallion {
+    position: relative;
+    z-index: 1;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--zs-medallion-bg);
+    border: 1px solid var(--zs-medallion-border);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    display: inline-grid;
+    place-items: center;
+    color: var(--zs-fg);
+    overflow: hidden;
+  }
+
+  .thesa-zero-state[data-compact="true"] .thesa-zero-state__medallion {
+    width: 44px;
+    height: 44px;
+  }
+
+  .thesa-zero-state__medallion-sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 68%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      112deg,
+      transparent 0%,
+      var(--zs-medallion-sheen) 50%,
+      transparent 100%
+    );
+  }
+
+  .thesa-zero-state__glyph {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thesa-zero-state__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    max-width: 38ch;
+  }
+
+  .thesa-zero-state__title {
+    margin: 0;
+    font-size: var(--text-h3, 1.0625rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--zs-fg);
+  }
+
+  .thesa-zero-state[data-compact="true"] .thesa-zero-state__title {
+    font-size: var(--text-body, 0.9375rem);
+  }
+
+  .thesa-zero-state__description {
+    margin: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    color: var(--zs-muted);
+  }
+
+  .thesa-zero-state__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .thesa-zero-state__primary,
+  .thesa-zero-state__secondary {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    line-height: 1;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-zero-state[data-compact="true"] .thesa-zero-state__primary,
+  .thesa-zero-state[data-compact="true"] .thesa-zero-state__secondary {
+    height: 32px;
+    padding: 0 14px;
+    font-size: var(--text-caption, 0.75rem);
+  }
+
+  .thesa-zero-state__primary {
+    border: 1px solid transparent;
+    background: var(--zs-primary-bg);
+    color: var(--zs-primary-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+  }
+
+  .thesa-zero-state__primary:hover {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-zero-state__primary-sheen {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 54%;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      var(--zs-primary-sheen) 50%,
+      transparent 100%
+    );
+  }
+
+  .thesa-zero-state__secondary {
+    border: 1px solid var(--zs-border);
+    background: var(--zs-secondary-bg);
+    color: var(--zs-fg);
+  }
+
+  .thesa-zero-state__secondary:hover {
+    background: var(--zs-secondary-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  .thesa-zero-state__primary:focus-visible,
+  .thesa-zero-state__secondary:focus-visible {
+    outline: 2px solid var(--zs-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-zero-state__btn-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Light Mode: cool-silk recessed well, porcelain circular medallion, airy daylight halo */
+  :is(.light, :where(:root:not(.dark))) .thesa-zero-state {
+    --zs-surface: hsl(220 18% 95.5%);
+    --zs-border: hsl(220 18% 18% / 0.075);
+    --zs-medallion-bg: hsl(0 0% 100%);
+    --zs-medallion-border: hsl(220 18% 18% / 0.07);
+    --zs-halo: hsl(220 34% 52% / 0.16);
+    --zs-medallion-sheen: hsl(220 40% 98% / 0.9);
+    --zs-primary-bg: hsl(222 18% 13%);
+    --zs-primary-fg: hsl(0 0% 100%);
+    --zs-primary-sheen: hsl(0 0% 100% / 0.28);
+    --zs-secondary-bg: hsl(0 0% 100%);
+    --zs-secondary-hover: hsl(220 18% 98%);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 22% 18% / 0.055),
+      inset 0 0 0 1px hsl(220 18% 18% / 0.045)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-zero-state[data-state="hovered"] {
+    border-color: hsl(220 26% 48% / 0.18);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-zero-state__medallion {
+    box-shadow: var(
+      --shadow-md,
+      0 6px 18px -4px hsl(220 24% 18% / 0.075),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-zero-state__secondary {
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-zero-state,
+    .thesa-zero-state__primary,
+    .thesa-zero-state__secondary {
+      transition: none;
+    }
+
+    .thesa-zero-state__medallion-sheen,
+    .thesa-zero-state__primary-sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-zero-state,
+  [data-reduced-motion="true"] .thesa-zero-state__primary,
+  [data-reduced-motion="true"] .thesa-zero-state__secondary {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-zero-state__medallion-sheen,
+  [data-reduced-motion="true"] .thesa-zero-state__primary-sheen {
+    display: none;
+  }
+}

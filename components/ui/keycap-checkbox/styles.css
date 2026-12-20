@@ -1,0 +1,329 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-keycap-checkbox {
+    --cb-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --cb-bg-checked: var(--foreground, hsl(220 10% 94%));
+    --cb-fg-checked: var(--background, hsl(220 8% 6.5%));
+    --cb-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --cb-fg: var(--foreground, hsl(220 10% 94%));
+    --cb-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cb-spark-star: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 74%,
+      var(--gold, hsl(38 72% 60%))
+    );
+    --cb-spark-dot: var(--gold, hsl(38 72% 60%));
+    --cb-spark-emerald: var(--success-text, hsl(152 68% 70%));
+    --cb-spark-slate: var(--foreground, hsl(220 10% 94%));
+    --cb-spark-ring: var(--cb-spark-star);
+    --cb-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 26%, transparent);
+    --cb-error: var(--destructive, hsl(0 72% 58%));
+    --cb-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --cb-radius: var(--radius-2, 6px);
+
+    display: inline-flex;
+    flex-direction: column;
+    gap: 5px;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--cb-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-keycap-checkbox {
+    --cb-well: hsl(0 0% 100%);
+    --cb-bg-checked: hsl(222 22% 14%);
+    --cb-fg-checked: hsl(0 0% 100%);
+    --cb-border: hsl(220 16% 80%);
+    --cb-spark-star: hsl(38 92% 46%);
+    --cb-spark-dot: hsl(38 94% 48%);
+    --cb-spark-emerald: hsl(154 68% 36%);
+    --cb-spark-slate: hsl(222 28% 24%);
+    --cb-spark-ring: hsl(38 86% 46% / 0.72);
+    --cb-glow: hsl(38 90% 48% / 0.34);
+  }
+
+  .thesa-keycap-checkbox__row {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 32px;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+  }
+
+  .thesa-keycap-checkbox[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-keycap-checkbox[data-disabled="true"] .thesa-keycap-checkbox__row {
+    cursor: not-allowed;
+  }
+
+  .thesa-keycap-checkbox__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-keycap-checkbox__hit {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    margin: -6px 0 -6px -6px;
+    overflow: visible;
+  }
+
+  .thesa-keycap-checkbox__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: inherit;
+    z-index: 3;
+  }
+
+  .thesa-keycap-checkbox__box {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--cb-radius);
+    border: 1px solid var(--cb-border);
+    background: var(--cb-well);
+    box-shadow: var(--shadow-inset, none);
+    color: var(--cb-fg-checked);
+    overflow: hidden;
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-keycap-checkbox__box {
+    box-shadow: 0 1px 2px hsl(220 20% 20% / 0.05);
+  }
+
+  .thesa-keycap-checkbox:not([data-disabled="true"]) .thesa-keycap-checkbox__row:hover .thesa-keycap-checkbox__box {
+    border-color: color-mix(in srgb, var(--cb-fg) 58%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-keycap-checkbox:not([data-disabled="true"])
+    .thesa-keycap-checkbox__row:hover
+    .thesa-keycap-checkbox__box {
+    border-color: hsl(222 18% 48%);
+    box-shadow: 0 1px 3px hsl(220 20% 20% / 0.08);
+  }
+
+  .thesa-keycap-checkbox[data-state="checked"] .thesa-keycap-checkbox__box,
+  .thesa-keycap-checkbox[data-state="indeterminate"] .thesa-keycap-checkbox__box {
+    border-color: var(--cb-bg-checked);
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 12px -2px var(--cb-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-keycap-checkbox[data-state="checked"] .thesa-keycap-checkbox__box,
+  :is(.light, :where(:root:not(.dark))) .thesa-keycap-checkbox[data-state="indeterminate"] .thesa-keycap-checkbox__box {
+    border-color: var(--cb-bg-checked);
+    box-shadow:
+      0 1px 3px hsl(220 22% 18% / 0.16),
+      0 0 0 2px hsl(220 26% 45% / 0.08);
+  }
+
+  .thesa-keycap-checkbox[data-invalid="true"] .thesa-keycap-checkbox__box {
+    border-color: var(--cb-error);
+  }
+
+  .thesa-keycap-checkbox__fill {
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: var(--cb-bg-checked);
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-keycap-checkbox[data-state="checked"] .thesa-keycap-checkbox__fill,
+  .thesa-keycap-checkbox[data-state="indeterminate"] .thesa-keycap-checkbox__fill {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  .thesa-keycap-checkbox[data-invalid="true"] .thesa-keycap-checkbox__fill {
+    background: var(--cb-error);
+  }
+
+  .thesa-keycap-checkbox__input:focus-visible + .thesa-keycap-checkbox__box {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-keycap-checkbox__glyph {
+    position: relative;
+    z-index: 1;
+    display: block;
+    overflow: visible;
+  }
+
+  .thesa-keycap-checkbox__stroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Mini starlight & dot burst emitted radially around the tile on check */
+  .thesa-keycap-checkbox__burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .thesa-keycap-checkbox__burst-ring {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--cb-radius);
+    box-shadow: inset 0 0 0 1.5px var(--cb-spark-ring);
+    opacity: 0;
+    transform: scale(0.65);
+    will-change: transform, opacity;
+  }
+
+  .thesa-keycap-checkbox__spark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .thesa-keycap-checkbox__spark--star {
+    margin-top: -4px;
+    margin-left: -4px;
+    color: var(--cb-spark-star);
+    filter: drop-shadow(0 0 2.5px var(--cb-glow));
+  }
+
+  .thesa-keycap-checkbox__spark--star[data-spark-tone="emerald"] {
+    color: var(--cb-spark-emerald);
+    filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--cb-spark-emerald) 45%, transparent));
+  }
+
+  .thesa-keycap-checkbox__spark--star[data-spark-tone="slate"] {
+    color: var(--cb-spark-slate);
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--cb-spark-slate) 28%, transparent));
+  }
+
+  .thesa-keycap-checkbox__spark--dot {
+    margin-top: -1.5px;
+    margin-left: -1.5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--cb-spark-dot);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--cb-spark-dot) 55%, transparent);
+  }
+
+  .thesa-keycap-checkbox__spark--dot[data-spark-tone="emerald"] {
+    background: var(--cb-spark-emerald);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--cb-spark-emerald) 55%, transparent);
+  }
+
+  .thesa-keycap-checkbox__spark--dot[data-spark-tone="slate"] {
+    background: var(--cb-spark-slate);
+    box-shadow: 0 0 3px color-mix(in srgb, var(--cb-spark-slate) 32%, transparent);
+  }
+
+  .thesa-keycap-checkbox__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 1px;
+  }
+
+  .thesa-keycap-checkbox__label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.35;
+    color: var(--cb-fg);
+  }
+
+  .thesa-keycap-checkbox__required {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--cb-error-text);
+  }
+
+  .thesa-keycap-checkbox__description {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--cb-muted);
+  }
+
+  .thesa-keycap-checkbox__error {
+    margin: 0;
+    padding-left: 30px;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+    color: var(--cb-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-keycap-checkbox__box {
+      transition: none;
+    }
+
+    .thesa-keycap-checkbox__box,
+    .thesa-keycap-checkbox__fill,
+    .thesa-keycap-checkbox__burst-ring,
+    .thesa-keycap-checkbox__spark {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-keycap-checkbox__box {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-keycap-checkbox__box,
+  [data-reduced-motion="true"] .thesa-keycap-checkbox__fill,
+  [data-reduced-motion="true"] .thesa-keycap-checkbox__burst-ring,
+  [data-reduced-motion="true"] .thesa-keycap-checkbox__spark {
+    will-change: auto;
+  }
+}

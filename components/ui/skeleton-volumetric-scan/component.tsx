@@ -38,11 +38,21 @@ export function VolumetricScan({ className }: VolumetricScanProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -73,19 +83,18 @@ export function VolumetricScan({ className }: VolumetricScanProps) {
         const view = createVolumetricScanView(canvas, reveal, setStatus);
 
         const shape = (): void => {
-          const bleed = (root.offsetWidth - host.offsetWidth) / 2;
           view.shape(
             Array.from(host.querySelectorAll<HTMLElement>("[data-skeleton-shape]"), (el) => {
               const [x, y] = offsetWithin(el, host);
               return {
-                x: x + bleed,
-                y: y + bleed,
+                x,
+                y,
                 width: el.offsetWidth,
                 height: el.offsetHeight,
                 radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0,
               };
             }),
-            bleed,
+            0,
           );
         };
         const paint = (): void => view.colors(readTokenColor(root, "--foreground"), readTokenColor(root, "--gold"));

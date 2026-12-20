@@ -1,0 +1,415 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-copy-trigger {
+    --thesa-copy-trigger-radius: var(--thesa-btn-radius, 9999px);
+    --thesa-copy-trigger-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-copy-trigger-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-copy-trigger-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-copy-trigger-hover-bg: color-mix(
+      in srgb,
+      var(--surface-ghost-hover, hsl(220 14% 96% / 0.095)) 60%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-copy-trigger-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    --thesa-copy-trigger-success: var(--success-text, hsl(152 68% 70%));
+    --thesa-copy-trigger-spark: color-mix(
+      in srgb,
+      var(--success-text, hsl(152 68% 70%)) 65%,
+      hsl(0 0% 100%)
+    );
+    --thesa-copy-trigger-spark-alt: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 78%,
+      hsl(0 0% 100%)
+    );
+    --thesa-copy-trigger-badge-bg: var(--foreground, hsl(220 10% 94%));
+    --thesa-copy-trigger-badge-fg: var(--background, hsl(220 8% 6.5%));
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 var(--space-4, 12px);
+    border: 1px solid var(--thesa-copy-trigger-border);
+    border-radius: var(--thesa-copy-trigger-radius);
+    background: var(--thesa-copy-trigger-bg);
+    color: var(--thesa-copy-trigger-fg);
+    box-shadow: var(--thesa-copy-trigger-shadow);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger {
+    --thesa-copy-trigger-bg: hsl(0 0% 100%);
+    --thesa-copy-trigger-border: hsl(220 16% 85%);
+    --thesa-copy-trigger-hover-bg: hsl(220 22% 98.5%);
+    --thesa-copy-trigger-shadow: var(--shadow-sm);
+    --thesa-copy-trigger-spark: var(--success, hsl(152 60% 36%));
+    --thesa-copy-trigger-spark-alt: var(--gold, hsl(36 82% 40%));
+    --thesa-copy-trigger-badge-bg: hsl(0 0% 100%);
+    --thesa-copy-trigger-badge-fg: var(--foreground, hsl(222 18% 12%));
+  }
+
+  .thesa-copy-trigger[data-icon-only="true"] {
+    padding: 0;
+  }
+
+  .thesa-copy-trigger:hover:not(:disabled) {
+    background: var(--thesa-copy-trigger-hover-bg);
+  }
+
+  .thesa-copy-trigger:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-copy-trigger:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* Variants */
+  .thesa-copy-trigger[data-variant="outline"] {
+    --thesa-copy-trigger-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-copy-trigger-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-copy-trigger-hover-bg: color-mix(
+      in srgb,
+      var(--surface-ghost-hover, hsl(220 14% 96% / 0.095)) 60%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-copy-trigger-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+  }
+
+  .thesa-copy-trigger[data-variant="surface"] {
+    --thesa-copy-trigger-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-copy-trigger-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --thesa-copy-trigger-hover-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --thesa-copy-trigger-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.45),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-copy-trigger[data-variant="ghost"] {
+    --thesa-copy-trigger-bg: transparent;
+    --thesa-copy-trigger-border: transparent;
+    --thesa-copy-trigger-hover-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --thesa-copy-trigger-shadow: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger[data-variant="outline"] {
+    --thesa-copy-trigger-bg: hsl(0 0% 100%);
+    --thesa-copy-trigger-border: hsl(220 16% 85%);
+    --thesa-copy-trigger-hover-bg: hsl(220 22% 98.5%);
+    --thesa-copy-trigger-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger[data-variant="surface"] {
+    --thesa-copy-trigger-bg: hsl(220 18% 95%);
+    --thesa-copy-trigger-border: hsl(220 16% 86%);
+    --thesa-copy-trigger-hover-bg: hsl(220 18% 92%);
+    --thesa-copy-trigger-shadow: var(--shadow-inset);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger[data-variant="ghost"]:hover:not(:disabled) {
+    --thesa-copy-trigger-bg: hsl(0 0% 100%);
+    --thesa-copy-trigger-border: hsl(220 16% 86%);
+    --thesa-copy-trigger-shadow: var(--shadow-sm);
+  }
+
+  /* Copied state */
+  .thesa-copy-trigger[data-copied="true"] {
+    --thesa-copy-trigger-border: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 48%,
+      transparent
+    );
+    --thesa-copy-trigger-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 12%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-copy-trigger-hover-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 16%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-copy-trigger-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.35),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      0 0 14px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 22%, transparent);
+    color: var(--thesa-copy-trigger-success);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger[data-copied="true"] {
+    --thesa-copy-trigger-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 60% 36%)) 9%,
+      hsl(0 0% 100%)
+    );
+    --thesa-copy-trigger-hover-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 60% 36%)) 13%,
+      hsl(0 0% 100%)
+    );
+    --thesa-copy-trigger-border: color-mix(
+      in srgb,
+      var(--success, hsl(152 60% 36%)) 30%,
+      transparent
+    );
+    --thesa-copy-trigger-shadow:
+      var(--shadow-sm),
+      0 0 0 3px color-mix(in srgb, var(--success, hsl(152 60% 36%)) 10%, transparent);
+  }
+
+  /* Sizes */
+  .thesa-copy-trigger[data-size="sm"] {
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0 var(--space-4, 12px);
+  }
+
+  .thesa-copy-trigger[data-size="sm"][data-icon-only="true"] {
+    width: 32px;
+    padding: 0;
+  }
+
+  .thesa-copy-trigger[data-size="md"] {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 var(--space-5, 16px);
+  }
+
+  .thesa-copy-trigger[data-size="md"][data-icon-only="true"] {
+    width: 36px;
+    padding: 0;
+  }
+
+  /* Effect layer */
+  .thesa-copy-trigger__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Floating "Copied" badge pill anchored above without layout shift */
+  .thesa-copy-trigger__badge-anchor {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .thesa-copy-trigger__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--thesa-copy-trigger-badge-bg);
+    color: var(--thesa-copy-trigger-badge-fg);
+    box-shadow:
+      var(
+        --shadow-md,
+        0 10px 26px -6px hsl(220 24% 2% / 0.55),
+        0 2px 6px hsl(220 20% 2% / 0.35)
+      ),
+      0 0 0 1px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 36%, transparent);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(0px, 8px, 0px) scale(0.88);
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger__badge {
+    box-shadow:
+      var(--shadow-md),
+      0 0 0 1px color-mix(in srgb, var(--success, hsl(152 60% 36%)) 22%, transparent);
+  }
+
+  .thesa-copy-trigger__badge-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--success, hsl(152 56% 46%));
+    box-shadow: 0 0 6px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 70%, transparent);
+    flex-shrink: 0;
+  }
+
+  /* Inner layout */
+  .thesa-copy-trigger__inner {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2, 8px);
+  }
+
+  .thesa-copy-trigger__icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  /* Mini starlight particle burst radiating around checkmark */
+  .thesa-copy-trigger__sparks {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    color: var(--thesa-copy-trigger-spark);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .thesa-copy-trigger__spark {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, currentColor 76%, transparent));
+    will-change: transform, opacity;
+  }
+
+  .thesa-copy-trigger__spark:nth-child(even) {
+    color: var(--thesa-copy-trigger-spark-alt);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-copy-trigger__spark {
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, currentColor 34%, transparent));
+  }
+
+  .thesa-copy-trigger__icon {
+    position: relative;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .thesa-copy-trigger__ring {
+    stroke: var(--thesa-copy-trigger-success);
+    transform-origin: 9px 9px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-copy-trigger__sheets {
+    transform-origin: 9px 9px;
+  }
+
+  .thesa-copy-trigger__check-group {
+    transform-origin: 9px 9px;
+  }
+
+  .thesa-copy-trigger__check {
+    stroke: var(--thesa-copy-trigger-success);
+    opacity: 0;
+  }
+
+  /* Dual-layer vertical label roll */
+  .thesa-copy-trigger__label-slot {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    justify-items: start;
+    overflow: hidden;
+    padding: 2px 0;
+    margin: -2px 0;
+    line-height: 1.25;
+  }
+
+  .thesa-copy-trigger__label {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thesa-copy-trigger__label--copied {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+
+  .thesa-copy-trigger__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-copy-trigger {
+      transition: none;
+    }
+
+    .thesa-copy-trigger__sparks {
+      display: none;
+    }
+
+    .thesa-copy-trigger__badge {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-copy-trigger {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-copy-trigger__sparks {
+    display: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-copy-trigger__badge {
+    will-change: auto;
+  }
+}

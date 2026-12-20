@@ -2,17 +2,18 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Progress. Colors come from tokens. --progress (0..1) is the displayed value, --sweep the
-     indeterminate loop; both only drive transforms and the SVG dash offset. */
+  /* Progress. Sculpted Tactile Luminous Monochrome — recessed track well, luminous gradient fill
+     with traveling sheen and clean focal head. --progress (0..1) is the displayed value, --sweep
+     the indeterminate loop; both only drive transforms and the SVG dash offset. */
 
   .thesa-progress {
     position: relative;
     display: grid;
-    gap: var(--space-4);
+    gap: var(--space-3, 10px);
     width: 100%;
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-size: var(--text-body-s);
+    color: var(--foreground, hsl(220 10% 94%));
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--text-body-s, 0.8125rem);
   }
 
   .thesa-progress[data-shape="circular"] {
@@ -22,48 +23,78 @@
 
   .thesa-progress__head {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-4, 12px);
   }
 
   .thesa-progress[data-shape="circular"] .thesa-progress__head {
     order: 1;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-1);
+    gap: var(--space-1, 4px);
+  }
+
+  .thesa-progress__label {
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--foreground, hsl(220 10% 94%));
   }
 
   .thesa-progress__value {
-    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 9px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 5.5%, var(--background, hsl(220 8% 6.5%)));
+    box-shadow: inset 0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.085));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
     font-variant-numeric: tabular-nums;
-    color: var(--muted-foreground);
+    letter-spacing: 0.01em;
+    color: var(--muted-foreground, hsl(220 7% 61%));
   }
 
   .thesa-progress__track {
-    --progress-accent: var(--foreground);
-    --progress-bed: color-mix(in srgb, var(--foreground) 14%, var(--background));
+    --progress-accent: var(--foreground, hsl(220 10% 94%));
+    --progress-bed: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 5.5%, var(--background, hsl(220 8% 6.5%)));
+    --progress-sheen: hsl(0 0% 100% / 0.4);
+    --progress-halo: color-mix(in srgb, var(--progress-accent) 28%, transparent);
     position: relative;
     isolation: isolate;
-    height: 12px;
-    border-radius: 999px;
+    height: 14px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--progress-bed);
+    box-shadow:
+      inset 0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.085)),
+      inset 0 1px 2px hsl(220 24% 1% / 0.45);
+  }
+
+  .thesa-progress__track[data-state="complete"] {
+    --progress-accent: var(--foreground, hsl(220 10% 94%));
   }
 
   .thesa-progress__track[data-state="error"] {
-    --progress-accent: var(--destructive-text);
+    --progress-accent: var(--destructive, hsl(0 72% 58%));
   }
 
   .thesa-progress__track[data-state="canceled"] {
-    --progress-accent: var(--muted-foreground);
+    --progress-accent: var(--muted-foreground, hsl(220 7% 61%));
   }
 
   .thesa-progress__track[data-shape="circular"] {
     width: 128px;
     height: 128px;
     border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
   }
 
   .thesa-progress__effect,
-  .thesa-progress__rail,
   .thesa-progress__ring,
   .thesa-progress__orbit {
     position: absolute;
@@ -77,28 +108,80 @@
   }
 
   .thesa-progress__rail {
+    position: absolute;
+    inset: 2px;
     z-index: 1;
+    border-radius: inherit;
     overflow: hidden;
-    background: var(--progress-bed);
+    pointer-events: none;
   }
 
   .thesa-progress__fill {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: var(--progress-accent);
+    overflow: hidden;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--progress-accent) 72%, var(--card, hsl(220 7% 10.5%))) 0%,
+      var(--progress-accent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.28),
+      inset 0 -1px 0 hsl(220 24% 2% / 0.24);
     transform: translateX(calc((var(--progress) - 1) * 100%));
+  }
+
+  .thesa-progress__sheen {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 28%;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--progress-sheen) 36%, transparent) 34%,
+      var(--progress-sheen) 50%,
+      color-mix(in srgb, var(--progress-sheen) 36%, transparent) 66%,
+      transparent 100%
+    );
+    transform: translate3d(-140%, 0, 0);
+    animation: thesa-progress-sheen 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes thesa-progress-sheen {
+    0% {
+      transform: translate3d(-140%, 0, 0);
+    }
+    100% {
+      transform: translate3d(460%, 0, 0);
+    }
+  }
+
+  .thesa-progress__track:is([data-state="complete"], [data-state="error"], [data-state="canceled"])
+    .thesa-progress__sheen {
+    display: none;
   }
 
   .thesa-progress__track[data-state="indeterminate"] .thesa-progress__fill {
     right: auto;
     width: 34%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--progress-accent) 76%, var(--card, hsl(220 7% 10.5%))) 28%,
+      var(--progress-accent) 72%,
+      color-mix(in srgb, var(--progress-accent) 60%, transparent) 100%
+    );
     transform: translateX(calc(var(--sweep, 0.5) * 394% - 100%));
   }
 
   /* A stopped task shows a broken fill, so the state never rests on color alone. */
   .thesa-progress__track:is([data-state="error"], [data-state="canceled"]) .thesa-progress__fill {
     background: repeating-linear-gradient(135deg, var(--progress-accent) 0 5px, transparent 5px 8px);
+    box-shadow: none;
   }
 
   .thesa-progress__ring {
@@ -138,7 +221,7 @@
     stroke-linecap: butt;
   }
 
-  /* The marker travels by moving a full-size carrier, never by animating left or top. */
+  /* The focal head travels by moving a full-size carrier, never by animating left or top. */
   .thesa-progress__orbit {
     z-index: 2;
     transform: translateX(calc(var(--progress) * 100%));
@@ -149,12 +232,17 @@
     top: 50%;
     left: 0;
     box-sizing: border-box;
-    width: 20px;
-    height: 20px;
-    margin: -10px 0 0 -10px;
-    border: 4px solid var(--progress-accent);
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
     border-radius: 50%;
-    background: var(--background);
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 2px var(--progress-accent),
+      0 0 10px 2px var(--progress-halo);
+    transition:
+      transform var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-progress__track[data-shape="circular"] .thesa-progress__orbit {
@@ -167,8 +255,14 @@
   }
 
   .thesa-progress__track:is([data-state="error"], [data-state="canceled"]) .thesa-progress__marker {
-    border-width: 2px;
-    border-radius: var(--radius-1);
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--card, hsl(220 7% 10.5%));
+    box-shadow:
+      0 0 0 2px var(--progress-accent),
+      0 2px 6px hsl(220 24% 2% / 0.42);
   }
 
   .thesa-progress__track[data-state="indeterminate"] .thesa-progress__marker {
@@ -176,12 +270,18 @@
   }
 
   .thesa-progress__track[data-state="complete"] .thesa-progress__marker {
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
     background: var(--progress-accent);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--progress-accent) 26%, transparent),
+      0 2px 8px var(--progress-halo);
   }
 
   .thesa-progress__pulse {
     position: absolute;
-    inset: -4px;
+    inset: -3px;
     border: 2px solid var(--progress-accent);
     border-radius: 50%;
     opacity: 0;
@@ -191,19 +291,20 @@
     position: absolute;
     z-index: 3;
     top: 50%;
-    width: 16px;
-    height: 16px;
-    margin-top: -8px;
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
     fill: none;
-    stroke: var(--background);
-    stroke-width: 2;
+    stroke: var(--background, hsl(220 8% 6.5%));
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    pointer-events: none;
   }
 
-  /* Linear: the glyph sits in the marker at the point where the task ended. */
+  /* Linear: the glyph sits in the focal head at the point where the task ended. */
   .thesa-progress__track[data-shape="linear"] .thesa-progress__glyph {
-    left: calc(var(--progress) * 100% - 8px);
+    left: calc(var(--progress) * 100% - 6px);
   }
 
   .thesa-progress__track[data-shape="linear"]:is([data-state="error"], [data-state="canceled"]) .thesa-progress__glyph {
@@ -212,9 +313,9 @@
 
   .thesa-progress__track[data-shape="circular"] .thesa-progress__glyph {
     left: 50%;
-    width: 48px;
-    height: 48px;
-    margin: -24px 0 0 -24px;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
     stroke: var(--progress-accent);
   }
 
@@ -227,8 +328,88 @@
     white-space: nowrap;
   }
 
-  /* Reduced motion: no loop. Unknown progress is an even dashed pattern over the whole track. */
+  /* Crisp Porcelain & Cool-Silk Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__value {
+    background: var(--card, hsl(0 0% 100%));
+    color: var(--foreground, hsl(222 18% 12%));
+    box-shadow:
+      inset 0 0 0 1px hsl(220 16% 86%),
+      0 1px 2px hsl(220 24% 18% / 0.045);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__track {
+    --progress-bed: hsl(220 16% 91%);
+    --progress-sheen: hsl(0 0% 100% / 0.5);
+    --progress-halo: hsl(224 38% 32% / 0.22);
+    background: var(--progress-bed);
+    box-shadow:
+      inset 0 0 0 1px hsl(220 18% 18% / 0.06),
+      inset 0 1px 2px hsl(220 22% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__track[data-shape="circular"] {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__track[data-state="error"] {
+    --progress-halo: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 34%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__fill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--progress-accent) 82%, hsl(222 24% 28%)) 0%,
+      var(--progress-accent) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.26),
+      0 1px 2px hsl(220 24% 18% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__marker {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 2px var(--progress-accent),
+      0 2px 6px var(--progress-halo);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__track:is([data-state="error"], [data-state="canceled"])
+    .thesa-progress__marker {
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 0 0 2px var(--progress-accent),
+      0 2px 6px hsl(220 24% 18% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__track[data-state="complete"] .thesa-progress__marker {
+    background: var(--progress-accent);
+    box-shadow:
+      0 0 0 2px hsl(0 0% 100%),
+      0 2px 8px var(--progress-halo);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-progress__glyph {
+    stroke: hsl(0 0% 100%);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-progress__track[data-shape="linear"]:is([data-state="error"], [data-state="canceled"])
+    .thesa-progress__glyph {
+    stroke: var(--progress-accent);
+  }
+
+  /* Reduced motion: no loop, no traveling sheen. Unknown progress is an even dashed pattern. */
   @media (prefers-reduced-motion: reduce) {
+    .thesa-progress__sheen {
+      display: none;
+      animation: none;
+    }
+
+    .thesa-progress__marker {
+      transition: none;
+    }
+
     .thesa-progress__track[data-state="indeterminate"] .thesa-progress__fill {
       width: 100%;
       transform: none;
@@ -239,5 +420,25 @@
       stroke-dasharray: 2 3;
       stroke-linecap: butt;
     }
+  }
+
+  [data-reduced-motion="true"] .thesa-progress__sheen {
+    display: none;
+    animation: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-progress__marker {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-progress__track[data-state="indeterminate"] .thesa-progress__fill {
+    width: 100%;
+    transform: none;
+    background: repeating-linear-gradient(90deg, var(--progress-accent) 0 6px, transparent 6px 14px);
+  }
+
+  [data-reduced-motion="true"] .thesa-progress__track[data-state="indeterminate"] .thesa-progress__ring-fill {
+    stroke-dasharray: 2 3;
+    stroke-linecap: butt;
   }
 }

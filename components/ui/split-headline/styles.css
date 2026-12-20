@@ -1,0 +1,100 @@
+/* In the components layer, so utility classes passed through className override these rules. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* Split Headline. Sculpted Tactile Luminous Monochrome — Dark Graphite + Light Porcelain.
+     3D perspective tilt-up word reveal and interactive per-word hover wave ripple. */
+
+  .split-headline {
+    --split-headline-fg: var(--foreground, hsl(220 10% 94%));
+    --split-headline-glint: hsl(0 0% 100%);
+    --split-headline-dim: color-mix(in srgb, var(--split-headline-fg) 84%, transparent);
+
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    color: var(--split-headline-fg);
+    font-family: var(--thesa-font-display, var(--font-sans, ui-sans-serif, system-ui, sans-serif));
+    font-size: var(--text-display, clamp(2.5rem, 3.6vw + 1.2rem, 4.25rem));
+    line-height: var(--text-display--line-height, 1.08);
+    font-weight: var(--text-display--font-weight, var(--thesa-heading-weight, 600));
+    letter-spacing: var(--text-display--letter-spacing, -0.03em);
+    text-wrap: balance;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .split-headline {
+    --split-headline-fg: var(--foreground, hsl(222 18% 12%));
+    --split-headline-glint: hsl(220 34% 44%);
+    --split-headline-dim: color-mix(in srgb, var(--split-headline-fg) 88%, transparent);
+  }
+
+  .split-headline__effect {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .split-headline__line {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  .split-headline__mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    perspective: 900px;
+    padding-block: 0.2em;
+    margin-block: -0.2em;
+  }
+
+  .split-headline__word {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    cursor: default;
+    background: linear-gradient(
+      112deg,
+      var(--split-headline-dim) 32%,
+      var(--split-headline-glint) 50%,
+      var(--split-headline-fg) 68%
+    );
+    background-size: 280% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    will-change: transform, opacity;
+    transition: background-position 560ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media (hover: hover) {
+    .split-headline__word[data-wave="active"],
+    .split-headline__word:hover {
+      background-position: 0% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .split-headline__word {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      color: var(--split-headline-fg);
+      will-change: auto;
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .split-headline__word {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--split-headline-fg);
+    will-change: auto;
+    transition: none;
+  }
+}

@@ -8,13 +8,15 @@
     --select-active-h: 36px;
   }
 
-  /* Spatial Index. One ink colour from the tokens, so the effect reads on light and dark. */
+  /* Spatial Index. 3D perspective parallax volumetric depth + magnetic focus ribbon with 12px bleed. */
 
   .thesa-spatial-index {
-    --spatial-index-bleed: 36px;
+    --spatial-index-bleed: 12px;
     position: absolute;
-    inset: calc(var(--spatial-index-bleed) * -1);
+    inset: calc(-1 * var(--spatial-index-bleed));
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     color: var(--foreground);
     pointer-events: none;
   }
@@ -33,37 +35,61 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: two card edges and brackets by the row. */
+  /* Single crisp edge rule: when WebGL is ready, let the magnetic focus ribbon own the row highlight without duplicate CSS borders. */
+  .thesa-select__panel:has(.thesa-spatial-index[data-status="ready"]) .thesa-select__marker {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Calm interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-spatial-index__fallback {
     position: absolute;
     inset: var(--spatial-index-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      85% 60% at 50% 0%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 72%
+    );
   }
 
-  .thesa-spatial-index__fallback::before {
-    content: "";
-    position: absolute;
-    top: -8px;
-    right: -9px;
-    bottom: 8px;
-    left: 8px;
-    border: solid color-mix(in srgb, currentColor 45%, transparent);
-    border-width: 1px 1px 0 0;
-    border-radius: 0 var(--radius-5) 0 0;
-    box-shadow: 7px -7px 0 -6px color-mix(in srgb, currentColor 30%, transparent);
-  }
-
-  .thesa-spatial-index[data-row] .thesa-spatial-index__fallback::after {
-    content: "";
-    position: absolute;
-    top: var(--select-active-y, 0);
-    right: -9px;
-    left: -9px;
-    height: var(--select-active-h, 36px);
-    border: solid currentColor;
-    border-width: 0 3px;
+  .thesa-spatial-index[data-row] .thesa-spatial-index__fallback {
+    background:
+      radial-gradient(
+        90% 42px at 50% calc(var(--select-active-y, 0px) + var(--select-active-h, 36px) * 0.5),
+        color-mix(in srgb, currentColor 11%, transparent),
+        transparent 75%
+      ),
+      radial-gradient(
+        85% 60% at 50% 0%,
+        color-mix(in srgb, currentColor 6%, transparent),
+        transparent 72%
+      );
   }
 
   .thesa-spatial-index[data-status="ready"] .thesa-spatial-index__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spatial-index__fallback {
+    background: radial-gradient(
+      85% 60% at 50% 0%,
+      color-mix(in srgb, currentColor 5%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spatial-index[data-row] .thesa-spatial-index__fallback {
+    background:
+      radial-gradient(
+        90% 42px at 50% calc(var(--select-active-y, 0px) + var(--select-active-h, 36px) * 0.5),
+        color-mix(in srgb, currentColor 7%, transparent),
+        transparent 75%
+      ),
+      radial-gradient(
+        85% 60% at 50% 0%,
+        color-mix(in srgb, currentColor 4%, transparent),
+        transparent 72%
+      );
   }
 }

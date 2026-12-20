@@ -1,0 +1,204 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-number-ticker {
+    --number-ticker-fg: var(--foreground, hsl(220 10% 94%));
+    --number-ticker-affix: var(--muted-foreground, hsl(220 7% 61%));
+    --number-ticker-bg: var(--card, hsl(220 7% 10.5%));
+    --number-ticker-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --number-ticker-font-size: 1.5rem;
+    --number-ticker-pad-y: 8px;
+    --number-ticker-pad-x: 14px;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--number-ticker-pad-y) var(--number-ticker-pad-x);
+    border: 1px solid var(--number-ticker-border);
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--number-ticker-bg);
+    color: var(--number-ticker-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--number-ticker-font-size);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    isolation: isolate;
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-number-ticker[data-size="sm"] {
+    --number-ticker-font-size: 1rem;
+    --number-ticker-pad-y: 6px;
+    --number-ticker-pad-x: 10px;
+  }
+
+  .thesa-number-ticker[data-size="md"] {
+    --number-ticker-font-size: 1.5rem;
+    --number-ticker-pad-y: 8px;
+    --number-ticker-pad-x: 14px;
+  }
+
+  .thesa-number-ticker[data-size="lg"] {
+    --number-ticker-font-size: 2.25rem;
+    --number-ticker-pad-y: 10px;
+    --number-ticker-pad-x: 18px;
+  }
+
+  /* Tonal variants */
+  .thesa-number-ticker[data-tone="success"] {
+    --number-ticker-fg: var(--success-text, hsl(152 68% 70%));
+    --number-ticker-border: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 32%, transparent);
+    --number-ticker-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 9%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+  }
+
+  .thesa-number-ticker[data-tone="warning"] {
+    --number-ticker-fg: var(--gold, hsl(38 72% 60%));
+    --number-ticker-border: color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 34%, transparent);
+    --number-ticker-bg: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 9%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+  }
+
+  .thesa-number-ticker[data-tone="destructive"] {
+    --number-ticker-fg: var(--destructive-text, hsl(0 84% 76%));
+    --number-ticker-border: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 34%, transparent);
+    --number-ticker-bg: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 9%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+  }
+
+  .thesa-number-ticker__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-number-ticker__body {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.08em;
+    transform-origin: center center;
+  }
+
+  .thesa-number-ticker__affix {
+    color: var(--number-ticker-affix);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.2;
+  }
+
+  .thesa-number-ticker__digits {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thesa-number-ticker__slot {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    height: 1.2em;
+    width: 0.64em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      hsl(0 0% 0%) 14%,
+      hsl(0 0% 0%) 86%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      hsl(0 0% 0%) 14%,
+      hsl(0 0% 0%) 86%,
+      transparent 100%
+    );
+  }
+
+  .thesa-number-ticker__reel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .thesa-number-ticker__digit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.2em;
+    line-height: 1.2em;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .thesa-number-ticker__sep {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.2em;
+    line-height: 1.2em;
+    padding: 0 0.02em;
+    color: var(--number-ticker-affix);
+  }
+
+  /* Porcelain Daylight Light Mode */
+  :is(.light, :where(:root:not(.dark))) .thesa-number-ticker {
+    --number-ticker-fg: var(--foreground, hsl(222 18% 12%));
+    --number-ticker-affix: var(--muted-foreground, hsl(220 10% 44%));
+    --number-ticker-bg: hsl(0 0% 100%);
+    --number-ticker-border: hsl(220 26% 48% / 0.14);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-number-ticker[data-tone="success"] {
+    --number-ticker-fg: var(--success-text, hsl(152 64% 28%));
+    --number-ticker-bg: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 7%, hsl(0 0% 100%));
+    --number-ticker-border: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 26%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-number-ticker[data-tone="warning"] {
+    --number-ticker-fg: var(--gold, hsl(36 82% 40%));
+    --number-ticker-bg: color-mix(in srgb, var(--gold, hsl(36 82% 40%)) 8%, hsl(0 0% 100%));
+    --number-ticker-border: color-mix(in srgb, var(--gold, hsl(36 82% 40%)) 28%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-number-ticker[data-tone="destructive"] {
+    --number-ticker-fg: var(--destructive-text, hsl(0 72% 40%));
+    --number-ticker-bg: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 7%, hsl(0 0% 100%));
+    --number-ticker-border: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 26%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-number-ticker {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-number-ticker {
+    transition: none;
+  }
+}

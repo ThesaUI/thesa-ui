@@ -13,10 +13,10 @@ export interface ShiftingRailProps {
 type Status = "pending" | "ready" | "lost" | "fallback";
 
 /**
- * Shifting Rail: a strip of liquid metal under the selected tab that squeezes while it travels and
- * splashes outwards as it lands, with a raised light behind the active label. It reads the host through
- * the DOM only: the closest `[data-tabs-rail]` ancestor, its `data-active`, and the selected tab.
- * Without WebGL, and under reduced motion, a static CSS strip shows instead.
+ * Shifting Rail: a 3D liquid-mercury luminous glass pill that stretches elastically like a fluid
+ * droplet as it jumps between tabs, emitting crisp fluid wake ripples along the track before
+ * settling into the active tab. Reads the host through the DOM only. Without WebGL, and under
+ * reduced motion, a clean static specular tint shows instead.
  */
 export function ShiftingRail({ className }: ShiftingRailProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -25,11 +25,21 @@ export function ShiftingRail({ className }: ShiftingRailProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -40,28 +50,27 @@ export function ShiftingRail({ className }: ShiftingRailProps) {
 
     let view: import("./scene").ShiftingRailView | null = null;
     let disposed = false;
-    // The static layer and the scene share one measurement of the selected tab.
+
     const measure = (travel: boolean): void => {
       const tab = host.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
       if (!tab) return;
       const box = tab.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
-      // Preview shells may zoom the page; the canvas works in layout pixels.
       const zoom = frame.width / root.offsetWidth || 1;
       const left = (box.left - frame.left) / zoom;
       const width = box.width / zoom;
       const top = (box.top - frame.top) / zoom;
       const height = box.height / zoom;
-      root.style.setProperty("--rail-x", `${left}px`);
+      const bleed = Math.max(0, (root.offsetWidth - host.offsetWidth) / 2);
+      root.style.setProperty("--rail-x", `${left - bleed}px`);
       root.style.setProperty("--rail-w", `${width}px`);
-      view?.target({ left, width, top, height }, travel);
+      view?.target({ left, width, top, height, bleed }, travel);
     };
 
     const selection = new MutationObserver(() => measure(true));
     selection.observe(host, { attributes: true, attributeFilter: ["data-active"] });
     const settle = (): void => measure(false);
     let first = true;
-    // The first callback only repeats the initial measurement and must not cut a travel short.
     const resize = new ResizeObserver(() => {
       if (first) first = false;
       else settle();

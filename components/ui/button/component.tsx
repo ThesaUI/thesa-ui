@@ -26,7 +26,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -46,19 +50,12 @@ function motionTokens(el: Element) {
   };
 }
 
-/** Gives the perimeter rect the same corner radius as the button, so the trace follows its outline. */
-function fitTrace(button: HTMLElement, rect: SVGRectElement): void {
-  const radius = parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0;
-  const clamped = Math.max(0, Math.min(radius, button.offsetHeight / 2, button.offsetWidth / 2) - 3);
-  rect.setAttribute("rx", String(clamped));
-  rect.setAttribute("ry", String(clamped));
-}
-
 /**
- * A semantic button built like a small engineered object. Hover or keyboard focus sends one sweep
- * around its perimeter, pressing compresses it and releases a ripple with an elastic return, loading
- * keeps the trace orbiting, and success closes the ring and pulses once. Pass `effect` to put a
- * visual layer, such as `<EnergyCore />`, beneath the label.
+ * A semantic button built like a small engineered object. Hover or keyboard focus sweeps a soft
+ * specular sheen across the surface, pressing compresses it and releases a ripple with a crisp
+ * spring return, loading spins the indicator with a calm breathing sheen, and success draws the
+ * check and settles cleanly. Pass `effect` to put a visual layer, such as `<EnergyCore />`,
+ * beneath the label.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -84,7 +81,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const hostRef = useRef<HTMLButtonElement | null>(null);
-  const traceRef = useRef<SVGRectElement>(null);
   const sheenRef = useRef<HTMLSpanElement>(null);
   const rippleRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
@@ -112,31 +108,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     hoverRef.current = [];
   };
 
-  /** One lap of the perimeter followed by a short highlight settle. */
+  /** Soft angled specular sheen sweep across the button surface. */
   const sweep = (): void => {
     const host = hostRef.current;
-    const trace = traceRef.current;
     const sheen = sheenRef.current;
-    if (!host || !trace || !sheen || disabled || state !== "idle" || reducedMotion()) return;
+    if (!host || !sheen || disabled || state !== "idle" || reducedMotion()) return;
     const t = motionTokens(host);
-    fitTrace(host, trace);
     stopHover();
     hoverRef.current = [
-      animate(trace, {
-        strokeDashoffset: [28, -100],
-        opacity: [
-          { from: 0, to: 0.9, duration: t.panel },
-          { to: 0.9, duration: t.reveal },
-          { to: 0, duration: t.panel * 2 },
-        ],
-        duration: t.reveal + t.panel * 3,
-        ease: t.easeOut,
-      }),
       animate(sheen, {
+        translateX: ["-140%", "260%"],
         opacity: [
-          { from: 0, to: 1, duration: t.panel, delay: t.reveal },
+          { from: 0, to: 0.85, duration: t.panel },
           { to: 0, duration: t.reveal },
         ],
+        duration: t.reveal + t.panel,
         ease: t.easeOut,
       }),
     ];
@@ -150,12 +136,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     const box = host.getBoundingClientRect();
     dot.style.left = `${clientX === undefined ? box.width / 2 : clientX - box.left}px`;
     dot.style.top = `${clientY === undefined ? box.height / 2 : clientY - box.top}px`;
-    // The dot is 2 units of its own size wide enough to cross the button from any origin.
     dot.style.width = dot.style.height = `${box.width * 2}px`;
     animate(dot, { scale: [0, 1], opacity: [0.22, 0], duration: t.reveal, ease: t.easeOut });
   };
 
-  // Press: quick compression, elastic return.
+  // Press: quick compression, crisp spring return.
   useEffect(() => {
     const host = hostRef.current;
     if (!host || reducedMotion() || (!pressed && !wasPressed.current)) return;
@@ -163,11 +148,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     const t = motionTokens(host);
     scaleRef.current?.cancel();
     scaleRef.current = pressed
-      ? animate(host, { scaleX: 0.965, scaleY: 0.92, duration: t.press, ease: t.easeOut })
+      ? animate(host, { scale: 0.97, duration: t.press, ease: t.easeOut })
       : animate(host, {
-          scaleX: 1,
-          scaleY: 1,
-          ease: spring({ bounce: 0.55, duration: t.reveal }),
+          scale: 1,
+          ease: spring({ stiffness: 480, damping: 24, mass: 0.8 }),
           onComplete: () => host.style.removeProperty("transform"),
         });
   }, [pressed]);
@@ -176,44 +160,58 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // newest state always comes from CSS, however fast the states arrive.
   useEffect(() => {
     const host = hostRef.current;
-    const trace = traceRef.current;
     const changed = lastState.current !== state;
     lastState.current = state;
     stopHover();
-    if (!host || !trace) return;
-    // Fitted before the motion check: the static loading and success rings need the radius too.
-    fitTrace(host, trace);
-    if (reducedMotion()) return;
+    if (!host || reducedMotion()) return;
     const t = motionTokens(host);
     const running: JSAnimation[] = [];
 
     if (changed && contentRef.current) {
       running.push(
-        animate(contentRef.current, { translateY: ["0.5em", "0em"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
+        animate(contentRef.current, { translateY: ["5px", "0px"], opacity: [0, 1], duration: t.panel, ease: t.easeOut }),
       );
     }
     if (state === "loading") {
-      running.push(animate(trace, { strokeDashoffset: [0, -100], duration: t.reveal * 3, ease: "linear", loop: true }));
       if (glyphRef.current) {
-        running.push(animate(glyphRef.current, { rotate: [0, 360], duration: t.reveal * 2, ease: "linear", loop: true }));
+        running.push(animate(glyphRef.current, { rotate: [0, 360], duration: t.reveal * 1.8, ease: "linear", loop: true }));
+      }
+      if (sheenRef.current) {
+        running.push(
+          animate(sheenRef.current, {
+            translateX: ["-140%", "260%"],
+            opacity: [
+              { from: 0, to: 0.5, duration: t.reveal },
+              { to: 0, duration: t.reveal * 1.4 },
+            ],
+            duration: t.reveal * 3.2,
+            ease: t.easeOut,
+            loop: true,
+          }),
+        );
       }
     }
     if (state === "success" && changed) {
-      running.push(
-        animate(trace, {
-          strokeDasharray: ["0 100", "100 0"],
-          opacity: [1, 0.55],
-          duration: t.reveal,
-          ease: t.easeOut,
-        }),
-      );
       const check = glyphRef.current?.querySelector("path");
       if (check) {
         running.push(animate(check, { strokeDashoffset: [1, 0], duration: t.reveal, ease: t.easeOut }));
       }
+      if (sheenRef.current) {
+        running.push(
+          animate(sheenRef.current, {
+            translateX: ["-140%", "260%"],
+            opacity: [
+              { from: 0, to: 0.85, duration: t.panel },
+              { to: 0, duration: t.reveal },
+            ],
+            duration: t.reveal + t.panel,
+            ease: t.easeOut,
+          }),
+        );
+      }
       ripple();
     }
-    // The loading orbit rests while the button is off screen.
+    // Pause loading animations while the button is off screen.
     const watcher =
       state === "loading" && typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(([entry]) => {
@@ -308,9 +306,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         <span ref={sheenRef} className="thesa-button__sheen" />
         <span ref={rippleRef} className="thesa-button__ripple" />
       </span>
-      <svg className="thesa-button__trace" aria-hidden="true" focusable="false">
-        <rect ref={traceRef} pathLength={100} />
-      </svg>
       <span ref={contentRef} className="thesa-button__content">
         {state === "idle" ? null : (
           <svg

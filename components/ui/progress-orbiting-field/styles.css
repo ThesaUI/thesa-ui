@@ -7,13 +7,19 @@
     --progress-accent: var(--foreground);
   }
 
-  /* Orbiting Progress Field. The color is the host's accent, so the effect needs no palette. */
+  /* Lift the effect slot above the track fill so the plasma stream & magnetic vortex read cleanly. */
+  .thesa-progress__track:has(.thesa-orbit-field) .thesa-progress__effect {
+    z-index: 2;
+  }
+
+  /* Orbiting Progress Field. 12px calibrated bleed for 3D particle stream & magnetic head vortex. */
 
   .thesa-orbit-field {
-    --orbit-bleed: 32px;
+    --orbit-bleed: 12px;
     position: absolute;
     inset: calc(var(--orbit-bleed) * -1);
     display: block;
+    overflow: visible;
     color: var(--progress-accent, var(--foreground));
     pointer-events: none;
   }
@@ -32,24 +38,55 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: an outline around the track. */
+  /* Clean interior radial specular tint for no WebGL, a lost context and reduced motion (zero dashed borders). */
   .thesa-orbit-field__fallback {
     position: absolute;
-    inset: calc(var(--orbit-bleed) - 8px);
-    border: 1px dashed color-mix(in srgb, currentColor 55%, transparent);
-    border-radius: 999px;
+    inset: var(--orbit-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      90% 140% at 50% 50%,
+      color-mix(in srgb, currentColor 12%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-orbit-field[data-state="complete"] .thesa-orbit-field__fallback {
-    border: 2px solid currentColor;
+    background: radial-gradient(
+      95% 150% at 50% 50%,
+      color-mix(in srgb, currentColor 18%, transparent),
+      transparent 78%
+    );
   }
 
   .thesa-orbit-field:is([data-state="error"], [data-state="canceled"]) .thesa-orbit-field__fallback {
-    border-style: dotted;
-    border-width: 2px;
+    background: radial-gradient(
+      85% 120% at 50% 50%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 70%
+    );
   }
 
   .thesa-orbit-field[data-status="ready"] .thesa-orbit-field__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-field[data-status="ready"] .thesa-orbit-field__canvas {
+    opacity: 0.85;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-field__fallback {
+    background: radial-gradient(
+      90% 140% at 50% 50%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 74%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-field[data-state="complete"] .thesa-orbit-field__fallback {
+    background: radial-gradient(
+      95% 150% at 50% 50%,
+      color-mix(in srgb, currentColor 13%, transparent),
+      transparent 78%
+    );
   }
 }

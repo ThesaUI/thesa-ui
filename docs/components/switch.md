@@ -1,20 +1,20 @@
-# Switch
+# Toggle Switch
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/switch-dark.png">
-  <img alt="Switch with its 3D effect" src="../../assets/switch-light.png" width="480">
+  <img alt="Toggle Switch" src="../../assets/switch-light.png" width="480">
 </picture>
 
-Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+Registry items: the Sculpted component, an optional Three.js effect that plugs into its `effect` prop, and the standard component. Set up the registry first ([installation](../installation.md)).
 
-## Standard
+## Sculpted
 
-A native switch whose thumb travels a shallow orbital channel, with bar and ring marks and a slot for a visual effect.
+Sculpted pill switch with a spring-physics liquid thumb that stretches mid-flight, pointer-hold compression, and luminous active track glow.
 
 ### Install
 
 ```bash
-npx shadcn@latest add @thesa/switch
+npx shadcn@latest add @thesa/toggle-switch
 ```
 
 ### Dependencies
@@ -26,14 +26,15 @@ npx shadcn@latest add @thesa/switch
 ### Usage
 
 ```tsx
-import { Switch } from "@/components/ui/switch/component";
+import { ToggleSwitch } from "@/components/ui/toggle-switch/component";
 
 export function Example() {
   return (
-    <>
-      <label htmlFor="sync">Sync automatically</label>
-      <Switch id="sync" defaultChecked onCheckedChange={(checked) => console.log(checked)} />
-    </>
+    <ToggleSwitch
+      label="Strict rate limiting"
+      description="Reject burst traffic above 120 requests per second."
+      defaultChecked
+    />
   );
 }
 ```
@@ -42,40 +43,44 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `checked` | `boolean?` | — | Controlled state; sets aria-checked and data-state (checked\|unchecked). |
-| `defaultChecked` | `boolean?` | `false` | Initial state when uncontrolled. |
-| `onCheckedChange` | `(checked: boolean) => void?` | — | Called with the next state on click, Space or Enter. |
-| `disabled` | `boolean?` | `false` | Native disabled: not focusable, no motion, reduced contrast. |
-| `effect` | `ReactNode?` | — | Layer behind the thumb (aria-hidden, no pointer events). It can read data-state (checked\|unchecked), data-pressed, disabled and [data-switch-thumb]; data-owns-thumb with data-status="ready" hides the built-in thumb. |
-| `className` | `string?` | — | Merged onto the button. |
-| `id` | `string?` | — | Native button id, used by a label's htmlFor. |
-| `aria-label` | `string?` | — | Accessible name when there is no visible label. |
-| `onClick` | `MouseEventHandler<HTMLButtonElement>?` | — | Called first; preventDefault() stops the toggle. |
-| `ref` | `Ref<HTMLButtonElement>?` | — | Forwarded to the button. Other button attributes pass through; children, type and role are omitted. It renders no form input, so name and value do not submit the state. |
+| `label` | `ReactNode?` | — | Visible label paired with the switch. |
+| `description` | `ReactNode?` | — | Secondary description linked via aria-describedby. |
+| `size` | `"sm" \| "md"?` | `"md"` | Track and thumb scale; sets data-size. |
+| `tone` | `"neutral" \| "success"?` | `"neutral"` | Active track surface and inner luminous glow tone; sets data-tone. |
+| `checked` | `boolean?` | — | Controlled switch state. |
+| `defaultChecked` | `boolean?` | `false` | Initial switch state when uncontrolled. |
+| `onCheckedChange` | `((checked: boolean) => void)?` | — | Called when switch toggles or resets. |
+| `effect` | `ReactNode?` | — | Optional decorative layer rendered behind the switch row. |
 
 ### Customization
 
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--ts-track-off` | `color-mix(in srgb, var(--foreground) 5.5%, var(--background))` | Unchecked recessed pill track surface. |
+| `--ts-track-on` | `var(--foreground)` | Checked illuminated pill track fill. |
+| `--ts-glow-inner` | `hsl(0 0% 100% / 0.48)` | Luminous inset glow inside the active track. |
+| `--ts-glow-outer` | `color-mix(in srgb, var(--foreground) 34%, transparent)` | Soft outer halo around the active track. |
+| `--ts-thumb-off` | `color-mix(in srgb, var(--foreground) 26%, var(--card))` | Unchecked elevated thumb cap surface. |
+| `--ts-thumb-on` | `var(--card)` | Checked elevated thumb cap surface. |
+
 | Data attribute | Values | Description |
 | --- | --- | --- |
-| `data-state` | checked \| unchecked | On the button. |
-| `data-pressed` | — | On the button while pressed by pointer, Space or Enter. |
-| `data-switch-thumb` | — | On the thumb element. |
-| `data-owns-thumb` | — | Set by an effect; with data-status="ready" on the same element the built-in thumb is hidden. |
+| `data-state` | unchecked \| checked | Current switch polarity. |
+| `data-checked` | true \| false | Boolean checked flag. |
+| `data-size` | sm \| md | Active track size. |
+| `data-tone` | neutral \| success | Active track glow tone. |
+| `data-disabled` | true \| false | Disabled or inside disabled fieldset. |
 
-- No component-specific CSS variables. Colors use --foreground, --background and --muted-foreground; override .thesa-switch, .thesa-switch[data-state="checked"] and .thesa-switch__thumb to recolor.
-- The size is fixed at 56 x 32px with a 24px thumb and a checked translateX(24px). When resizing, override the thumb, its checked transform and the marks too.
-- Name it with <label htmlFor> or aria-label.
-- Colors, radii, spacing and motion come from THESA tokens (--foreground, --background, --motion-*, --ease-out and others), so changing those tokens in your theme restyles the component.
-- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+- Uses a native input[type=checkbox] with role=switch so forms submit and reset natively.
 
 ### Motion
 
-- **checked change** — --motion-reveal turning on; two --motion-panel turning off; var(--ease-out). Reduced motion: no travel animation; the thumb is placed at once.
-- **data-pressed** — instant; none. Reduced motion: same static size change.
+- **pointer press-hold on switch** — spring settle; spring(stiffness: 540, damping: 24). Reduced motion: no press-hold deformation.
+- **switch toggle** — 280ms; spring(stiffness: 420, damping: 26, mass: 0.82). Reduced motion: instant translateX snap and static inner glow without liquid stretch.
 
 ### Fallback
 
-Reduced motion and disabled run no Anime.js: the thumb is placed on its resting side and the marks change.
+Thumb snaps immediately between track ends with static luminous active polarity and no stretch motion.
 
 ## 3D effect
 
@@ -142,3 +147,80 @@ export function Example() {
 ### Fallback
 
 Without WebGL, with a lost context or under reduced motion a static CSS orbit shows, its satellite left when off and right when on. The host thumb stays visible.
+
+## Standard
+
+A native switch whose thumb travels a shallow orbital channel, with bar and ring marks and a slot for a visual effect.
+
+### Install
+
+```bash
+npx shadcn@latest add @thesa/switch
+```
+
+### Dependencies
+
+- npm: `cn@0.2.6`, `animejs@5.0.0`
+- registry: none
+- peer: React 19
+
+### Usage
+
+```tsx
+import { Switch } from "@/components/ui/switch/component";
+
+export function Example() {
+  return (
+    <>
+      <label htmlFor="sync">Sync automatically</label>
+      <Switch id="sync" defaultChecked onCheckedChange={(checked) => console.log(checked)} />
+    </>
+  );
+}
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `boolean?` | — | Controlled state; sets aria-checked and data-state (checked\|unchecked). |
+| `defaultChecked` | `boolean?` | `false` | Initial state when uncontrolled. |
+| `onCheckedChange` | `(checked: boolean) => void?` | — | Called with the next state on click, Space or Enter. |
+| `disabled` | `boolean?` | `false` | Native disabled: not focusable, no motion, reduced contrast. |
+| `effect` | `ReactNode?` | — | Layer behind the thumb (aria-hidden, no pointer events). It can read data-state (checked\|unchecked), data-pressed, disabled and [data-switch-thumb]; data-owns-thumb with data-status="ready" hides the built-in thumb. |
+| `className` | `string?` | — | Merged onto the button. |
+| `id` | `string?` | — | Native button id, used by a label's htmlFor. |
+| `aria-label` | `string?` | — | Accessible name when there is no visible label. |
+| `onClick` | `MouseEventHandler<HTMLButtonElement>?` | — | Called first; preventDefault() stops the toggle. |
+| `ref` | `Ref<HTMLButtonElement>?` | — | Forwarded to the button. Other button attributes pass through; children, type and role are omitted. It renders no form input, so name and value do not submit the state. |
+
+### Customization
+
+| CSS variable | Default | Description |
+| --- | --- | --- |
+| `--sw-track-off` | `color-mix(in srgb, var(--foreground) 5.5%, var(--background))` | Off-state sculpted track well background. |
+| `--sw-track-on` | `var(--foreground)` | On-state track fill. |
+| `--sw-thumb-off` | `color-mix(in srgb, var(--foreground) 26%, var(--card))` | Off-state thumb surface. |
+| `--sw-thumb-on` | `var(--card)` | On-state thumb surface. |
+
+| Data attribute | Values | Description |
+| --- | --- | --- |
+| `data-state` | checked \| unchecked | On the button. |
+| `data-pressed` | — | On the button while pressed by pointer, Space or Enter. |
+| `data-switch-thumb` | — | On the thumb element. |
+| `data-owns-thumb` | — | Set by an effect; with data-status="ready" on the same element the built-in thumb is hidden. |
+
+- No component-specific CSS variables. Colors use --foreground, --background and --muted-foreground; override .thesa-switch, .thesa-switch[data-state="checked"] and .thesa-switch__thumb to recolor.
+- The size is fixed at 56 x 32px with a 24px thumb and a checked translateX(24px). When resizing, override the thumb, its checked transform and the marks too.
+- Name it with <label htmlFor> or aria-label.
+- Colors, radii, spacing and motion come from THESA tokens (--foreground, --background, --motion-*, --ease-out and others), so changing those tokens in your theme restyles the component.
+- Component styles live in the CSS components layer, so Tailwind utilities passed through className override them.
+
+### Motion
+
+- **checked change** — --motion-reveal turning on; two --motion-panel turning off; var(--ease-out). Reduced motion: no travel animation; the thumb is placed at once.
+- **data-pressed** — instant; none. Reduced motion: same static size change.
+
+### Fallback
+
+Reduced motion and disabled run no Anime.js: the thumb is placed on its resting side and the marks change.

@@ -10,7 +10,7 @@ export interface PortalInput {
 export interface PortalTraceView {
   /** Current host attributes; always the source of truth for the resting look. */
   apply(input: PortalInput): void;
-  /** CSS pixels: canvas extent behind the link, ahead of it, and above/below it. */
+  /** CSS pixels: bleed around the link capsule. */
   shape(tail: number, lead: number, bleed: number): void;
   color(rgb: readonly number[]): void;
   dispose(): void;
@@ -18,70 +18,74 @@ export interface PortalTraceView {
 
 const VERTEX = /* glsl */ `
   varying vec2 vPx;
-  uniform vec2 uSize;
   void main() {
-    vPx = (position.xy + 0.5) * uSize;
-    gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
+    vPx = (modelMatrix * vec4(position, 1.0)).xy;
+    gl_Position = projectionMatrix * viewMatrix * vec4(vPx, position.z, 1.0);
   }
 `;
 
-// Pixel space with the origin at the bottom left. "Forward" is +x; CSS mirrors the layer for "back".
+// Fluid undulating plasma ribbon + shimmering leading-edge micro-portal warp; CSS mirrors for "back".
 const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
-  uniform vec2 uSize;
-  uniform float uTail, uLead, uBleed, uOpen, uSqueeze, uShot, uTime;
+  uniform vec2 uHalf;
+  uniform float uBleed, uOpen, uSqueeze, uShot, uTime, uTone;
   uniform vec3 uColor;
 
-  float hash(float n) { return fract(sin(n * 91.345) * 43758.5453); }
+  float roundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
 
   void main() {
-    float x0 = uTail;
-    float x1 = uSize.x - uLead;
-    float y = uBleed + 1.0;
-    vec2 gate = vec2(x1 + uLead * 0.5, y + 8.0);
-    vec2 p = vPx;
+    float hx = max(uHalf.x, 4.0);
+    float hy = max(uHalf.y, 4.0);
+    float outDist = roundBox(vPx, vec2(hx, hy), min(hx, hy));
+    float bleedLimit = max(uBleed - 0.8, 1.0);
+    float safeFade = smoothstep(bleedLimit, max(bleedLimit - 4.0, 0.0), outDist);
 
-    // Light trail under the underline, brighter towards the destination.
-    float along = clamp((p.x - x0) / max(x1 - x0, 1.0), 0.0, 1.0);
-    float span = smoothstep(x0 - 8.0, x0 + 4.0, p.x) * (1.0 - smoothstep(gate.x - 4.0, gate.x + 2.0, p.x));
-    float below = y - p.y;
-    float trail = exp(-abs(below - 3.0) / 3.0) * step(-1.0, below) * span * along * uOpen * 0.55;
+    // Normalized horizontal progress from trailing end (0) to leading end (1).
+    float t = (vPx.x + hx) / max(2.0 * hx, 1.0);
 
-    // Portal: a narrow upright ring past the end of the link.
-    vec2 radii = vec2(4.0 + 3.0 * uOpen - 2.0 * uSqueeze, 9.0 + 5.0 * uOpen - 3.0 * uSqueeze);
-    vec2 q = (p - gate) / radii;
-    float r = (length(q) - 1.0) * 5.0;
-    float swirl = 0.65 + 0.35 * sin(atan(q.y, q.x) * 2.0 - uTime * 5.0);
-    float flash = sin(3.14159 * clamp((uShot - 0.45) / 0.55, 0.0, 1.0));
-    float ring = exp(-r * r * 0.9) * swirl * (0.2 + 0.8 * uOpen) + exp(-abs(r) / 1.8) * (0.22 * uOpen + 0.8 * flash);
+    // 1. Fluid undulating twin-filament plasma ribbon flowing smoothly in +x.
+    float taper = smoothstep(-0.04, 0.16, t) * (1.0 - smoothstep(0.96, 1.12, t));
+    float amp = min(hy * 0.42, 7.5) * (0.45 + 0.55 * sin(clamp(t, 0.0, 1.0) * 3.14159265));
+    float waveA = sin(t * 7.5 - uTime * 4.2) * amp + sin(t * 14.0 - uTime * 6.6 + 1.2) * (amp * 0.32);
+    float waveB = sin(t * 5.8 - uTime * 3.4 + 2.3) * (amp * 0.88) - cos(t * 11.2 - uTime * 5.2) * (amp * 0.28);
 
-    // A few particles drifting along the path into the portal.
-    float dots = 0.0;
-    for (int i = 0; i < 14; i++) {
-      float f = float(i);
-      float t = fract(hash(f) + uTime * (0.18 + 0.2 * hash(f + 3.0)));
-      float px = mix(x0, gate.x, t);
-      float spread = (hash(f + 7.0) - 0.5) * 12.0 * (1.0 - t);
-      float lift = smoothstep(x1 - 6.0, gate.x, px) * 8.0;
-      float d = length(p - vec2(px, y - 4.0 + spread * 0.7 + lift));
-      dots += exp(-d * d / (1.2 + 1.6 * hash(f + 11.0))) * smoothstep(0.0, 0.15, t) * (1.0 - smoothstep(0.9, 1.0, t));
-    }
-    dots *= uOpen * 0.9;
+    float distA = abs(vPx.y - waveA);
+    float distB = abs(vPx.y - waveB);
+    float coreA = exp(-pow(distA / 1.55, 2.0));
+    float auraA = exp(-pow(distA / 4.8, 2.0)) * 0.34;
+    float coreB = exp(-pow(distB / 1.25, 2.0)) * 0.62;
+    float shimmer = 0.72 + 0.28 * sin(t * 18.0 - uTime * 8.0);
+    float dirBuild = 0.42 + 0.58 * smoothstep(0.0, 1.0, t);
 
-    // Activation: a comet runs the underline and enters the portal.
-    float head = mix(x0, gate.x, min(uShot / 0.6, 1.0));
-    float behind = head - p.x;
-    float shot = step(0.001, uShot) * (1.0 - smoothstep(0.55, 0.75, uShot))
-      * exp(-max(behind, 0.0) / 22.0) * step(-3.0, behind)
-      * exp(-abs(p.y - y - smoothstep(x1, gate.x, p.x) * 8.0) / 2.5);
+    float ribbon = (coreA * shimmer + auraA + coreB) * taper * dirBuild * (0.04 + 0.46 * uOpen);
 
-    // Fade before every canvas edge, and keep clear of the glyphs.
-    vec2 edge = min(p, uSize - p);
-    float fade = smoothstep(0.0, 11.0, edge.x) * smoothstep(0.0, 7.0, edge.y);
-    float clear = 1.0 - 0.85 * smoothstep(x0 - 6.0, x0, p.x) * (1.0 - smoothstep(x1 - 2.0, x1 + 4.0, p.x)) * smoothstep(y - 2.0, y + 5.0, p.y);
+    // 2. Shimmering micro-portal warp nestled at the leading edge (+x).
+    vec2 portalCenter = vec2(hx + 2.0 - 1.6 * uSqueeze, 0.0);
+    vec2 dp = vPx - portalCenter;
+    float rx = 2.8 + 1.1 * uOpen - 0.5 * uSqueeze;
+    float ry = clamp(hy * 0.68, 5.5, 9.5) * (0.82 + 0.18 * uOpen);
+    vec2 ep = vec2(dp.x / max(rx, 1.0), dp.y / max(ry, 1.0));
+    float er = length(ep);
+    float eAng = atan(ep.y, ep.x);
+    float swirl = 0.72 + 0.28 * sin(eAng * 3.0 - uTime * 6.5 + er * 4.0);
+    float portalRim = exp(-pow((er - 1.0) / 0.26, 2.0)) * swirl;
+    float portalCore = exp(-er * er * 2.2) * 0.48;
+    float portal = (portalRim * 0.85 + portalCore) * (0.06 + 0.68 * uOpen + 0.18 * uSqueeze);
 
-    float alpha = clamp(trail + ring + dots + shot, 0.0, 1.0) * fade * clear;
+    // 3. Directional launch burst on click: plasma packet + forward portal shock arc.
+    float shotLive = step(0.001, uShot) * step(uShot, 0.999);
+    float packetT = mix(-0.08, 1.16, 1.0 - pow(1.0 - uShot, 1.8));
+    float packetEnv = exp(-pow((t - packetT) / 0.14, 2.0)) * exp(-pow(distA / 3.2, 2.0));
+    float burstR = mix(0.6, 2.4, uShot);
+    float burstArc = exp(-pow((er - burstR) / 0.32, 2.0)) * smoothstep(-0.2, 0.5, ep.x);
+    float burstFade = (1.0 - smoothstep(0.2, 1.0, uShot)) * shotLive;
+    float launch = (packetEnv * 0.75 + burstArc * 0.85) * burstFade;
+
+    float alpha = clamp((ribbon + portal + launch) * safeFade * uTone, 0.0, 0.88);
     gl_FragColor = vec4(uColor, alpha);
   }
 `;
@@ -92,8 +96,8 @@ const approach = (from: number, to: number, dt: number, tau: number): number => 
 };
 
 /**
- * One effect instance on the shared stage. Particles drift for a few seconds after hover or focus, then
- * the last frame stays; nothing loops while the link rests.
+ * One effect instance on the shared stage. Plasma ribbon undulates smoothly while hovered or
+ * active, then settles cleanly to rest when idle.
  */
 export function createPortalTraceView(
   canvas: HTMLCanvasElement,
@@ -101,18 +105,20 @@ export function createPortalTraceView(
   onStatus: (status: StageStatus) => void,
 ): PortalTraceView {
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
+  camera.position.z = 10;
+
   const uniforms = {
-    uSize: { value: new THREE.Vector2(1, 1) },
-    uTail: { value: 0 },
-    uLead: { value: 0 },
-    uBleed: { value: 0 },
+    uHalf: { value: new THREE.Vector2(40, 14) },
+    uBleed: { value: 10 },
     uOpen: { value: 0 },
     uSqueeze: { value: 0 },
     uShot: { value: 0 },
     uTime: { value: 0 },
-    uColor: { value: new THREE.Vector3() },
+    uTone: { value: 1 },
+    uColor: { value: new THREE.Vector3(1, 1, 1) },
   };
+
   const surface = new THREE.Mesh(
     new THREE.PlaneGeometry(1, 1),
     new THREE.ShaderMaterial({
@@ -124,55 +130,83 @@ export function createPortalTraceView(
       depthWrite: false,
     }),
   );
-  surface.frustumCulled = false;
   scene.add(surface);
 
+  let width = 100;
+  let height = 40;
+  let bleed = 10;
   let input: PortalInput = { active: false, hover: false, pressed: false };
-  let drift = 0;
   let shot = 1;
+
+  const layout = (): void => {
+    const hx = Math.max(4, width / 2 - bleed);
+    const hy = Math.max(4, height / 2 - bleed);
+    uniforms.uHalf.value.set(hx, hy);
+    uniforms.uBleed.value = bleed;
+    surface.scale.set(width, height, 1);
+    camera.left = -width / 2;
+    camera.right = width / 2;
+    camera.top = height / 2;
+    camera.bottom = -height / 2;
+    camera.updateProjectionMatrix();
+  };
 
   const update = (_time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
     const openTo = input.hover || input.active ? 1 : 0;
     const squeezeTo = input.pressed ? 1 : 0;
-    uniforms.uOpen.value = approach(uniforms.uOpen.value, openTo, dt, reveal * 0.35);
-    uniforms.uSqueeze.value = approach(uniforms.uSqueeze.value, squeezeTo, dt, reveal * 0.15);
-    shot = Math.min(1, shot + dt / (reveal * 1.4));
+
+    uniforms.uOpen.value = approach(uniforms.uOpen.value, openTo, dt, reveal * 0.32);
+    uniforms.uSqueeze.value = approach(uniforms.uSqueeze.value, squeezeTo, dt, reveal * 0.14);
+    shot = Math.min(1, shot + dt / (reveal * 1.15));
     uniforms.uShot.value = shot < 1 ? shot : 0;
-    const drifting = drift > 0 && openTo === 1;
-    if (drifting) {
-      drift -= dt;
+
+    const flowing = openTo === 1 || uniforms.uOpen.value > 0.02 || shot < 1;
+    if (flowing) {
       uniforms.uTime.value += dt / 1000;
     }
-    return drifting || shot < 1 || uniforms.uOpen.value !== openTo || uniforms.uSqueeze.value !== squeezeTo;
+
+    return (
+      openTo === 1 ||
+      shot < 1 ||
+      uniforms.uOpen.value !== openTo ||
+      uniforms.uSqueeze.value !== squeezeTo
+    );
   };
 
   const view = createStageView(canvas, {
     scene,
     camera,
     update,
-    onResize: (w, h) => uniforms.uSize.value.set(w, h),
+    onResize: (w, h) => {
+      width = w;
+      height = h;
+      layout();
+    },
     onStatus,
   });
 
   return {
     apply(next) {
-      if (next.hover && !input.hover) drift = reveal * 6;
-      if (next.active && !input.active) {
-        shot = 0;
-        drift = Math.max(drift, reveal * 2);
-      }
+      const previous = input;
       input = next;
+      if ((next.active && !previous.active) || (previous.pressed && !next.pressed)) {
+        shot = 0;
+      }
       view.invalidate();
     },
-    shape(tail, lead, bleed) {
-      uniforms.uTail.value = tail;
-      uniforms.uLead.value = lead;
-      uniforms.uBleed.value = bleed;
+    shape(_tail, _lead, nextBleed) {
+      bleed = Math.max(0, nextBleed);
+      layout();
       view.invalidate();
     },
     color(rgb) {
-      uniforms.uColor.value.set(rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0);
+      const r = rgb[0] ?? 1;
+      const g = rgb[1] ?? 1;
+      const b = rgb[2] ?? 1;
+      uniforms.uColor.value.set(r, g, b);
+      const luma = (r + g + b) / 3;
+      uniforms.uTone.value = luma < 0.45 ? 0.78 : 1;
       view.invalidate();
     },
     dispose() {

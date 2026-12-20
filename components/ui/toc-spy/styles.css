@@ -1,0 +1,194 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-toc-spy {
+    --toc-bg: transparent;
+    --toc-fg: var(--foreground, hsl(220 10% 94%));
+    --toc-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --toc-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8%,
+      transparent
+    );
+    --toc-pill-ring: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 11%,
+      transparent
+    );
+    --toc-hover-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --toc-beacon: var(--gold, hsl(38 72% 60%));
+    --toc-beacon-halo: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 42%,
+      transparent
+    );
+    --toc-radius: var(--radius-4, 10px);
+
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 268px;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--toc-fg);
+    isolation: isolate;
+  }
+
+  .thesa-toc-spy__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-toc-spy__body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px;
+    background: var(--toc-bg);
+  }
+
+  .thesa-toc-spy__title {
+    padding: 0 10px 2px 24px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--toc-muted);
+    opacity: 0.85;
+  }
+
+  .thesa-toc-spy__list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-toc-spy__pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    border-radius: var(--toc-radius);
+    background: var(--toc-pill-bg);
+    box-shadow: inset 0 0 0 1px var(--toc-pill-ring);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  .thesa-toc-spy__beacon {
+    position: absolute;
+    top: 0;
+    left: 10px;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thesa-toc-spy__beacon-orb {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--toc-beacon);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--toc-beacon) 18%, transparent),
+      0 0 12px 1px var(--toc-beacon-halo);
+  }
+
+  .thesa-toc-spy__listitem {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+  }
+
+  .thesa-toc-spy__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 12px 6px 26px;
+    border: 0;
+    border-radius: var(--toc-radius);
+    background: transparent;
+    color: var(--toc-muted);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-toc-spy__item[data-depth="2"] {
+    padding-left: 38px;
+    font-size: var(--text-caption, 0.75rem);
+    min-height: 32px;
+  }
+
+  .thesa-toc-spy__item:hover:not([data-active="true"]) {
+    color: var(--toc-fg);
+    background: var(--toc-hover-bg);
+  }
+
+  .thesa-toc-spy__item[data-active="true"] {
+    color: var(--toc-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-toc-spy__item:focus-visible {
+    outline: 2px solid var(--toc-fg);
+    outline-offset: -2px;
+  }
+
+  .thesa-toc-spy__label {
+    display: inline-block;
+    min-width: 0;
+  }
+
+  /* Porcelain daylight light theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-toc-spy {
+    --toc-fg: hsl(222 18% 12%);
+    --toc-muted: hsl(220 10% 44%);
+    --toc-pill-bg: hsl(0 0% 100%);
+    --toc-pill-ring: hsl(220 26% 48% / 0.14);
+    --toc-hover-bg: hsl(220 18% 94.5%);
+    --toc-beacon: hsl(220 76% 52%);
+    --toc-beacon-halo: hsl(220 82% 56% / 0.34);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-toc-spy__pill {
+    box-shadow:
+      0 2px 8px -2px hsl(220 24% 18% / 0.075),
+      0 0 0 1px var(--toc-pill-ring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-toc-spy__item {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-toc-spy__item {
+    transition: none;
+  }
+}

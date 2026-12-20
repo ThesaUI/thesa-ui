@@ -2,13 +2,20 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Dimensional Arrival. The light derives from the dialog's own text color, so it needs no palette. */
+  /* Lift the effect layer above the opaque dialog panel while keeping pointer-events: none. */
+  .thesa-dialog:has(.thesa-dimensional-arrival) > .thesa-dialog__effect {
+    z-index: 2;
+  }
+
+  /* Dimensional Arrival. Spatial portal horizon sweep + 18px calibrated outer corona. */
 
   .thesa-dimensional-arrival {
-    --arrival-bleed: 56px;
+    --arrival-bleed: 18px;
     position: absolute;
     inset: calc(var(--arrival-bleed) * -1);
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -26,33 +33,47 @@
     opacity: 1;
   }
 
-  /* Static depth for no WebGL, a lost context and reduced motion. */
+  /* Clean interior specular sheen for no WebGL, a lost context and reduced motion. */
   .thesa-dimensional-arrival__fallback {
     position: absolute;
     inset: var(--arrival-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      85% 65% at 50% 0%,
+      color-mix(in srgb, currentColor 8%, transparent),
+      transparent 72%
+    );
   }
 
-  .thesa-dimensional-arrival__fallback::before,
-  .thesa-dimensional-arrival__fallback::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
-    border-radius: calc(var(--radius-dialog) + 8px);
-  }
-
-  .thesa-dimensional-arrival__fallback::after {
-    inset: -14px -18px -20px;
-    border-color: color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: calc(var(--radius-dialog) + 16px);
-  }
-
-  .thesa-dimensional-arrival[data-state="confirmed"] .thesa-dimensional-arrival__fallback::before {
-    border-width: 2px;
-    border-color: color-mix(in srgb, currentColor 80%, transparent);
+  .thesa-dimensional-arrival[data-state="confirmed"] .thesa-dimensional-arrival__fallback {
+    background: radial-gradient(
+      95% 75% at 50% 0%,
+      color-mix(in srgb, currentColor 13%, transparent),
+      transparent 76%
+    );
   }
 
   .thesa-dimensional-arrival[data-status="ready"] .thesa-dimensional-arrival__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dimensional-arrival[data-status="ready"] .thesa-dimensional-arrival__canvas {
+    opacity: 0.84;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dimensional-arrival__fallback {
+    background: radial-gradient(
+      85% 65% at 50% 0%,
+      color-mix(in srgb, currentColor 4.5%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dimensional-arrival[data-state="confirmed"] .thesa-dimensional-arrival__fallback {
+    background: radial-gradient(
+      95% 75% at 50% 0%,
+      color-mix(in srgb, currentColor 7.5%, transparent),
+      transparent 76%
+    );
   }
 }

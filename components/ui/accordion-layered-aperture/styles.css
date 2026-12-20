@@ -2,13 +2,15 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Layered Aperture. Light derives from the section's own text color, so it needs no palette. */
+  /* Layered Aperture. 3D iris aperture folds and calibrated 10px volumetric light curtain. */
 
   .thesa-layered-aperture {
-    --aperture-bleed: 20px;
+    --aperture-bleed: 10px;
     position: absolute;
     inset: calc(var(--aperture-bleed) * -1);
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -26,38 +28,53 @@
     opacity: 1;
   }
 
-  /* Static depth for no WebGL, a lost context and reduced motion. */
+  /* Clean interior optical tint for no WebGL, a lost context and reduced motion. */
   .thesa-layered-aperture__fallback {
     position: absolute;
     inset: var(--aperture-bleed);
+    border-radius: inherit;
     opacity: 0;
+    background: radial-gradient(
+      90% 65% at 50% 0%,
+      color-mix(in srgb, currentColor 7%, transparent),
+      transparent 72%
+    );
   }
 
   .thesa-layered-aperture[data-state="open"] .thesa-layered-aperture__fallback {
+    opacity: 0.72;
+  }
+
+  .thesa-layered-aperture[data-active] .thesa-layered-aperture__fallback {
     opacity: 1;
-  }
-
-  .thesa-layered-aperture__fallback::before,
-  .thesa-layered-aperture__fallback::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-    border-radius: calc(var(--radius-4) + 5px);
-  }
-
-  .thesa-layered-aperture__fallback::after {
-    inset: -10px;
-    border-color: color-mix(in srgb, currentColor 16%, transparent);
-    border-radius: calc(var(--radius-4) + 10px);
-  }
-
-  .thesa-layered-aperture[data-active] .thesa-layered-aperture__fallback::before {
-    border-width: 2px;
-    border-color: color-mix(in srgb, currentColor 70%, transparent);
+    background: radial-gradient(
+      95% 70% at 50% 0%,
+      color-mix(in srgb, currentColor 11%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-layered-aperture[data-status="ready"] .thesa-layered-aperture__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-layered-aperture[data-status="ready"] .thesa-layered-aperture__canvas {
+    opacity: 0.84;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-layered-aperture__fallback {
+    background: radial-gradient(
+      90% 65% at 50% 0%,
+      color-mix(in srgb, currentColor 4.5%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-layered-aperture[data-active] .thesa-layered-aperture__fallback {
+    background: radial-gradient(
+      95% 70% at 50% 0%,
+      color-mix(in srgb, currentColor 7.5%, transparent),
+      transparent 74%
+    );
   }
 }

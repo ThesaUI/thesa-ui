@@ -14,7 +14,7 @@ export interface FluidFieldView {
   pulse(x: number): void;
   /** Where the focus light rests, 0..1 across the field. */
   aim(x: number): void;
-  /** Sizes in CSS pixels: how far the canvas extends past the field, and its corner radius. */
+  /** Sizes in CSS pixels: bleed around the host field and its corner radius. */
   shape(bleed: number, radius: number): void;
   color(rgb: readonly number[]): void;
   dispose(): void;
@@ -32,7 +32,7 @@ const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalf;
-  uniform float uRadius, uBleed, uBody, uWave, uPhase, uPulse, uPulseX, uLight, uLightX, uTension, uTensionT, uTrace;
+  uniform float uRadius, uBleed, uBody, uWave, uPhase, uPulse, uPulseX, uLight, uLightX, uTension, uTensionT, uTrace, uDisabled, uTone;
   uniform vec3 uColor;
 
   float roundBox(vec2 p, vec2 b, float r) {
@@ -44,38 +44,64 @@ const SURFACE = /* glsl */ `
 
   void main() {
     float d = roundBox(vPx, uHalf, uRadius);
-    // Whole numbers of waves around the field, so the loop has no seam.
-    vec2 n = vPx / uHalf;
-    float a = atan(n.y, n.x);
-    float swell = 0.55 * sin(a * 5.0 + uPhase) + 0.3 * sin(a * 9.0 - uPhase * 1.3) + 0.15 * sin(vPx.x * 0.07 + uPhase * 0.7);
 
-    // A keystroke lifts the lower edge near the caret and spreads out.
+    // Seamless multi-harmonic organic liquid contour around the rounded-box SDF.
+    vec2 norm = vPx / max(uHalf, vec2(1.0));
+    float angle = atan(norm.y, norm.x);
+    float swell =
+      0.52 * sin(angle * 5.0 + uPhase) +
+      0.30 * sin(angle * 9.0 - uPhase * 1.35) +
+      0.18 * sin(vPx.x * 0.065 + uPhase * 0.85);
+
+    // Keystroke ripple travels organically around the contour from the caret x-position.
     float px = (uPulseX * 2.0 - 1.0) * uHalf.x;
-    float spread = 14.0 + (1.0 - uPulse) * 60.0;
-    float bump = uPulse * exp(-sq((vPx.x - px) / spread)) * (1.0 - smoothstep(-uHalf.y, 0.0, vPx.y));
+    float spread = 18.0 + (1.0 - uPulse) * 68.0;
+    float keyWave = uPulse * exp(-sq((vPx.x - px) / spread)) * (0.65 + 0.35 * sin(angle * 7.0 - uPhase * 2.0));
 
-    // Error: a fast horizontal ripple.
-    float taut = uTension * sin(vPx.x * 0.16 - uTensionT * 26.0) * 3.5;
-
-    float edge = 2.0 + uBody * 4.5 + swell * (1.0 + uWave * 4.0) * (0.35 + uBody) + bump * 4.0 + taut;
-    edge = clamp(edge, 1.0, uBleed - 5.0);
-
-    float outside = smoothstep(-0.5, 0.8, d);
-    float inside = 1.0 - smoothstep(edge - 0.8, edge + 0.8, d);
-    float fill = inside * (0.07 + 0.2 * uBody) * (0.5 + 0.5 * clamp(d / edge, 0.0, 1.0));
-    float rim = exp(-sq(d - edge)) * (0.2 + 0.65 * uBody + 0.3 * bump);
-    float echo = exp(-sq((d - edge - 3.0 - 2.0 * uWave) / 0.9)) * (0.32 * uBody * uBody + 0.4 * uWave);
-
+    // Soft cursor lean toward the pointer position.
     float lx = (uLightX * 2.0 - 1.0) * uHalf.x;
-    float light = uLight * exp(-sq((vPx.x - lx) / 55.0)) * exp(-max(d, 0.0) / 7.0) * 0.55;
+    float lean = uLight * exp(-sq((vPx.x - lx) / 68.0)) * 2.1;
 
-    // Success: one trace running clockwise from the top.
-    float turn = fract(0.25 - a / 6.2831853);
-    float drawn = step(turn, uTrace) * step(0.001, uTrace) * (1.0 - smoothstep(0.75, 1.0, uTrace));
-    float confirm = drawn * exp(-sq((d - edge - 3.0) / 1.2));
+    // Error state: taut horizontal harmonic ripple.
+    float taut = uTension * sin(vPx.x * 0.17 - uTensionT * 24.0) * 2.4;
 
-    float fade = 1.0 - smoothstep(uBleed - 6.0, uBleed - 0.5, d);
-    float alpha = clamp(fill + rim + echo + light + confirm, 0.0, 1.0) * outside * fade;
+    float activeAmp = (1.0 - uDisabled) * (0.25 + 0.75 * uBody);
+    float edge = 0.6 + uBody * 2.6 + swell * (0.55 + uWave * 2.2) * activeAmp + keyWave * 3.1 + lean + taut;
+    edge = clamp(edge, 0.2, max(1.0, uBleed - 5.5));
+
+    // Single razor-crisp anti-aliased liquid contour hugging the field + soft exponential aura.
+    float distToEdge = abs(d - edge);
+    float stroke = smoothstep(1.35, 0.25, distToEdge);
+    float strokeStrength = mix(0.24, 0.78, uBody) + 0.18 * uWave + 0.16 * keyWave;
+    float contour = stroke * strokeStrength * mix(1.0, 0.42, uDisabled);
+
+    // Soft exponential falloff around the contour, fading cleanly to 0 well before uBleed.
+    float aura = exp(-distToEdge / 3.0) * (0.05 + 0.16 * uBody + 0.12 * uWave + 0.1 * keyWave) * (1.0 - uDisabled);
+
+    // Success confirmation: single luminous trace sweeping clockwise along the contour.
+    float turn = fract(0.25 - angle / 6.2831853);
+    float drawn = step(turn, uTrace) * step(0.001, uTrace) * (1.0 - smoothstep(0.72, 1.0, uTrace));
+    float confirm = drawn * exp(-sq(distToEdge / 1.45)) * 0.65;
+
+    // Smooth exponential bleed mask reaching 0.0 well before uBleed so zero hard clipping occurs.
+    float bleedFade = 1.0 - smoothstep(uBleed - 6.0, uBleed - 1.5, max(d, 0.0));
+    float outerLayer = (contour + aura + confirm) * bleedFade;
+
+    // Subtle interior fluid caustic glow strictly inside the field silhouette.
+    float inside = 1.0 - smoothstep(-0.7, 0.4, d);
+    vec2 uv = norm * 0.5 + 0.5;
+    float c1 = sin(uv.x * 4.8 + uPhase * 0.75 + sin(uv.y * 3.2 - uPhase * 0.5) * 1.1);
+    float c2 = cos(uv.x * 7.8 - uPhase * 0.95 + uv.y * 3.8);
+    float caustic = pow(clamp(0.5 + 0.3 * c1 + 0.2 * c2, 0.0, 1.0), 2.3);
+    float spot = uLight * exp(-sq((vPx.x - lx) / max(52.0, uHalf.x * 0.55))) * exp(-sq((vPx.y - uHalf.y * 0.15) / max(uHalf.y * 1.1, 12.0)));
+    float keyBloom = uPulse * exp(-sq((vPx.x - px) / (26.0 + (1.0 - uPulse) * 60.0)));
+    float interior = inside * (1.0 - uDisabled) * clamp(
+      caustic * (0.025 + 0.065 * uBody + 0.06 * uWave) + spot * 0.075 + keyBloom * 0.09,
+      0.0,
+      0.16
+    );
+
+    float alpha = clamp(outerLayer + interior, 0.0, 0.92) * uTone;
     gl_FragColor = vec4(uColor, alpha);
   }
 `;
@@ -85,7 +111,7 @@ const approach = (from: number, to: number, dt: number, tau: number): number => 
   return Math.abs(to - next) < 0.002 ? to : next;
 };
 
-/** One effect instance on the shared stage. Frames are requested only while the membrane is moving. */
+/** One effect instance on the shared stage. Gently breathes on focus and settles on blur. */
 export function createFluidFieldView(
   canvas: HTMLCanvasElement,
   timing: { panel: number; reveal: number },
@@ -98,7 +124,7 @@ export function createFluidFieldView(
   const uniforms = {
     uHalf: { value: new THREE.Vector2(1, 1) },
     uRadius: { value: 1 },
-    uBleed: { value: 24 },
+    uBleed: { value: 14 },
     uBody: { value: 0.15 },
     uWave: { value: 0 },
     uPhase: { value: 0.6 },
@@ -109,6 +135,8 @@ export function createFluidFieldView(
     uTension: { value: 0 },
     uTensionT: { value: 0 },
     uTrace: { value: 0 },
+    uDisabled: { value: 0 },
+    uTone: { value: 1 },
     uColor: { value: new THREE.Vector3() },
   };
   const surface = new THREE.Mesh(
@@ -125,22 +153,22 @@ export function createFluidFieldView(
   scene.add(surface);
 
   let input: FieldInput = { state: "idle", focused: false, filled: false, disabled: false };
-  let bleed = 24;
-  let radius = 12;
+  let bleed = 14;
+  let radius = 10;
   let width = 0;
   let height = 0;
-  // One-shot progress values, 0..1; 1 means finished.
   let wave = 1;
   let tension = 1;
   let trace = 1;
   let pulse = 0;
   let lightX = uniforms.uLightX.value;
+  let phase = 0.6;
 
   const layout = (): void => {
     const hx = Math.max(1, width / 2 - bleed);
     const hy = Math.max(1, height / 2 - bleed);
     uniforms.uHalf.value.set(hx, hy);
-    uniforms.uBleed.value = Math.max(8, bleed);
+    uniforms.uBleed.value = Math.max(6, bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(radius, hx, hy));
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
@@ -153,27 +181,31 @@ export function createFluidFieldView(
   const update = (_time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
     const active = input.focused && !input.disabled;
-    const bodyTo = input.disabled ? 0 : active ? 1 : input.state !== "idle" ? 0.6 : input.filled ? 0.28 : 0.15;
+    const bodyTo = input.disabled ? 0 : active ? 1 : input.state !== "idle" ? 0.68 : input.filled ? 0.34 : 0.2;
     const lightTo = active ? 1 : 0;
 
     uniforms.uBody.value = approach(uniforms.uBody.value, bodyTo, dt, timing.panel);
     uniforms.uLight.value = approach(uniforms.uLight.value, lightTo, dt, timing.panel);
     uniforms.uLightX.value = approach(uniforms.uLightX.value, lightX, dt, timing.panel);
-    pulse = approach(pulse, 0, dt, timing.panel);
+    uniforms.uDisabled.value = input.disabled ? 1 : 0;
+    pulse = approach(pulse, 0, dt, timing.panel * 1.15);
     wave = Math.min(1, wave + dt / (timing.reveal * 2.2));
     tension = Math.min(1, tension + dt / (timing.reveal * 1.4));
     trace = Math.min(1, trace + dt / (timing.reveal * 2));
 
     const strength = (1 - wave) ** 2;
+    if (active || wave < 1 || pulse > 0.01) {
+      phase += dt * (0.002 + strength * 0.006 + pulse * 0.004);
+    }
     uniforms.uWave.value = strength;
-    // The membrane flows while the wave is alive and comes to rest with it.
-    uniforms.uPhase.value = 0.6 + (1 - strength) * 8;
+    uniforms.uPhase.value = phase;
     uniforms.uPulse.value = pulse;
     uniforms.uTension.value = (1 - tension) ** 2;
     uniforms.uTensionT.value = tension;
     uniforms.uTrace.value = trace < 1 ? trace : 0;
 
     return (
+      active ||
       uniforms.uBody.value !== bodyTo ||
       uniforms.uLight.value !== lightTo ||
       uniforms.uLightX.value !== lightX ||
@@ -184,7 +216,6 @@ export function createFluidFieldView(
     );
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -210,7 +241,7 @@ export function createFluidFieldView(
     },
     pulse(x) {
       if (input.disabled) return;
-      pulse = Math.min(1, pulse + 0.7);
+      pulse = Math.min(1, pulse + 0.72);
       uniforms.uPulseX.value = x;
       lightX = x;
       view.invalidate();
@@ -226,7 +257,13 @@ export function createFluidFieldView(
       view.invalidate();
     },
     color(rgb) {
-      uniforms.uColor.value.set(rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0);
+      const r = rgb[0] ?? 0;
+      const g = rgb[1] ?? 0;
+      const b = rgb[2] ?? 0;
+      uniforms.uColor.value.set(r, g, b);
+      // Dark ink on light porcelain gets refined alpha so there are zero muddy blobs.
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      uniforms.uTone.value = luma < 0.45 ? 0.74 : 1;
       view.invalidate();
     },
     dispose() {

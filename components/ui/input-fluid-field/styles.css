@@ -2,15 +2,16 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Fluid Field. The membrane color follows the host state through tokens. */
+  /* Fluid Field. Organic liquid contour wiggle + subtle interior caustic with calibrated 14px bleed. */
 
   .thesa-fluid-field {
-    --fluid-field-bleed: 24px;
+    --fluid-field-bleed: 14px;
     --fluid-field-color: var(--foreground);
     position: absolute;
-    inset: calc(var(--fluid-field-bleed) * -1);
+    inset: calc(-1 * var(--fluid-field-bleed));
     display: block;
     border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -36,19 +37,46 @@
     opacity: 1;
   }
 
-  /* Static ring for no WebGL, a lost context and reduced motion. */
+  /* Single crisp edge rule: when WebGL is ready, elevate effect over well and suppress duplicate CSS borders/rings. */
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__effect {
+    z-index: 2;
+  }
+
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control,
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:hover,
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:focus,
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:focus-visible,
+  .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:disabled {
+    box-shadow: inset 0 1px 2px hsl(220 24% 1% / 0.36);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:hover,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:focus,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:focus-visible,
+  :is(.light, :where(:root:not(.dark))) .thesa-input__field:has(.thesa-fluid-field[data-status="ready"]) .thesa-input__control:disabled {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  /* Calm interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-fluid-field__fallback {
     position: absolute;
-    inset: calc(var(--fluid-field-bleed) - 5px);
-    border: 1px solid color-mix(in srgb, var(--fluid-field-color) 30%, transparent);
-    border-radius: calc(var(--radius-3) + 5px);
+    inset: var(--fluid-field-bleed);
+    border-radius: inherit;
+    background: radial-gradient(
+      80% 120% at 50% 0%,
+      color-mix(in srgb, var(--fluid-field-color) 6%, transparent),
+      transparent 72%
+    );
   }
 
   .thesa-fluid-field[data-focused] .thesa-fluid-field__fallback,
   .thesa-fluid-field:not([data-state="idle"]) .thesa-fluid-field__fallback {
-    border-width: 2px;
-    border-color: color-mix(in srgb, var(--fluid-field-color) 65%, transparent);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--fluid-field-color) 25%, transparent);
+    background: radial-gradient(
+      85% 130% at 50% 0%,
+      color-mix(in srgb, var(--fluid-field-color) 13%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-fluid-field[data-disabled] .thesa-fluid-field__fallback {
@@ -57,5 +85,22 @@
 
   .thesa-fluid-field[data-status="ready"] .thesa-fluid-field__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fluid-field__fallback {
+    background: radial-gradient(
+      80% 120% at 50% 0%,
+      color-mix(in srgb, var(--fluid-field-color) 4%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fluid-field[data-focused] .thesa-fluid-field__fallback,
+  :is(.light, :where(:root:not(.dark))) .thesa-fluid-field:not([data-state="idle"]) .thesa-fluid-field__fallback {
+    background: radial-gradient(
+      85% 130% at 50% 0%,
+      color-mix(in srgb, var(--fluid-field-color) 9%, transparent),
+      transparent 74%
+    );
   }
 }

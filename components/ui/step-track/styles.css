@@ -1,0 +1,558 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-step-track {
+    --step-track-node-size: 32px;
+    --step-track-fg: var(--foreground, hsl(220 10% 94%));
+    --step-track-bg: var(--card, hsl(220 7% 10.5%));
+    --step-track-recess: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 6%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --step-track-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --step-track-complete-bg: var(--foreground, hsl(220 10% 94%));
+    --step-track-complete-fg: var(--background, hsl(220 8% 6.5%));
+    --step-track-error-bg: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 16%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --step-track-error-fg: var(--destructive-text, hsl(0 84% 76%));
+    --step-track-rail-muted: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --step-track-rail-active: var(--foreground, hsl(220 10% 94%));
+    --step-track-shine: hsl(0 0% 100% / 0.72);
+    --step-track-spark: var(--foreground, hsl(220 10% 94%));
+    --step-track-halo: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 34%,
+      transparent
+    );
+
+    position: relative;
+    display: block;
+    width: 100%;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--step-track-fg);
+    isolation: isolate;
+  }
+
+  .thesa-step-track__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-step-track__list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__list {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__list {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .thesa-step-track__item {
+    position: relative;
+    display: flex;
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__item {
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__item:last-child {
+    flex: 0 0 auto;
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__item {
+    flex-direction: column;
+  }
+
+  .thesa-step-track__head {
+    display: flex;
+    align-items: center;
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .thesa-step-track__trigger,
+  .thesa-step-track__static {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4, 12px);
+    min-width: var(--step-track-node-size);
+    min-height: var(--step-track-node-size);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+
+  .thesa-step-track__trigger {
+    cursor: pointer;
+    border-radius: var(--radius-3, 8px);
+  }
+
+  .thesa-step-track__trigger:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 4px;
+  }
+
+  .thesa-step-track__node-wrap {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--step-track-node-size);
+    height: var(--step-track-node-size);
+  }
+
+  /* Living subtle glow halo on active current step */
+  .thesa-step-track__halo {
+    position: absolute;
+    inset: -5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      var(--step-track-halo) 0%,
+      color-mix(in srgb, var(--step-track-halo) 42%, transparent) 55%,
+      transparent 76%
+    );
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Starlight arrival burst (expanding ring + 4 tiny 4-point SVG stars) */
+  .thesa-step-track__burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .thesa-step-track__burst-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--step-track-node-size);
+    height: var(--step-track-node-size);
+    margin-top: calc(var(--step-track-node-size) * -0.5);
+    margin-left: calc(var(--step-track-node-size) * -0.5);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow:
+      inset 0 0 0 1.5px var(--step-track-spark),
+      0 0 10px -2px var(--step-track-halo);
+    opacity: 0;
+    transform: scale(0.55);
+    will-change: transform, opacity;
+  }
+
+  .thesa-step-track__burst-sparks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--step-track-spark);
+  }
+
+  .thesa-step-track__burst-spark {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px var(--step-track-halo));
+    will-change: transform, opacity;
+  }
+
+  .thesa-step-track__node {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--step-track-node-size);
+    height: var(--step-track-node-size);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 0;
+    background: var(--step-track-recess);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    color: var(--step-track-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-step-track__trigger:hover .thesa-step-track__node[data-status="upcoming"] {
+    background: var(--step-track-bg);
+    color: var(--step-track-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+  }
+
+  .thesa-step-track__node[data-status="current"] {
+    background: var(--step-track-bg);
+    color: var(--step-track-fg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      0 0 0 3px color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 18%, transparent),
+      0 0 16px -3px var(--step-track-halo);
+  }
+
+  .thesa-step-track__node[data-status="complete"] {
+    background: var(--step-track-complete-bg);
+    color: var(--step-track-complete-fg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(0 0% 100% / 0.3)
+      ),
+      0 0 14px -4px var(--step-track-halo);
+  }
+
+  .thesa-step-track__node[data-status="error"] {
+    background: var(--step-track-error-bg);
+    color: var(--step-track-error-fg);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      0 0 0 3px color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 22%, transparent);
+  }
+
+  .thesa-step-track__index {
+    line-height: 1;
+  }
+
+  .thesa-step-track__check,
+  .thesa-step-track__error-icon {
+    display: block;
+  }
+
+  /* Recessed rounded capsule connector track with flowing luminous shimmer */
+  .thesa-step-track__rail {
+    position: relative;
+    flex: 1 1 auto;
+    overflow: hidden;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--step-track-rail-muted);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__rail {
+    height: 5px;
+    margin: 0 var(--space-2, 8px);
+    min-width: 24px;
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__rail {
+    width: 5px;
+    height: 32px;
+    margin: 6px 0 6px calc(var(--step-track-node-size) / 2 - 2.5px);
+  }
+
+  .thesa-step-track__rail-fill {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--step-track-rail-active) 84%, var(--background, hsl(220 8% 6.5%))) 0%,
+      var(--step-track-rail-active) 100%
+    );
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.28);
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__rail-fill {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--step-track-rail-active) 84%, var(--background, hsl(220 8% 6.5%))) 0%,
+      var(--step-track-rail-active) 100%
+    );
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__rail-fill {
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__rail-fill[data-filled="true"] {
+    transform: scaleX(1);
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__rail-fill {
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__rail-fill[data-filled="true"] {
+    transform: scaleY(1);
+  }
+
+  /* Flowing starlight sheen traveling inside completed capsule rails */
+  .thesa-step-track__rail-shimmer {
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .thesa-step-track--horizontal .thesa-step-track__rail-shimmer {
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--step-track-shine) 42%, transparent) 32%,
+      var(--step-track-shine) 50%,
+      color-mix(in srgb, var(--step-track-shine) 42%, transparent) 68%,
+      transparent 100%
+    );
+    transform: translate3d(-140%, 0, 0);
+  }
+
+  .thesa-step-track--vertical .thesa-step-track__rail-shimmer {
+    left: -40%;
+    right: -40%;
+    top: 0;
+    height: 44%;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      color-mix(in srgb, var(--step-track-shine) 42%, transparent) 32%,
+      var(--step-track-shine) 50%,
+      color-mix(in srgb, var(--step-track-shine) 42%, transparent) 68%,
+      transparent 100%
+    );
+    transform: translate3d(0, -140%, 0);
+  }
+
+  /* Crisp daylight cool-silk rails, pearlescent flow, airy current ring & vibrant starlight sparks */
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track {
+    --step-track-bg: hsl(0 0% 100%);
+    --step-track-recess: hsl(220 18% 94%);
+    --step-track-complete-bg: hsl(222 20% 14%);
+    --step-track-complete-fg: hsl(0 0% 100%);
+    --step-track-rail-muted: hsl(220 16% 89%);
+    --step-track-rail-active: hsl(222 20% 16%);
+    --step-track-shine: hsl(214 68% 92% / 0.92);
+    --step-track-spark: hsl(222 20% 14%);
+    --step-track-halo: hsl(220 34% 54% / 0.22);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__node {
+    background: hsl(220 18% 94%);
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.055),
+      inset 0 0 0 1px hsl(220 16% 85%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__trigger:hover .thesa-step-track__node[data-status="upcoming"] {
+    background: hsl(0 0% 100%);
+    color: hsl(222 18% 12%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__node[data-status="current"] {
+    background: hsl(0 0% 100%);
+    color: hsl(222 18% 12%);
+    box-shadow:
+      inset 0 0 0 1.5px hsl(222 20% 16%),
+      0 0 0 3px hsl(220 26% 48% / 0.14),
+      0 2px 6px -1px hsl(220 22% 18% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__node[data-status="complete"] {
+    background: hsl(222 20% 14%);
+    color: hsl(0 0% 100%);
+    box-shadow:
+      0 2px 6px -1px hsl(222 24% 14% / 0.16),
+      0 1px 2px hsl(222 24% 14% / 0.1),
+      inset 0 1px 0 hsl(0 0% 100% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__node[data-status="error"] {
+    background: hsl(0 78% 96%);
+    color: hsl(0 72% 44%);
+    box-shadow:
+      inset 0 0 0 1px hsl(0 70% 54% / 0.45),
+      0 0 0 3px hsl(0 72% 52% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__rail {
+    box-shadow: inset 0 1px 1.5px hsl(220 22% 18% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__rail-fill {
+    background: linear-gradient(
+      90deg,
+      hsl(222 18% 24%) 0%,
+      hsl(222 20% 14%) 100%
+    );
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track--vertical .thesa-step-track__rail-fill {
+    background: linear-gradient(
+      180deg,
+      hsl(222 18% 24%) 0%,
+      hsl(222 20% 14%) 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-ring {
+    box-shadow:
+      inset 0 0 0 1.5px hsl(38 82% 44%),
+      0 0 0 1px hsl(152 60% 36% / 0.22);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-spark {
+    filter: drop-shadow(0 1px 1.5px hsl(220 24% 18% / 0.18));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-spark:nth-child(1) {
+    color: hsl(222 22% 14%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-spark:nth-child(2) {
+    color: hsl(36 86% 42%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-spark:nth-child(3) {
+    color: hsl(152 62% 34%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-track__burst-spark:nth-child(4) {
+    color: hsl(38 82% 46%);
+  }
+
+  .thesa-step-track__label-btn,
+  .thesa-step-track__label-static {
+    margin-top: var(--space-2, 8px);
+    padding: 0 var(--space-2, 8px) 0 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+
+  .thesa-step-track__label-btn {
+    cursor: pointer;
+  }
+
+  .thesa-step-track__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .thesa-step-track__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    color: var(--step-track-muted);
+    transition: color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-step-track__item[data-status="current"] .thesa-step-track__title,
+  .thesa-step-track__item[data-status="complete"] .thesa-step-track__title {
+    color: var(--step-track-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-step-track__item[data-status="error"] .thesa-step-track__title {
+    color: var(--step-track-error-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-step-track__desc {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+    color: var(--step-track-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-step-track__node,
+    .thesa-step-track__title {
+      transition: none;
+    }
+
+    .thesa-step-track__halo,
+    .thesa-step-track__burst-ring,
+    .thesa-step-track__burst-spark,
+    .thesa-step-track__rail-fill,
+    .thesa-step-track__rail-shimmer {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-step-track__node,
+  [data-reduced-motion="true"] .thesa-step-track__title {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-step-track__halo,
+  [data-reduced-motion="true"] .thesa-step-track__burst-ring,
+  [data-reduced-motion="true"] .thesa-step-track__burst-spark,
+  [data-reduced-motion="true"] .thesa-step-track__rail-fill,
+  [data-reduced-motion="true"] .thesa-step-track__rail-shimmer {
+    will-change: auto;
+  }
+}

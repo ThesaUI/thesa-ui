@@ -7,13 +7,14 @@
     --thesa-avatar-size: 48px;
   }
 
-  /* Orbit Halo. All colors derive from the host's own text color, so the effect needs no palette. */
+  /* Orbit Halo. 14px calibrated bleed for 3D tilted gyroscopic ring & presence pulse. */
 
   .thesa-orbit-halo {
-    --orbit-halo-bleed: calc(var(--thesa-avatar-size, 48px) * 0.2 + 12px);
+    --orbit-halo-bleed: 14px;
     position: absolute;
     inset: calc(var(--orbit-halo-bleed) * -1);
     display: block;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -31,31 +32,52 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: a ring outside the face. */
+  /* Static interior specular glaze for no WebGL, a lost context and reduced motion (zero dashed borders). */
   .thesa-orbit-halo__fallback {
     --orbit-halo-line: var(--orbit-halo-ink, var(--foreground));
     position: absolute;
-    inset: calc(var(--orbit-halo-bleed) - 6px);
-    border: 1px solid color-mix(in srgb, var(--orbit-halo-line) 40%, transparent);
+    inset: var(--orbit-halo-bleed);
     border-radius: 50%;
-    box-shadow: 0 0 14px color-mix(in srgb, var(--orbit-halo-line) 22%, transparent);
+    background: radial-gradient(
+      75% 75% at 30% 22%,
+      color-mix(in srgb, var(--orbit-halo-line) 12%, transparent),
+      transparent 70%
+    );
   }
 
-  .thesa-orbit-halo[data-presence="away"] .thesa-orbit-halo__fallback,
   .thesa-orbit-halo[data-presence="offline"] .thesa-orbit-halo__fallback {
-    border-style: dashed;
-  }
-
-  .thesa-orbit-halo[data-presence="busy"] .thesa-orbit-halo__fallback {
-    border-style: double;
-    border-width: 4px;
+    opacity: 0.45;
   }
 
   .thesa-orbit-halo[data-selected] .thesa-orbit-halo__fallback {
-    border: 2px solid var(--orbit-halo-line);
+    background: radial-gradient(
+      85% 85% at 30% 20%,
+      color-mix(in srgb, var(--orbit-halo-line) 18%, transparent),
+      transparent 75%
+    );
   }
 
   .thesa-orbit-halo[data-status="ready"] .thesa-orbit-halo__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-halo[data-status="ready"] .thesa-orbit-halo__canvas {
+    opacity: 0.88;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-halo__fallback {
+    background: radial-gradient(
+      75% 75% at 30% 22%,
+      color-mix(in srgb, var(--orbit-halo-line) 7%, transparent),
+      transparent 70%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbit-halo[data-selected] .thesa-orbit-halo__fallback {
+    background: radial-gradient(
+      85% 85% at 30% 20%,
+      color-mix(in srgb, var(--orbit-halo-line) 11%, transparent),
+      transparent 75%
+    );
   }
 }

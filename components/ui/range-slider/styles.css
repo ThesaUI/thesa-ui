@@ -1,0 +1,594 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-range-slider {
+    --rs-fg: var(--foreground, hsl(220 10% 94%));
+    --rs-bg: var(--background, hsl(220 8% 6.5%));
+    --rs-card: var(--card, hsl(220 7% 10.5%));
+    --rs-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --rs-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --rs-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --rs-tick: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --rs-fill: var(--foreground, hsl(220 10% 94%));
+    --rs-shine: hsl(0 0% 100% / 0.62);
+    --rs-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 48%, transparent);
+    --rs-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 72%, transparent);
+    --rs-error: var(--destructive, hsl(0 72% 58%));
+    --rs-error-text: var(--destructive-text, hsl(0 84% 76%));
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--rs-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider {
+    --rs-well: hsl(220 16% 90%);
+    --rs-border: hsl(220 15% 84%);
+    --rs-tick: hsl(220 14% 76%);
+    --rs-fill: hsl(222 22% 18%);
+    --rs-shine: hsl(0 0% 100% / 0.72);
+    --rs-glow: hsl(220 28% 48% / 0.16);
+    --rs-ring: hsl(220 34% 44% / 0.42);
+  }
+
+  /* High-contrast sculpted luminous base for shimmer variant so bright shine beam pops */
+  .thesa-range-slider[data-variant="shimmer"] {
+    --rs-fill: linear-gradient(
+      90deg,
+      hsl(224 18% 28%) 0%,
+      hsl(222 18% 38%) 55%,
+      hsl(218 22% 50%) 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider[data-variant="shimmer"] {
+    --rs-fill: linear-gradient(
+      90deg,
+      hsl(222 20% 22%) 0%,
+      hsl(220 22% 32%) 55%,
+      hsl(218 24% 42%) 100%
+    );
+  }
+
+  .thesa-range-slider[data-variant="prism"] {
+    --rs-glow: hsl(196 82% 62% / 0.48);
+    --rs-ring: hsl(186 78% 64% / 0.78);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider[data-variant="prism"] {
+    --rs-glow: hsl(194 78% 46% / 0.22);
+    --rs-ring: hsl(190 76% 42% / 0.56);
+  }
+
+  .thesa-range-slider[data-invalid="true"] {
+    --rs-glow: color-mix(in srgb, var(--rs-error) 46%, transparent);
+    --rs-ring: color-mix(in srgb, var(--rs-error) 76%, transparent);
+  }
+
+  .thesa-range-slider__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .thesa-range-slider__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--rs-fg);
+    user-select: none;
+  }
+
+  .thesa-range-slider__readout {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    color: var(--rs-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__readout {
+    background: hsl(220 18% 94%);
+    box-shadow: inset 0 0 0 1px hsl(220 16% 86%);
+  }
+
+  .thesa-range-slider__stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 34px;
+    padding-inline: 12px;
+  }
+
+  .thesa-range-slider__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-range-slider__rail {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+  }
+
+  .thesa-range-slider__track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 12px;
+    padding: 2px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-well);
+    border: 1px solid var(--rs-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__track {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.06);
+  }
+
+  .thesa-range-slider__groove {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    overflow: hidden;
+  }
+
+  /* Inverse-translate GPU clip pair keeps prism gradient and shimmer 1:1 unstretched */
+  .thesa-range-slider__fill-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    overflow: hidden;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-range-slider__fill-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    transform: translate3d(100%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-range-slider__fill-base {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-fill);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.28),
+      inset 0 -1px 0 hsl(220 24% 2% / 0.25);
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__fill-base {
+    background: var(--rs-error);
+  }
+
+  /* Seamless 200%-wide drifting prism spectrum inside filled track */
+  .thesa-range-slider__gradient-flow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    will-change: transform;
+    background: linear-gradient(
+      90deg,
+      hsl(228 74% 58%) 0%,
+      hsl(186 72% 48%) 16%,
+      var(--success, hsl(152 56% 46%)) 30%,
+      var(--gold, hsl(38 72% 60%)) 42%,
+      hsl(228 74% 58%) 50%,
+      hsl(186 72% 48%) 66%,
+      var(--success, hsl(152 56% 46%)) 80%,
+      var(--gold, hsl(38 72% 60%)) 92%,
+      hsl(228 74% 58%) 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      hsl(226 78% 52%) 0%,
+      hsl(190 78% 42%) 16%,
+      hsl(154 64% 38%) 30%,
+      hsl(36 86% 46%) 42%,
+      hsl(226 78% 52%) 50%,
+      hsl(190 78% 42%) 66%,
+      hsl(154 64% 38%) 80%,
+      hsl(36 86% 46%) 92%,
+      hsl(226 78% 52%) 100%
+    );
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__gradient-flow {
+    display: none;
+  }
+
+  /* Angled luminous shimmer sweep */
+  .thesa-range-slider__shine {
+    position: absolute;
+    top: -45%;
+    bottom: -45%;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--rs-shine) 44%, transparent) 34%,
+      var(--rs-shine) 50%,
+      color-mix(in srgb, var(--rs-shine) 44%, transparent) 66%,
+      transparent 100%
+    );
+    transform: translate3d(-130%, 0, 0);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__shine {
+    display: none;
+  }
+
+  .thesa-range-slider__thumb-pos {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    margin-left: -11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  .thesa-range-slider__thumb-halo {
+    position: absolute;
+    inset: -5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      var(--rs-glow) 0%,
+      color-mix(in srgb, var(--rs-glow) 45%, transparent) 48%,
+      transparent 74%
+    );
+    opacity: 0;
+    transform: scale(0.75);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__thumb-halo {
+    background: radial-gradient(
+      circle,
+      var(--rs-glow) 0%,
+      color-mix(in srgb, var(--rs-glow) 40%, transparent) 52%,
+      transparent 74%
+    );
+  }
+
+  .thesa-range-slider__thumb-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow: inset 0 0 0 1.5px var(--rs-ring);
+    opacity: 0;
+    transform: scale(0.85);
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .thesa-range-slider__thumb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-card);
+    border: 2px solid var(--rs-fg);
+    box-shadow:
+      var(--shadow-sm, none),
+      inset 0 1px 0 hsl(0 0% 100% / 0.25),
+      0 0 10px -2px color-mix(in srgb, var(--rs-glow) 55%, transparent);
+    will-change: transform;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, ease-out),
+      border-color var(--motion-press, 75ms) var(--ease-out, ease-out),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__thumb {
+    background: hsl(0 0% 100%);
+    border-color: hsl(222 22% 18%);
+    box-shadow:
+      0 1px 4px hsl(220 22% 18% / 0.14),
+      0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  .thesa-range-slider__thumb-core {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-fg);
+    box-shadow: 0 0 6px var(--rs-glow);
+    transition:
+      transform var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      background-color var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__thumb-core {
+    background: hsl(222 22% 18%);
+    box-shadow: none;
+  }
+
+  .thesa-range-slider[data-variant="prism"] .thesa-range-slider__thumb-core {
+    background: hsl(186 78% 64%);
+    box-shadow: 0 0 8px hsl(186 82% 64% / 0.85);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider[data-variant="prism"] .thesa-range-slider__thumb-core {
+    background: hsl(192 80% 42%);
+    box-shadow: 0 0 4px hsl(192 80% 42% / 0.45);
+  }
+
+  .thesa-range-slider[data-thumb-active="true"] .thesa-range-slider__thumb {
+    box-shadow:
+      var(--shadow-md, none),
+      0 0 0 3px color-mix(in srgb, var(--rs-glow) 42%, transparent),
+      0 0 16px 1px var(--rs-glow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider[data-thumb-active="true"] .thesa-range-slider__thumb {
+    box-shadow:
+      0 0 0 4px hsl(220 28% 48% / 0.14),
+      0 2px 6px hsl(220 22% 18% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-range-slider[data-variant="prism"][data-thumb-active="true"]
+    .thesa-range-slider__thumb {
+    box-shadow:
+      0 0 0 4px hsl(194 78% 46% / 0.18),
+      0 2px 6px hsl(220 22% 18% / 0.14);
+  }
+
+  .thesa-range-slider[data-dragging="true"] .thesa-range-slider__thumb-core {
+    transform: scale(1.25);
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__thumb {
+    border-color: var(--rs-error);
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__thumb-core {
+    background: var(--rs-error);
+  }
+
+  .thesa-range-slider__rail:has(.thesa-range-slider__input:focus-visible)
+    .thesa-range-slider__thumb {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 3px;
+  }
+
+  .thesa-range-slider__caliper-pos {
+    position: absolute;
+    top: -31px;
+    left: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .thesa-range-slider__caliper-center {
+    display: inline-block;
+    transform: translateX(-50%);
+  }
+
+  .thesa-range-slider__caliper {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(6px) scale(0.86);
+    transform-origin: center bottom;
+  }
+
+  .thesa-range-slider__caliper-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 25px;
+    padding: 0 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-fg);
+    color: var(--rs-bg);
+    box-shadow:
+      var(--shadow-md, none),
+      inset 0 1px 0 hsl(0 0% 100% / 0.35),
+      0 0 14px -3px var(--rs-glow);
+    white-space: nowrap;
+    transform-origin: center bottom;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-range-slider__caliper-pill {
+    background: hsl(222 22% 14%);
+    color: hsl(0 0% 100%);
+    box-shadow:
+      0 4px 12px -2px hsl(220 24% 16% / 0.22),
+      0 1px 2px hsl(220 24% 16% / 0.12);
+  }
+
+  .thesa-range-slider__caliper-notch {
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 1px;
+    background: inherit;
+    transform: rotate(45deg);
+    z-index: -1;
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__caliper-pill {
+    background: var(--rs-error);
+    color: hsl(0 0% 100%);
+  }
+
+  .thesa-range-slider__caliper-text {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .thesa-range-slider__input {
+    position: absolute;
+    inset: 0;
+    left: -12px;
+    width: calc(100% + 24px);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 3;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .thesa-range-slider[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-range-slider[data-disabled="true"] .thesa-range-slider__input {
+    cursor: not-allowed;
+  }
+
+  .thesa-range-slider__ticks {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 8px;
+    pointer-events: none;
+  }
+
+  .thesa-range-slider__tick {
+    display: block;
+    width: 3px;
+    height: 3px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--rs-tick);
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      transform var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-range-slider__tick[data-major="true"] {
+    width: 4px;
+    height: 4px;
+  }
+
+  .thesa-range-slider__tick[data-active="true"] {
+    background: var(--rs-fg);
+  }
+
+  .thesa-range-slider[data-invalid="true"] .thesa-range-slider__tick[data-active="true"] {
+    background: var(--rs-error);
+  }
+
+  .thesa-range-slider__message {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+  }
+
+  .thesa-range-slider__hint {
+    color: var(--rs-muted);
+  }
+
+  .thesa-range-slider__error {
+    color: var(--rs-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-range-slider__thumb,
+    .thesa-range-slider__thumb-core,
+    .thesa-range-slider__tick {
+      transition: none;
+    }
+
+    .thesa-range-slider__fill-clip,
+    .thesa-range-slider__fill-inner,
+    .thesa-range-slider__gradient-flow,
+    .thesa-range-slider__shine,
+    .thesa-range-slider__thumb-pos,
+    .thesa-range-slider__thumb,
+    .thesa-range-slider__thumb-halo,
+    .thesa-range-slider__thumb-ring {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-range-slider__thumb,
+  [data-reduced-motion="true"] .thesa-range-slider__thumb-core,
+  [data-reduced-motion="true"] .thesa-range-slider__tick {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-range-slider__fill-clip,
+  [data-reduced-motion="true"] .thesa-range-slider__fill-inner,
+  [data-reduced-motion="true"] .thesa-range-slider__gradient-flow,
+  [data-reduced-motion="true"] .thesa-range-slider__shine,
+  [data-reduced-motion="true"] .thesa-range-slider__thumb-pos,
+  [data-reduced-motion="true"] .thesa-range-slider__thumb,
+  [data-reduced-motion="true"] .thesa-range-slider__thumb-halo,
+  [data-reduced-motion="true"] .thesa-range-slider__thumb-ring {
+    will-change: auto;
+  }
+}

@@ -1,0 +1,317 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-key-cap {
+    --thesa-key-cap-well-radius: var(--radius-4, 10px);
+    --thesa-key-cap-radius: var(--radius-3, 8px);
+    --thesa-key-cap-well-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 10%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --thesa-key-cap-face-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-key-cap-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-key-cap-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-key-cap-lip: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 18%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --thesa-key-cap-min-size: 34px;
+    --thesa-key-cap-depth: 3px;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    user-select: none;
+    border-radius: var(--thesa-key-cap-well-radius);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap {
+    --thesa-key-cap-well-bg: hsl(220 18% 93.5%);
+    --thesa-key-cap-face-bg: hsl(0 0% 100%);
+    --thesa-key-cap-border: hsl(220 16% 84%);
+    --thesa-key-cap-lip: hsl(220 16% 80%);
+  }
+
+  .thesa-key-cap[data-interactive="true"] {
+    cursor: pointer;
+  }
+
+  .thesa-key-cap:focus {
+    outline: none;
+  }
+
+  .thesa-key-cap:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 3px;
+  }
+
+  /* Sizes */
+  .thesa-key-cap[data-size="sm"] {
+    --thesa-key-cap-min-size: 28px;
+    --thesa-key-cap-well-radius: var(--radius-3, 8px);
+    --thesa-key-cap-radius: var(--radius-2, 6px);
+    font-size: var(--text-caption, 0.75rem);
+  }
+
+  .thesa-key-cap[data-size="sm"][data-interactive="true"] {
+    --thesa-key-cap-min-size: 32px;
+  }
+
+  .thesa-key-cap[data-size="md"] {
+    --thesa-key-cap-min-size: 34px;
+    font-size: var(--text-body-s, 0.8125rem);
+  }
+
+  /* Variants */
+  .thesa-key-cap[data-variant="flat"] {
+    --thesa-key-cap-depth: 2px;
+    --thesa-key-cap-well-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-key-cap-face-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-key-cap-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+  }
+
+  .thesa-key-cap[data-variant="tactile"] {
+    --thesa-key-cap-depth: 3px;
+    --thesa-key-cap-well-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 11%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --thesa-key-cap-face-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-key-cap-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-variant="flat"] {
+    --thesa-key-cap-well-bg: hsl(220 18% 94.5%);
+    --thesa-key-cap-face-bg: hsl(0 0% 100%);
+    --thesa-key-cap-border: hsl(220 16% 86%);
+    --thesa-key-cap-lip: hsl(220 16% 82%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-variant="tactile"] {
+    --thesa-key-cap-well-bg: hsl(220 18% 93.5%);
+    --thesa-key-cap-face-bg: hsl(0 0% 100%);
+    --thesa-key-cap-border: hsl(220 16% 84%);
+    --thesa-key-cap-lip: hsl(220 16% 80%);
+  }
+
+  /* Effect layer */
+  .thesa-key-cap__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Chord layout */
+  .thesa-key-cap__chord {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .thesa-key-cap__sep {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--muted-foreground, hsl(220 7% 61%));
+    line-height: 1;
+    padding: 0 2px;
+  }
+
+  /* Recessed mechanical socket housing */
+  .thesa-key-cap__well {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    padding: 1px 1px calc(var(--thesa-key-cap-depth) + 1px) 1px;
+    border-radius: var(--thesa-key-cap-well-radius);
+    background: var(--thesa-key-cap-well-bg);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.45),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+  }
+
+  /* Sculpted mechanical key face */
+  .thesa-key-cap__face {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--thesa-key-cap-min-size);
+    min-height: var(--thesa-key-cap-min-size);
+    padding: 0 var(--space-2, 8px);
+    border: 1px solid var(--thesa-key-cap-border);
+    border-radius: var(--thesa-key-cap-radius);
+    background: var(--thesa-key-cap-face-bg);
+    color: var(--thesa-key-cap-fg);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    overflow: hidden;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-key-cap[data-variant="tactile"] .thesa-key-cap__face {
+    box-shadow:
+      0 3px 0 var(--thesa-key-cap-lip),
+      0 4px 8px color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 10%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent),
+      inset 0 -1px 1px color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 35%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-variant="tactile"] .thesa-key-cap__face {
+    box-shadow:
+      0 3px 0 hsl(220 16% 80%),
+      0 4px 8px -2px hsl(220 20% 20% / 0.10),
+      inset 0 1px 0 hsl(0 0% 100%);
+  }
+
+  .thesa-key-cap[data-variant="flat"] .thesa-key-cap__face {
+    box-shadow:
+      0 2px 0 var(--thesa-key-cap-lip),
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.35),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-variant="flat"] .thesa-key-cap__face {
+    box-shadow:
+      0 2px 0 hsl(220 16% 82%),
+      0 2px 4px -1px hsl(220 20% 20% / 0.08),
+      inset 0 1px 0 hsl(0 0% 100%);
+  }
+
+  .thesa-key-cap[data-interactive="true"]:hover:not([data-pressed="true"]) .thesa-key-cap__face,
+  .thesa-key-cap[data-state="hover"] .thesa-key-cap__face {
+    background: color-mix(
+      in srgb,
+      var(--surface-ghost-hover, hsl(220 14% 96% / 0.095)) 48%,
+      var(--thesa-key-cap-face-bg)
+    );
+    border-color: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 28%,
+      var(--thesa-key-cap-border)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-key-cap[data-interactive="true"]:hover:not([data-pressed="true"])
+    .thesa-key-cap__face,
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-state="hover"] .thesa-key-cap__face {
+    background: hsl(0 0% 100%);
+    border-color: hsl(215 36% 74%);
+  }
+
+  .thesa-key-cap[data-variant="tactile"][data-interactive="true"]:hover:not([data-pressed="true"])
+    .thesa-key-cap__face,
+  .thesa-key-cap[data-variant="tactile"][data-state="hover"] .thesa-key-cap__face {
+    box-shadow:
+      0 2px 0 var(--thesa-key-cap-lip),
+      0 3px 7px color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 10%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 20%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-key-cap[data-variant="tactile"][data-interactive="true"]:hover:not([data-pressed="true"])
+    .thesa-key-cap__face,
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-key-cap[data-variant="tactile"][data-state="hover"]
+    .thesa-key-cap__face {
+    box-shadow:
+      0 2px 0 hsl(220 16% 78%),
+      0 3px 6px -2px hsl(220 20% 20% / 0.10),
+      inset 0 1px 0 hsl(0 0% 100%);
+  }
+
+  .thesa-key-cap[data-pressed="true"] .thesa-key-cap__face {
+    background: var(--foreground, hsl(220 10% 94%));
+    color: var(--background, hsl(220 8% 6.5%));
+    border-color: var(--foreground, hsl(220 10% 94%));
+    box-shadow:
+      0 0 0 var(--thesa-key-cap-lip),
+      inset 0 1px 0 hsl(0 0% 100% / 0.26),
+      inset 0 2px 6px color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 18%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap[data-pressed="true"] .thesa-key-cap__face {
+    background: hsl(222 18% 12%);
+    color: hsl(0 0% 100%);
+    border-color: hsl(222 18% 12%);
+    box-shadow:
+      0 0 0 hsl(220 16% 80%),
+      inset 0 1px 0 hsl(0 0% 100% / 0.22),
+      inset 0 2px 5px hsl(220 24% 4% / 0.3);
+  }
+
+  /* Subtle top-edge actuation sheen */
+  .thesa-key-cap__sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 24%,
+      color-mix(in srgb, var(--background, hsl(220 8% 6.5%)) 28%, transparent) 50%,
+      transparent 76%
+    );
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-key-cap__sheen {
+    background: linear-gradient(
+      105deg,
+      transparent 24%,
+      hsl(0 0% 100% / 0.34) 50%,
+      transparent 76%
+    );
+  }
+
+  .thesa-key-cap__glyph {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-key-cap__face {
+      transition: none;
+    }
+
+    .thesa-key-cap__sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-key-cap__face {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-key-cap__sheen {
+    display: none;
+  }
+}

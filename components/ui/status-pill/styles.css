@@ -1,0 +1,384 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-status-pill {
+    --thesa-status-pill-radius: var(--thesa-btn-radius, 9999px);
+    --thesa-status-pill-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-status-pill-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-status-pill-accent: var(--muted-foreground, hsl(220 7% 61%));
+    --thesa-status-pill-shimmer: hsl(0 0% 100% / 0.24);
+    --thesa-status-pill-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 var(--space-4, 12px);
+    border: 0;
+    border-radius: var(--thesa-status-pill-radius);
+    background: var(--thesa-status-pill-bg);
+    color: var(--thesa-status-pill-fg);
+    box-shadow: var(--thesa-status-pill-shadow);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: -0.005em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill {
+    --thesa-status-pill-shimmer: hsl(216 56% 54% / 0.22);
+    --thesa-status-pill-shadow: var(--shadow-sm);
+  }
+
+  .thesa-status-pill[data-dismissible="true"] {
+    min-height: 32px;
+    padding-right: 6px;
+  }
+
+  /* Semantic soft tonal fills — zero harsh borders */
+  .thesa-status-pill[data-variant="neutral"] {
+    --thesa-status-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-status-pill-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-status-pill-accent: var(--muted-foreground, hsl(220 7% 61%));
+  }
+
+  .thesa-status-pill[data-variant="live"] {
+    --thesa-status-pill-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-status-pill-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-status-pill-accent: var(--success-text, hsl(152 68% 70%));
+    --thesa-status-pill-shadow:
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.35), inset 0 1px 0 hsl(220 16% 100% / 0.07)),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.085));
+  }
+
+  .thesa-status-pill[data-variant="processing"] {
+    --thesa-status-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 10%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-status-pill-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-status-pill-accent: var(--foreground, hsl(220 10% 94%));
+    --thesa-status-pill-shimmer: hsl(0 0% 100% / 0.34);
+    --thesa-status-pill-shadow:
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.35), inset 0 1px 0 hsl(220 16% 100% / 0.07)),
+      0 0 0 1px var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="neutral"] {
+    --pill-accent: hsl(220 14% 46%);
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: hsl(222 18% 18%);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.04),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="live"] {
+    --pill-accent: var(--success, hsl(152 60% 36%));
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: hsl(154 60% 22%);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(152 40% 24% / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="processing"] {
+    --pill-accent: hsl(218 54% 46%);
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: hsl(220 34% 22%);
+    --thesa-status-pill-shimmer: hsl(216 64% 56% / 0.24);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(220 28% 24% / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  .thesa-status-pill[data-variant="success"] {
+    --thesa-status-pill-bg: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 14%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-status-pill-fg: var(--success-text, hsl(152 68% 70%));
+    --thesa-status-pill-accent: var(--success-text, hsl(152 68% 70%));
+    --thesa-status-pill-shimmer: color-mix(
+      in srgb,
+      var(--success-text, hsl(152 68% 70%)) 34%,
+      hsl(0 0% 100% / 0.28)
+    );
+  }
+
+  .thesa-status-pill[data-variant="warning"] {
+    --thesa-status-pill-bg: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 15%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-status-pill-fg: var(--gold, hsl(38 72% 60%));
+    --thesa-status-pill-accent: var(--gold, hsl(38 72% 60%));
+    --thesa-status-pill-shimmer: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 36%,
+      hsl(0 0% 100% / 0.26)
+    );
+  }
+
+  .thesa-status-pill[data-variant="destructive"] {
+    --thesa-status-pill-bg: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 14%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-status-pill-fg: var(--destructive-text, hsl(0 84% 76%));
+    --thesa-status-pill-accent: var(--destructive-text, hsl(0 84% 76%));
+    --thesa-status-pill-shimmer: color-mix(
+      in srgb,
+      var(--destructive-text, hsl(0 84% 76%)) 34%,
+      hsl(0 0% 100% / 0.24)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="success"] {
+    --pill-accent: var(--success, hsl(152 60% 36%));
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: var(--success-text, hsl(152 64% 28%));
+    --thesa-status-pill-shimmer: color-mix(in srgb, var(--pill-accent) 22%, transparent);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(152 40% 24% / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="warning"] {
+    --pill-accent: var(--gold, hsl(36 82% 40%));
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: hsl(34 84% 28%);
+    --thesa-status-pill-shimmer: color-mix(in srgb, var(--pill-accent) 24%, transparent);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(36 48% 28% / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill[data-variant="destructive"] {
+    --pill-accent: var(--destructive, hsl(0 72% 50%));
+    --thesa-status-pill-accent: var(--pill-accent);
+    --thesa-status-pill-bg: color-mix(in srgb, var(--pill-accent) 9%, hsl(0 0% 100%));
+    --thesa-status-pill-fg: var(--destructive-text, hsl(0 72% 40%));
+    --thesa-status-pill-shimmer: color-mix(in srgb, var(--pill-accent) 22%, transparent);
+    --thesa-status-pill-shadow:
+      0 1px 2px hsl(0 44% 28% / 0.05),
+      inset 0 0 0 1px color-mix(in srgb, var(--pill-accent) 22%, transparent);
+  }
+
+  /* Effect layer */
+  .thesa-status-pill__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Clipped continuous horizontal luminous shimmer sweep for processing state */
+  .thesa-status-pill__shimmer-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-status-pill__shimmer {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 44%;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--thesa-status-pill-shimmer) 42%, transparent) 34%,
+      var(--thesa-status-pill-shimmer) 50%,
+      color-mix(in srgb, var(--thesa-status-pill-shimmer) 42%, transparent) 66%,
+      transparent 100%
+    );
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill__shimmer {
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--thesa-status-pill-shimmer) 52%, transparent) 30%,
+      hsl(0 0% 100% / 0.72) 50%,
+      color-mix(in srgb, var(--thesa-status-pill-shimmer) 52%, transparent) 70%,
+      transparent 100%
+    );
+  }
+
+  /* Foreground inner layout */
+  .thesa-status-pill__inner {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Concentric inner index chip */
+  .thesa-status-pill__index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    margin-left: -4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    color: currentColor;
+    opacity: 0.85;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thesa-status-pill__indicator {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    overflow: visible;
+    transform-origin: center;
+  }
+
+  .thesa-status-pill__dot {
+    fill: var(--thesa-status-pill-accent);
+  }
+
+  .thesa-status-pill__dot--live {
+    transform-origin: 7px 7px;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--thesa-status-pill-accent) 70%, transparent));
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-pill__dot--live {
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--thesa-status-pill-accent) 48%, transparent));
+  }
+
+  .thesa-status-pill__stroke {
+    stroke: var(--thesa-status-pill-accent);
+  }
+
+  .thesa-status-pill__live-ring {
+    stroke: var(--thesa-status-pill-accent);
+    transform-origin: 7px 7px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-status-pill__proc-track {
+    stroke: color-mix(in srgb, var(--thesa-status-pill-accent) 22%, transparent);
+  }
+
+  .thesa-status-pill__proc-rotor {
+    transform-origin: 7px 7px;
+    will-change: transform;
+  }
+
+  .thesa-status-pill__label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Dismiss trigger with >= 32px touch hit target */
+  .thesa-status-pill__dismiss {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: currentColor;
+    opacity: 0.72;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-status-pill__dismiss::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .thesa-status-pill__dismiss:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    opacity: 1;
+  }
+
+  .thesa-status-pill__dismiss:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 1px;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-status-pill,
+    .thesa-status-pill__dismiss {
+      transition: none;
+    }
+
+    .thesa-status-pill__shimmer {
+      display: none;
+    }
+
+    .thesa-status-pill__dot--live,
+    .thesa-status-pill__live-ring,
+    .thesa-status-pill__proc-rotor {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-status-pill,
+  [data-reduced-motion="true"] .thesa-status-pill__dismiss {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-status-pill__shimmer {
+    display: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-status-pill__dot--live,
+  [data-reduced-motion="true"] .thesa-status-pill__live-ring,
+  [data-reduced-motion="true"] .thesa-status-pill__proc-rotor {
+    will-change: auto;
+  }
+}

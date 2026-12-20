@@ -1,0 +1,307 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-status-banner {
+    --sb-accent: var(--foreground, hsl(220 10% 94%));
+    --sb-accent-text: var(--foreground, hsl(220 10% 94%));
+    --sb-surface: color-mix(
+      in srgb,
+      var(--sb-accent) 4.5%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --sb-border: color-mix(
+      in srgb,
+      var(--sb-accent) 16%,
+      var(--shell-border, hsl(220 14% 96% / 0.085))
+    );
+    --sb-medallion-bg: color-mix(
+      in srgb,
+      var(--sb-accent) 12%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --sb-halo: color-mix(in srgb, var(--sb-accent) 26%, transparent);
+    --sb-shimmer-soft: color-mix(in srgb, var(--sb-accent) 6%, transparent);
+    --sb-shimmer: color-mix(in srgb, var(--sb-accent) 14%, hsl(0 0% 100% / 0.08));
+    --sb-fg: var(--foreground, hsl(220 10% 94%));
+    --sb-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --sb-radius: var(--radius-5, 12px);
+
+    position: relative;
+    width: 100%;
+    border-radius: var(--sb-radius);
+    background: var(--sb-surface);
+    border: 1px solid var(--sb-border);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    color: var(--sb-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    overflow: hidden;
+    transition:
+      background var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-status-banner:hover {
+    border-color: color-mix(
+      in srgb,
+      var(--sb-accent) 28%,
+      var(--shell-border, hsl(220 14% 96% / 0.085))
+    );
+  }
+
+  .thesa-status-banner[data-variant="success"] {
+    --sb-accent: var(--success, hsl(152 56% 46%));
+    --sb-accent-text: var(--success-text, hsl(152 68% 70%));
+    --sb-surface: color-mix(in srgb, var(--sb-accent) 8%, var(--card, hsl(220 7% 10.5%)));
+    --sb-border: color-mix(in srgb, var(--sb-accent) 24%, var(--shell-border, hsl(220 14% 96% / 0.085)));
+    --sb-medallion-bg: color-mix(in srgb, var(--sb-accent) 16%, var(--card, hsl(220 7% 10.5%)));
+    --sb-halo: color-mix(in srgb, var(--sb-accent) 34%, transparent);
+    --sb-shimmer-soft: color-mix(in srgb, var(--sb-accent) 9%, transparent);
+    --sb-shimmer: color-mix(in srgb, var(--sb-accent) 20%, hsl(0 0% 100% / 0.1));
+  }
+
+  .thesa-status-banner[data-variant="warning"] {
+    --sb-accent: var(--gold, hsl(38 72% 60%));
+    --sb-accent-text: var(--gold, hsl(38 72% 60%));
+    --sb-surface: color-mix(in srgb, var(--sb-accent) 8%, var(--card, hsl(220 7% 10.5%)));
+    --sb-border: color-mix(in srgb, var(--sb-accent) 26%, var(--shell-border, hsl(220 14% 96% / 0.085)));
+    --sb-medallion-bg: color-mix(in srgb, var(--sb-accent) 16%, var(--card, hsl(220 7% 10.5%)));
+    --sb-halo: color-mix(in srgb, var(--sb-accent) 34%, transparent);
+    --sb-shimmer-soft: color-mix(in srgb, var(--sb-accent) 9%, transparent);
+    --sb-shimmer: color-mix(in srgb, var(--sb-accent) 20%, hsl(0 0% 100% / 0.1));
+  }
+
+  .thesa-status-banner[data-variant="destructive"] {
+    --sb-accent: var(--destructive, hsl(0 72% 58%));
+    --sb-accent-text: var(--destructive-text, hsl(0 84% 76%));
+    --sb-surface: color-mix(in srgb, var(--sb-accent) 8%, var(--card, hsl(220 7% 10.5%)));
+    --sb-border: color-mix(in srgb, var(--sb-accent) 26%, var(--shell-border, hsl(220 14% 96% / 0.085)));
+    --sb-medallion-bg: color-mix(in srgb, var(--sb-accent) 16%, var(--card, hsl(220 7% 10.5%)));
+    --sb-halo: color-mix(in srgb, var(--sb-accent) 34%, transparent);
+    --sb-shimmer-soft: color-mix(in srgb, var(--sb-accent) 9%, transparent);
+    --sb-shimmer: color-mix(in srgb, var(--sb-accent) 20%, hsl(0 0% 100% / 0.1));
+  }
+
+  /* Light Mode: airy pastel-tinted white surfaces, whisper-soft shadow, pearlescent shimmer */
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner {
+    --sb-surface: color-mix(in srgb, var(--sb-accent) 3%, hsl(0 0% 100%));
+    --sb-border: hsl(220 18% 18% / 0.085);
+    --sb-medallion-bg: hsl(220 18% 95%);
+    --sb-halo: hsl(220 20% 62% / 0.22);
+    --sb-shimmer-soft: hsl(220 22% 84% / 0.28);
+    --sb-shimmer: hsl(0 0% 100% / 0.9);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner:hover {
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner[data-variant="success"],
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner[data-variant="warning"],
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner[data-variant="destructive"] {
+    --sb-surface: color-mix(in srgb, var(--sb-accent) 6%, hsl(0 0% 100%));
+    --sb-border: color-mix(in srgb, var(--sb-accent) 22%, hsl(220 18% 18% / 0.06));
+    --sb-medallion-bg: color-mix(in srgb, var(--sb-accent) 13%, hsl(0 0% 100%));
+    --sb-halo: color-mix(in srgb, var(--sb-accent) 30%, transparent);
+    --sb-shimmer-soft: color-mix(in srgb, var(--sb-accent) 13%, transparent);
+    --sb-shimmer: color-mix(in srgb, var(--sb-accent) 18%, hsl(0 0% 100% / 0.88));
+  }
+
+  .thesa-status-banner__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Borderless full-surface diagonal translucent glass shimmer sweep */
+  .thesa-status-banner__shimmer {
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 48%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      transparent 24%,
+      var(--sb-shimmer-soft) 40%,
+      var(--sb-shimmer) 50%,
+      var(--sb-shimmer-soft) 60%,
+      transparent 76%,
+      transparent 100%
+    );
+    will-change: transform, opacity;
+  }
+
+  .thesa-status-banner__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .thesa-status-banner__medallion-wrap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Soft radial breathing halo behind the circular medallion */
+  .thesa-status-banner__medallion-halo {
+    position: absolute;
+    inset: -7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      var(--sb-halo) 0%,
+      transparent 72%
+    );
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+    will-change: transform, opacity;
+  }
+
+  .thesa-status-banner__medallion {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sb-medallion-bg);
+    color: var(--sb-accent-text);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    display: inline-grid;
+    place-items: center;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner__medallion {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sb-accent) 20%, hsl(220 18% 18% / 0.06));
+  }
+
+  .thesa-status-banner__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-status-banner__heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .thesa-status-banner__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    color: var(--sb-fg);
+  }
+
+  .thesa-status-banner__code {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    color: var(--sb-accent-text);
+    line-height: 1.4;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-status-banner__code {
+    background: color-mix(in srgb, var(--sb-accent) 10%, hsl(0 0% 100% / 0.7));
+  }
+
+  .thesa-status-banner__description {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--sb-muted);
+  }
+
+  .thesa-status-banner__action {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .thesa-status-banner__dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--sb-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-status-banner__dismiss:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--sb-fg);
+  }
+
+  .thesa-status-banner__dismiss:focus-visible {
+    outline: 2px solid var(--sb-fg);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-status-banner,
+    .thesa-status-banner__dismiss {
+      transition: none;
+    }
+
+    .thesa-status-banner__shimmer,
+    .thesa-status-banner__medallion-halo {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-status-banner,
+  [data-reduced-motion="true"] .thesa-status-banner__dismiss {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-status-banner__shimmer,
+  [data-reduced-motion="true"] .thesa-status-banner__medallion-halo {
+    will-change: auto;
+  }
+}

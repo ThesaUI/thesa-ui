@@ -2,14 +2,14 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Glyph Mechanism. The effect lives outside the host and uses the foreground token. */
+  /* Glyph Mechanism. Calibrated 14px bleed for precision 3D escapement dial and vernier ratchet. */
 
   .thesa-glyph-mechanism {
-    --glyph-mechanism-bleed: 24px;
+    --glyph-mechanism-bleed: 14px;
     position: absolute;
     inset: calc(var(--glyph-mechanism-bleed) * -1);
     display: block;
-    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -27,23 +27,24 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: a dashed gear ring; solid when on. */
+  /* Clean interior specular fallback for no WebGL, lost context, and reduced motion. Zero dashed borders. */
   .thesa-glyph-mechanism__fallback {
     position: absolute;
     inset: var(--glyph-mechanism-bleed);
-    border-radius: inherit;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      85% 85% at 32% 20%,
+      color-mix(in srgb, var(--foreground) 10%, transparent),
+      transparent 72%
+    );
   }
 
-  .thesa-glyph-mechanism__fallback::after {
-    content: "";
-    position: absolute;
-    inset: -8px;
-    border: 3px dashed color-mix(in srgb, var(--foreground) 45%, transparent);
-    border-radius: inherit;
-  }
-
-  .thesa-glyph-mechanism[data-state="on"] .thesa-glyph-mechanism__fallback::after {
-    border-style: solid;
+  .thesa-glyph-mechanism[data-state="on"] .thesa-glyph-mechanism__fallback {
+    background: radial-gradient(
+      95% 95% at 35% 20%,
+      color-mix(in srgb, var(--foreground) 16%, transparent),
+      transparent 76%
+    );
   }
 
   .thesa-glyph-mechanism[data-disabled] .thesa-glyph-mechanism__fallback {
@@ -52,5 +53,25 @@
 
   .thesa-glyph-mechanism[data-status="ready"] .thesa-glyph-mechanism__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-glyph-mechanism[data-status="ready"] .thesa-glyph-mechanism__canvas {
+    opacity: 0.88;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-glyph-mechanism__fallback {
+    background: radial-gradient(
+      85% 85% at 32% 20%,
+      color-mix(in srgb, var(--foreground) 6%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-glyph-mechanism[data-state="on"] .thesa-glyph-mechanism__fallback {
+    background: radial-gradient(
+      95% 95% at 35% 20%,
+      color-mix(in srgb, var(--foreground) 10%, transparent),
+      transparent 76%
+    );
   }
 }

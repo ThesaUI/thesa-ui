@@ -1,0 +1,336 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-tag-field {
+    --tag-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tag-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tag-elevated: var(--card, hsl(220 7% 10.5%));
+    --tag-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --tag-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 34%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --tag-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 46%, transparent);
+    --tag-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --tag-ring-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+    --tag-chip-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 10%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --tag-chip-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --tag-fg: var(--foreground, hsl(220 10% 94%));
+    --tag-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --tag-error: var(--destructive, hsl(0 72% 58%));
+    --tag-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --tag-gold: var(--gold, hsl(38 72% 60%));
+    --tag-radius: var(--radius-4, 10px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--tag-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field {
+    --tag-well: hsl(220 18% 94.5%);
+    --tag-well-hover: hsl(220 18% 96.5%);
+    --tag-elevated: hsl(0 0% 100%);
+    --tag-border: hsl(220 16% 86%);
+    --tag-border-focus: hsl(222 22% 18% / 0.3);
+    --tag-ring-core: hsl(222 22% 18% / 0.3);
+    --tag-ring-aura: hsl(220 26% 48% / 0.14);
+    --tag-ring-glow: hsl(220 22% 18% / 0.05);
+    --tag-chip-bg: hsl(0 0% 100%);
+    --tag-chip-border: hsl(220 16% 84%);
+  }
+
+  .thesa-tag-field__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-tag-field__label {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--tag-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tag-field[data-focused="true"] .thesa-tag-field__label {
+    color: var(--tag-fg);
+  }
+
+  .thesa-tag-field__counter {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--tag-muted);
+  }
+
+  .thesa-tag-field[data-at-max="true"] .thesa-tag-field__counter {
+    color: var(--tag-gold);
+  }
+
+  .thesa-tag-field__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    background: var(--tag-well);
+    border: 1px solid var(--tag-border);
+    border-radius: var(--tag-radius);
+    box-shadow: var(--shadow-inset);
+    cursor: text;
+    overflow: visible;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__control {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-tag-field[data-disabled="false"]:hover .thesa-tag-field__control {
+    background: var(--tag-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field[data-disabled="false"]:hover .thesa-tag-field__control {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-tag-field[data-focused="true"] .thesa-tag-field__control,
+  .thesa-tag-field[data-focused="true"]:hover .thesa-tag-field__control {
+    background: var(--tag-elevated);
+    border-color: var(--tag-border-focus);
+    box-shadow:
+      var(--shadow-sm),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field[data-focused="true"] .thesa-tag-field__control,
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field[data-focused="true"]:hover .thesa-tag-field__control {
+    background: var(--tag-elevated);
+    border-color: hsl(222 22% 18% / 0.24);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-tag-field[data-disabled="true"] .thesa-tag-field__control {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-tag-field__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--tag-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 1.5px var(--tag-ring-core),
+      0 0 0 4.5px var(--tag-ring-aura),
+      0 0 20px -3px var(--tag-ring-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.2);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__ring {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.28),
+      0 0 0 3.5px hsl(220 26% 48% / 0.14),
+      0 2px 6px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-tag-field__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-tag-field__tokens {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .thesa-tag-field__chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 7px 0 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--tag-chip-bg);
+    border: 1px solid var(--tag-chip-border);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    color: var(--tag-fg);
+    user-select: none;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tag-field__chip[data-armed="true"] {
+    background: color-mix(in srgb, var(--tag-error) 16%, var(--tag-elevated));
+    border-color: color-mix(in srgb, var(--tag-error) 65%, transparent);
+    color: var(--tag-error-text);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__chip[data-armed="true"] {
+    background: hsl(0 82% 96%);
+    border-color: hsl(0 72% 58%);
+    color: var(--tag-error-text);
+  }
+
+  .thesa-tag-field__chip[data-duplicate="true"] {
+    background: color-mix(in srgb, var(--tag-gold) 18%, var(--tag-elevated));
+    border-color: color-mix(in srgb, var(--tag-gold) 68%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__chip[data-duplicate="true"] {
+    background: var(--gold-soft, hsl(40 68% 93%));
+    border-color: hsl(36 78% 48%);
+  }
+
+  .thesa-tag-field__chip-sheen-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-tag-field__chip-sheen {
+    position: absolute;
+    inset: -2px 0;
+    width: 55%;
+    background: linear-gradient(
+      115deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.45) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__chip-sheen {
+    background: linear-gradient(
+      115deg,
+      transparent 0%,
+      hsl(220 46% 62% / 0.22) 45%,
+      hsl(0 0% 100% / 0.85) 55%,
+      transparent 100%
+    );
+  }
+
+  .thesa-tag-field__chip-text {
+    position: relative;
+    z-index: 1;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-tag-field__chip-remove {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: var(--tag-muted);
+    cursor: pointer;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tag-field__chip-remove:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--tag-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tag-field__chip-remove:hover {
+    background: hsl(220 18% 92%);
+    color: var(--tag-fg);
+  }
+
+  .thesa-tag-field__input {
+    flex: 1 1 88px;
+    min-width: 72px;
+    height: 26px;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--tag-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+  }
+
+  .thesa-tag-field__input::placeholder {
+    color: var(--tag-muted);
+    opacity: 0.78;
+  }
+
+  .thesa-tag-field__input:disabled {
+    cursor: not-allowed;
+  }
+
+  .thesa-tag-field__hint {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+    color: var(--tag-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-tag-field__control,
+    .thesa-tag-field__label,
+    .thesa-tag-field__chip,
+    .thesa-tag-field__chip-remove {
+      transition: none;
+    }
+  }
+}

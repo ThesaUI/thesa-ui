@@ -2,133 +2,135 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Link. Colors follow the text color. Anime.js plays the transitions; every resting look is declared here. */
+  /* Link. Sculpted Tactile Luminous Monochrome — Dark Graphite + Light Porcelain.
+     Inline and standalone highlight pill with silky diagonal sheen sweep, directional spring icon,
+     and tactile press. Zero horizontal underline bar and zero double borders. */
 
   .thesa-link {
+    --link-fg: var(--foreground, hsl(220 10% 94%));
+    --link-inline-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 7%, transparent);
+    --link-inline-bg-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 13%, transparent);
+    --link-inline-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 11%, transparent);
+    --link-inline-ring-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+    --link-pill-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 5.5%, var(--card, hsl(220 7% 10.5%)));
+    --link-pill-bg-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 11%, var(--card, hsl(220 7% 10.5%)));
+    --link-pill-shadow:
+      0 1px 2px hsl(220 20% 2% / 0.4),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.095));
+    --link-pill-shadow-hover:
+      0 6px 18px -6px hsl(220 24% 2% / 0.55),
+      0 0 0 1px var(--shell-border-strong, hsl(220 14% 96% / 0.19));
+    --link-sheen: linear-gradient(
+      112deg,
+      transparent 18%,
+      hsl(0 0% 100% / 0.22) 50%,
+      transparent 82%
+    );
+
     position: relative;
     isolation: isolate;
-    display: inline-block;
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-weight: var(--thesa-ui-weight);
+    display: inline-flex;
+    align-items: baseline;
+    vertical-align: baseline;
+    border: 0;
+    color: var(--link-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
     text-decoration: none;
-    border-radius: var(--radius-1);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-link[data-variant="inline"] {
+    padding: 0.08em 0.46em;
+    margin-inline: 0.04em;
+    border-radius: var(--radius-2, 6px);
+    background: var(--link-inline-bg);
+    box-shadow: 0 0 0 1px var(--link-inline-ring);
+  }
+
+  .thesa-link[data-variant="inline"][data-hover] {
+    background: var(--link-inline-bg-hover);
+    box-shadow: 0 0 0 1px var(--link-inline-ring-hover);
   }
 
   .thesa-link[data-variant="standalone"] {
     box-sizing: border-box;
-    min-height: 32px;
-    padding-block: var(--space-2);
+    align-items: center;
+    min-height: 36px;
+    padding: var(--space-2, 8px) var(--space-4, 14px);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--link-pill-bg);
+    box-shadow: var(--link-pill-shadow);
+  }
+
+  .thesa-link[data-variant="standalone"][data-hover] {
+    background: var(--link-pill-bg-hover);
+    box-shadow: var(--link-pill-shadow-hover);
+  }
+
+  .thesa-link:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .thesa-link:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 4px;
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
   }
 
   .thesa-link__effect {
     position: absolute;
     inset: 0;
     z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .thesa-link__sheen-clip {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-link__sheen {
+    position: absolute;
+    inset: -20% -35%;
+    background: var(--link-sheen);
+    opacity: 0;
+    transform: translateX(-115%);
     pointer-events: none;
   }
 
   .thesa-link__content {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-  }
-
-  .thesa-link__track {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    height: 2px;
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  .thesa-link[data-variant="standalone"] .thesa-link__track {
-    bottom: 3px;
-  }
-
-  /* Inline links keep a faint underline, so they never rely on color alone. */
-  .thesa-link[data-variant="inline"] .thesa-link__track {
-    background: color-mix(in srgb, currentColor 30%, transparent);
-  }
-
-  .thesa-link__press,
-  .thesa-link__line,
-  .thesa-link__clip,
-  .thesa-link__glint,
-  .thesa-link__dash {
-    position: absolute;
-    inset: 0;
-  }
-
-  .thesa-link__press {
-    transform-origin: right;
-  }
-
-  .thesa-link__line {
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-
-  .thesa-link[data-direction="back"] .thesa-link__press {
-    transform-origin: left;
-  }
-
-  .thesa-link[data-direction="back"] .thesa-link__line {
-    transform-origin: right;
-  }
-
-  .thesa-link[data-hover] .thesa-link__line {
-    transform: scaleX(1);
-  }
-
-  .thesa-link__clip {
-    top: -1px;
-    bottom: -1px;
-    overflow: hidden;
-  }
-
-  .thesa-link__glint {
-    background: linear-gradient(90deg, transparent 60%, var(--gold));
-    opacity: 0;
-  }
-
-  .thesa-link[data-direction="back"] .thesa-link__glint {
-    background: linear-gradient(270deg, transparent 60%, var(--gold));
-  }
-
-  /* The piece of trace that travels on towards the destination. */
-  .thesa-link__dash {
-    left: 60%;
-    background: linear-gradient(90deg, transparent, currentColor);
-    opacity: 0;
-  }
-
-  .thesa-link[data-direction="back"] .thesa-link__dash {
-    left: 0;
-    right: 60%;
-    background: linear-gradient(270deg, transparent, currentColor);
+    gap: 0.35em;
   }
 
   .thesa-link__icon {
-    width: 0.75em;
-    height: 0.75em;
+    width: 0.82em;
+    height: 0.82em;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: 1.65;
     stroke-linecap: round;
     stroke-linejoin: round;
+    opacity: 0.78;
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-link[data-hover] .thesa-link__icon {
+    opacity: 1;
   }
 
   .thesa-link__sr {
@@ -140,11 +142,47 @@
     white-space: nowrap;
   }
 
-  /* Reduced motion: the underline appears at once; pressing and activation thicken it. */
+  /* Crisp Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-link {
+    --link-fg: var(--foreground, hsl(222 18% 12%));
+    --link-inline-bg: hsl(220 20% 93.5%);
+    --link-inline-bg-hover: hsl(220 22% 89.5%);
+    --link-inline-ring: hsl(220 18% 18% / 0.065);
+    --link-inline-ring-hover: hsl(220 18% 18% / 0.13);
+    --link-pill-bg: hsl(0 0% 100%);
+    --link-pill-bg-hover: hsl(220 20% 98%);
+    --link-pill-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.075);
+    --link-pill-shadow-hover:
+      0 6px 16px -4px hsl(220 24% 18% / 0.09),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.13);
+    --link-sheen: linear-gradient(
+      112deg,
+      transparent 18%,
+      hsl(220 30% 45% / 0.14) 50%,
+      transparent 82%
+    );
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .thesa-link[data-pressed] .thesa-link__line,
-    .thesa-link[data-state="active"] .thesa-link__line {
-      top: -2px;
+    .thesa-link,
+    .thesa-link__icon {
+      transition: none;
     }
+
+    .thesa-link__sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-link,
+  [data-reduced-motion="true"] .thesa-link__icon {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-link__sheen {
+    display: none;
   }
 }

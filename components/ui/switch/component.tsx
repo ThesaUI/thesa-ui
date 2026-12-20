@@ -24,6 +24,12 @@ export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   effect?: ReactNode;
 }
 
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
   const style = getComputedStyle(el);
@@ -101,19 +107,14 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
     // An unfinished trip leaves an inline transform, so a reversal starts from where the thumb is.
     const current = running.current.length ? new DOMMatrix(getComputedStyle(thumb).transform).m41 : on ? 0 : travel;
     stop();
-    if (disabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (disabled || reducedMotion()) return;
     const t = motionTokens(host);
-    const duration = on ? t.reveal : t.panel * 2;
-    const lift = on ? -3 : 3;
+    const duration = on ? t.panel * 1.9 : t.panel * 1.5;
     running.current = [
       animate(thumb, {
         translateX: [current, on ? travel : 0],
-        translateY: [
-          { from: 0, to: lift, duration: duration * 0.4 },
-          { to: 0, duration: duration * 0.6 },
-        ],
         scale: [
-          { from: 1, to: on ? 1.08 : 0.9, duration: duration * 0.4 },
+          { from: 1, to: on ? 1.06 : 0.94, duration: duration * 0.4 },
           { to: 1, duration: duration * 0.6 },
         ],
         duration,
@@ -121,9 +122,9 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(function Switch
         onComplete: () => stop(),
       }),
       animate(trail, {
-        scaleX: on ? [0, 1] : [1, 0],
+        translateX: on ? ["-100%", "100%"] : ["100%", "-100%"],
         opacity: [
-          { from: 0, to: 0.7, duration: duration * 0.3 },
+          { from: 0, to: 0.65, duration: duration * 0.3 },
           { to: 0, duration: duration * 0.7 },
         ],
         duration,

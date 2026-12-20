@@ -15,11 +15,75 @@ export interface OrbitToggleView {
   dispose(): void;
 }
 
-const SEGMENTS = 96;
-const TRAIL = 14;
-const TILT = -0.12;
+const TILT = -0.14;
+const COS_TILT = Math.cos(TILT);
+const SIN_TILT = Math.sin(TILT);
 
-/** One switch on the shared stage. Frames are requested only while a trip or a press is running. */
+const VERTEX = /* glsl */ `
+  varying vec2 vPx;
+  void main() {
+    vPx = (modelMatrix * vec4(position, 1.0)).xy;
+    gl_Position = projectionMatrix * viewMatrix * vec4(vPx, position.z, 1.0);
+  }
+`;
+
+const AURORA_ORBIT = /* glsl */ `
+  precision highp float;
+  varying vec2 vPx;
+  uniform vec2 uHalf, uOrbitR;
+  uniform float uPos, uArc, uPress, uPhase, uSatAngle, uBleed, uDisabled, uTone;
+  uniform vec3 uTint;
+
+  float roundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + r;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+  }
+
+  void main() {
+    float radius = min(uHalf.x, uHalf.y);
+    float d = roundBox(vPx, uHalf, radius);
+    float inside = 1.0 - smoothstep(-0.7, 0.5, d);
+    float outside = smoothstep(-0.5, 0.7, d);
+
+    // 1. Subtle interior aurora caustic shifting smoothly with the 3D orb thumb.
+    float travel = max(uHalf.x - uHalf.y, 1.0);
+    float thumbX = mix(-travel, travel, uPos);
+    vec2 rel = (vPx - vec2(thumbX, 0.0)) / max(vec2(uHalf.x * 0.85, uHalf.y * 0.95), vec2(8.0));
+    float radial = exp(-dot(rel, rel) * 1.5);
+    float wave = 0.5 + 0.5 * sin(vPx.x * 0.14 - uPhase * 3.2 + sin(vPx.y * 0.22 + uPhase * 1.6));
+    float interior = inside * (radial * (0.12 + 0.10 * wave + 0.08 * uArc + 0.05 * uPress));
+
+    // 2. Single razor-crisp anti-aliased 3D tilted orbital light arc outside the pill.
+    vec2 ep = vec2(
+      vPx.x * ${COS_TILT.toFixed(6)} + vPx.y * ${SIN_TILT.toFixed(6)},
+      -vPx.x * ${SIN_TILT.toFixed(6)} + vPx.y * ${COS_TILT.toFixed(6)}
+    );
+    vec2 normE = ep / max(uOrbitR, vec2(1.0));
+    float eLen = length(normE);
+    vec2 grad = (ep / max(uOrbitR * uOrbitR, vec2(1.0))) / max(eLen, 0.0001);
+    float distOrbit = abs(eLen - 1.0) / max(length(grad), 0.0001);
+
+    // Directional arc intensity peaking near the micro-satellite and trailing along the active side.
+    float fragAngle = atan(normE.y, normE.x);
+    float diff = mod(uSatAngle - fragAngle + 3.14159265, 6.2831853) - 3.14159265;
+    float headGlow = exp(-diff * diff * 2.2);
+    float arcSweep = 0.22 + 0.78 * headGlow;
+
+    // Subtle 3D depth cue: front lower arc is slightly brighter, back upper arc tucks behind track.
+    float frontCue = mix(0.68, 1.0, smoothstep(0.6, -0.6, normE.y));
+    float stroke = smoothstep(1.25, 0.2, distOrbit) * (0.28 + 0.44 * uPos + 0.22 * uArc) * arcSweep * frontCue;
+    float halo = exp(-distOrbit / 2.6) * (0.06 + 0.14 * headGlow + 0.12 * uArc) * frontCue;
+
+    // Fade strictly to 0 before uBleed so zero clipping ever occurs.
+    float bleedFade = 1.0 - smoothstep(uBleed - 4.0, uBleed - 0.8, max(d, 0.0));
+    float orbitLayer = (stroke + halo) * outside * bleedFade;
+
+    float alpha = clamp(interior + orbitLayer, 0.0, 0.88) * (1.0 - 0.58 * uDisabled) * uTone;
+    gl_FragColor = vec4(uTint, alpha);
+  }
+`;
+
+/** One switch on the shared stage: 3D lit metallic orb + tilted orbital arc & micro-satellite. */
 export function createOrbitToggleView(
   canvas: HTMLCanvasElement,
   timing: { panel: number; reveal: number },
@@ -27,86 +91,105 @@ export function createOrbitToggleView(
 ): OrbitToggleView {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
-  camera.position.z = 100;
+  camera.position.z = 120;
 
-  scene.add(new THREE.AmbientLight(undefined, 1.9));
-  const key = new THREE.DirectionalLight(undefined, 2.2);
-  key.position.set(-1, 1.4, 1.2);
+  scene.add(new THREE.AmbientLight(undefined, 1.7));
+  const key = new THREE.DirectionalLight(undefined, 2.5);
+  key.position.set(-1.1, 1.5, 1.4);
   scene.add(key);
+  const rim = new THREE.DirectionalLight(undefined, 1.15);
+  rim.position.set(1.2, -0.9, 0.9);
+  scene.add(rim);
 
+  const uniforms = {
+    uHalf: { value: new THREE.Vector2(28, 16) },
+    uOrbitR: { value: new THREE.Vector2(35.5, 22.5) },
+    uPos: { value: 0 },
+    uArc: { value: 0 },
+    uPress: { value: 0 },
+    uPhase: { value: 0 },
+    uSatAngle: { value: Math.PI },
+    uBleed: { value: 12 },
+    uDisabled: { value: 0 },
+    uTone: { value: 1 },
+    uTint: { value: new THREE.Vector3() },
+  };
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.ShaderMaterial({
+      vertexShader: VERTEX,
+      fragmentShader: AURORA_ORBIT,
+      uniforms,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  backdrop.position.z = -12;
+  scene.add(backdrop);
+
+  // Real 3D lit metallic orb thumb inside the track.
   const thumb = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 24, 18),
-    new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.15 }),
+    new THREE.SphereGeometry(1, 28, 20),
+    new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.34 }),
   );
   scene.add(thumb);
 
-  const flat = (opacity: number): THREE.MeshBasicMaterial =>
-    new THREE.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false });
-
-  const orbit = new THREE.LineLoop(
-    new THREE.BufferGeometry().setFromPoints(
-      Array.from({ length: SEGMENTS }, (_, i) => {
-        const a = (i / SEGMENTS) * Math.PI * 2;
-        return new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
-      }),
-    ),
-    new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }),
+  // Real 3D lit micro-satellite orbiting along the tilted orbital light arc.
+  const satellite = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 18, 14),
+    new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.4, transparent: true, opacity: 0.95 }),
   );
-  orbit.rotation.z = TILT;
-  scene.add(orbit);
-
-  const dot = new THREE.CircleGeometry(1, 20);
-  const satellite = new THREE.Mesh(dot, flat(1));
-  const halo = new THREE.Mesh(dot, flat(0.18));
-  const trail = Array.from({ length: TRAIL }, () => new THREE.Mesh(dot, flat(0)));
-  scene.add(halo, satellite, ...trail);
+  scene.add(satellite);
 
   let input: OrbitInput = { checked: false, pressed: false, disabled: false };
   let started = false;
   let width = 56;
   let height = 32;
-  // Trip progress 0..1, from the old thumb position to the new one (0 left, 1 right).
   let progress = 1;
   let from = 0;
   let position = 0;
   let press = 0;
+  let tone = 1;
 
   const place = (): void => {
     const goal = input.checked ? 1 : 0;
     const eased = 1 - (1 - progress) ** 3;
     position = from + (goal - from) * eased;
     const arc = progress < 1 ? Math.sin(Math.PI * eased) : 0;
-    const travel = width - height;
-    thumb.position.set(-travel / 2 + travel * position, arc * (input.checked ? 3 : -3), 0);
-    thumb.scale.setScalar((height / 2 - 4) * (1 + arc * (input.checked ? 0.14 : -0.12) - press * 0.1));
+    const travel = Math.max(0, width - height);
+    const thumbRadius = Math.max(4, height / 2 - 4);
 
-    const rx = width / 2 + 12;
-    const ry = height / 2 + 9;
-    orbit.scale.set(rx, ry, 1);
+    // 3D thumb glides across the pill with a subtle kinetic lift on toggle.
+    thumb.position.set(-travel / 2 + travel * position, arc * (input.checked ? 1.4 : -1.4), 6);
+    thumb.scale.setScalar(thumbRadius * (1 + arc * 0.08 - press * 0.1));
 
-    // The satellite rests at the end matching the state; it goes over the top on, under the bottom off.
+    // Tilted orbital ellipse strictly inside the 12px bleed.
+    const rx = width / 2 + 7.2;
+    const ry = height / 2 + 6.2;
+    uniforms.uHalf.value.set(Math.max(1, width / 2), Math.max(1, height / 2));
+    uniforms.uOrbitR.value.set(rx, ry);
+
+    // Satellite orbits over the top when switching on, under the bottom when switching off.
     const side = input.checked ? 1 : -1;
-    const point = (mesh: THREE.Mesh, at: number): void => {
-      const angle = side * Math.PI * (1 - at);
-      const px = Math.cos(angle) * rx;
-      const py = Math.sin(angle) * ry;
-      mesh.position.set(px * Math.cos(TILT) - py * Math.sin(TILT), px * Math.sin(TILT) + py * Math.cos(TILT), 20);
-    };
-    point(satellite, position);
-    point(halo, position);
-    satellite.scale.setScalar(input.checked ? 3.6 : 2.8);
-    halo.scale.setScalar((input.checked ? 7.5 : 5) + arc * 3 + press * 3);
-    halo.visible = !input.disabled;
+    const satAngle = side * Math.PI * (1 - position);
+    const ex = Math.cos(satAngle) * rx;
+    const ey = Math.sin(satAngle) * ry;
+    satellite.position.set(
+      ex * COS_TILT - ey * SIN_TILT,
+      ex * SIN_TILT + ey * COS_TILT,
+      Math.sin(satAngle) < 0 ? 18 : -4,
+    );
+    const satRadius = (input.checked ? 2.5 : 1.9) + arc * 0.65;
+    satellite.scale.setScalar(satRadius);
+    satellite.material.opacity = (input.disabled ? 0.3 : 0.94) * tone;
 
-    trail.forEach((mesh, i) => {
-      const at = position - side * (i + 1) * 0.045;
-      mesh.visible = progress < 1 && at >= 0 && at <= 1;
-      if (!mesh.visible) return;
-      point(mesh, at);
-      mesh.scale.setScalar(3 * (1 - i / (TRAIL + 2)));
-      mesh.material.opacity = 0.7 * (1 - i / TRAIL) * Math.min(1, (1 - progress) * 3);
-    });
-    orbit.material.opacity = input.disabled ? 0.2 : (input.checked ? 0.7 : 0.5) + arc * 0.3;
+    uniforms.uPos.value = position;
+    uniforms.uArc.value = arc;
+    uniforms.uPress.value = press;
+    uniforms.uPhase.value = position * 2.4 + arc * 0.9;
+    uniforms.uSatAngle.value = satAngle;
+    uniforms.uDisabled.value = input.disabled ? 1 : 0;
   };
 
   const update = (_time: number, rawDt: number): boolean => {
@@ -119,12 +202,12 @@ export function createOrbitToggleView(
     return progress < 1 || press !== goal;
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
     update,
     onResize: (w, h) => {
+      backdrop.scale.set(w, h, 1);
       camera.left = -w / 2;
       camera.right = w / 2;
       camera.top = h / 2;
@@ -139,7 +222,6 @@ export function createOrbitToggleView(
       const changed = next.checked !== input.checked;
       input = next;
       if (!started || next.disabled) {
-        // The first state, and any disabled one, is frozen in place.
         started = true;
         progress = 1;
         from = next.checked ? 1 : 0;
@@ -155,12 +237,20 @@ export function createOrbitToggleView(
       view.invalidate();
     },
     colors(thumbColor, orbitColor) {
-      const set = (color: THREE.Color, c: readonly number[]): void => {
-        color.setRGB(c[0] ?? 0, c[1] ?? 0, c[2] ?? 0, THREE.SRGBColorSpace);
-      };
-      set(thumb.material.color, thumbColor);
-      for (const mesh of [satellite, halo, ...trail]) set(mesh.material.color, orbitColor);
-      set(orbit.material.color, orbitColor);
+      thumb.material.color.setRGB(
+        thumbColor[0] ?? 0,
+        thumbColor[1] ?? 0,
+        thumbColor[2] ?? 0,
+        THREE.SRGBColorSpace,
+      );
+      const r = orbitColor[0] ?? 0;
+      const g = orbitColor[1] ?? 0;
+      const b = orbitColor[2] ?? 0;
+      satellite.material.color.setRGB(r, g, b, THREE.SRGBColorSpace);
+      uniforms.uTint.value.set(r, g, b);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      tone = luma < 0.45 ? 0.78 : 1;
+      uniforms.uTone.value = tone;
       view.invalidate();
     },
     dispose() {

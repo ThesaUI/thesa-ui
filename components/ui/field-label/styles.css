@@ -1,0 +1,135 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-field-label {
+    --fl-fg: var(--foreground, hsl(220 10% 94%));
+    --fl-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --fl-dot-required: var(--destructive, hsl(0 72% 58%));
+    --fl-dot-active: var(--foreground, hsl(220 10% 94%));
+    --fl-pill-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --fl-pill-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --fl-font-size: var(--text-body-s, 0.8125rem);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--fl-font-size);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.35;
+    letter-spacing: -0.008em;
+    color: color-mix(in srgb, var(--fl-fg) 84%, var(--fl-muted));
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-field-label {
+    --fl-dot-required: var(--destructive, hsl(0 72% 50%));
+    --fl-dot-active: hsl(222 18% 12%);
+    --fl-pill-bg: hsl(220 18% 94.5%);
+    --fl-pill-border: hsl(220 16% 86%);
+  }
+
+  .thesa-field-label[data-size="sm"] {
+    --fl-font-size: var(--text-caption, 0.75rem);
+    gap: 6px;
+  }
+
+  .thesa-field-label:hover:not([data-disabled="true"]),
+  .thesa-field-label[data-active="true"]:not([data-disabled="true"]) {
+    color: var(--fl-fg);
+  }
+
+  .thesa-field-label[data-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-field-label__effect {
+    position: absolute;
+    inset: -4px -6px;
+    border-radius: var(--radius-3, 8px);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-field-label__text {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-field-label__dot {
+    position: relative;
+    z-index: 1;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-field-label__dot[data-tone="required"] {
+    background: var(--fl-dot-required);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--fl-dot-required) 60%, transparent);
+  }
+
+  .thesa-field-label__dot[data-tone="active"] {
+    background: var(--fl-dot-active);
+    box-shadow:
+      0 0 0 2.5px color-mix(in srgb, var(--fl-dot-active) 18%, transparent),
+      0 0 10px color-mix(in srgb, var(--fl-dot-active) 48%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-field-label__dot[data-tone="active"] {
+    box-shadow:
+      0 0 0 2.5px hsl(220 26% 48% / 0.16),
+      0 1px 3px hsl(220 22% 18% / 0.12);
+  }
+
+  .thesa-field-label__pill {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 7px;
+    border-radius: 9999px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    color: var(--fl-muted);
+    background: var(--fl-pill-bg);
+    border: 1px solid var(--fl-pill-border);
+    box-shadow: var(--shadow-inset, inset 0 1px 1px hsl(220 24% 1% / 0.25));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-field-label__pill {
+    box-shadow: 0 1px 1px hsl(220 20% 18% / 0.03);
+  }
+
+  .thesa-field-label__pill--badge {
+    color: var(--fl-fg);
+    background: color-mix(in srgb, var(--fl-fg) 8%, var(--card, hsl(220 7% 10.5%)));
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-field-label__pill--badge {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 82%);
+    box-shadow: 0 1px 2px hsl(220 24% 18% / 0.05);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-field-label,
+    .thesa-field-label__dot {
+      transition: none;
+    }
+  }
+}

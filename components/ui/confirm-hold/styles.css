@@ -1,0 +1,283 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-confirm-hold {
+    --ch-bg: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 12%, var(--card, hsl(220 7% 10.5%)));
+    --ch-fg: var(--destructive-text, hsl(0 84% 76%));
+    --ch-border: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 34%, transparent);
+    --ch-fill: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 32%, transparent) 0%,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 58%, transparent) 100%
+    );
+    --ch-shimmer: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.36) 50%,
+      transparent 100%
+    );
+    --ch-ring: color-mix(in srgb, var(--destructive-text, hsl(0 84% 76%)) 60%, transparent);
+    --ch-rim-glow: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 26%, transparent);
+    --ch-confirmed-bg: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 18%, var(--card, hsl(220 7% 10.5%)));
+    --ch-confirmed-border: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 48%, transparent);
+    --ch-confirmed-fg: var(--success-text, hsl(152 68% 70%));
+    --ch-spark-primary: color-mix(in srgb, var(--success-text, hsl(152 68% 70%)) 74%, hsl(0 0% 100%));
+    --ch-spark-alt: color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 82%, hsl(0 0% 100%));
+    --ch-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px 0 14px;
+    border: 1px solid var(--ch-border);
+    border-radius: var(--ch-radius);
+    background: var(--ch-bg);
+    color: var(--ch-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    overflow: visible;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-confirm-hold[data-variant="primary"] {
+    --ch-bg: var(--card, hsl(220 7% 10.5%));
+    --ch-fg: var(--foreground, hsl(220 10% 94%));
+    --ch-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --ch-fill: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 18%, transparent) 0%,
+      color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 34%, transparent) 100%
+    );
+    --ch-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 52%, transparent);
+    --ch-rim-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+  }
+
+  .thesa-confirm-hold[data-holding="true"] {
+    box-shadow:
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45)),
+      0 0 0 3px var(--ch-rim-glow);
+  }
+
+  .thesa-confirm-hold[data-confirmed="true"] {
+    background: var(--ch-confirmed-bg);
+    border-color: var(--ch-confirmed-border);
+    color: var(--ch-confirmed-fg);
+    box-shadow:
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45)),
+      0 0 16px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 24%, transparent);
+  }
+
+  .thesa-confirm-hold:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-confirm-hold:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .thesa-confirm-hold__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Inverse-translate progress fill (zero corner distortion) */
+  .thesa-confirm-hold__fill-stage {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .thesa-confirm-hold__fill-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  .thesa-confirm-hold__fill-inner {
+    position: absolute;
+    inset: 0;
+    background: var(--ch-fill);
+    transform: translate3d(100%, 0, 0);
+  }
+
+  .thesa-confirm-hold[data-confirmed="true"] .thesa-confirm-hold__fill-inner {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--success, hsl(152 56% 46%)) 22%, transparent) 0%,
+      color-mix(in srgb, var(--success, hsl(152 56% 46%)) 34%, transparent) 100%
+    );
+  }
+
+  .thesa-confirm-hold__shimmer {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 44%;
+    background: var(--ch-shimmer);
+    opacity: 0;
+    transform: translate3d(-120%, 0, 0);
+  }
+
+  .thesa-confirm-hold__content {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .thesa-confirm-hold__icon-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .thesa-confirm-hold__icon {
+    display: block;
+    overflow: visible;
+  }
+
+  .thesa-confirm-hold__icon-group {
+    transform-origin: 8px 8px;
+  }
+
+  .thesa-confirm-hold__ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1.5px solid var(--ch-confirmed-fg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-confirm-hold__sparks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .thesa-confirm-hold__spark {
+    position: absolute;
+    color: var(--ch-spark-primary);
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0px) scale(0.35);
+  }
+
+  .thesa-confirm-hold__spark--alt {
+    color: var(--ch-spark-alt);
+  }
+
+  .thesa-confirm-hold__label {
+    display: inline-block;
+  }
+
+  .thesa-confirm-hold__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Dedicated Light Theme — Porcelain Surfaces & Crisp Jewel Sparks */
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-hold {
+    --ch-bg: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 7%, hsl(0 0% 100%));
+    --ch-fg: var(--destructive-text, hsl(0 72% 40%));
+    --ch-border: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 26%, transparent);
+    --ch-fill: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 16%, transparent) 0%,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 30%, transparent) 100%
+    );
+    --ch-shimmer: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.65) 50%,
+      transparent 100%
+    );
+    --ch-rim-glow: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 16%, transparent);
+    --ch-confirmed-bg: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 10%, hsl(0 0% 100%));
+    --ch-confirmed-border: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 34%, transparent);
+    --ch-confirmed-fg: var(--success-text, hsl(152 64% 28%));
+    --ch-spark-primary: var(--success, hsl(152 60% 36%));
+    --ch-spark-alt: var(--gold, hsl(36 82% 40%));
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-hold[data-variant="primary"] {
+    --ch-bg: hsl(0 0% 100%);
+    --ch-fg: var(--foreground, hsl(222 18% 12%));
+    --ch-border: hsl(220 16% 85%);
+    --ch-fill: linear-gradient(
+      90deg,
+      hsl(220 24% 92%) 0%,
+      hsl(220 26% 86%) 100%
+    );
+    --ch-shimmer: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.72) 50%,
+      transparent 100%
+    );
+    --ch-rim-glow: hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-hold[data-holding="true"] {
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 3px var(--ch-rim-glow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-confirm-hold[data-confirmed="true"] {
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 3px color-mix(in srgb, var(--success, hsl(152 60% 36%)) 14%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-confirm-hold {
+      transition: none;
+    }
+  }
+}

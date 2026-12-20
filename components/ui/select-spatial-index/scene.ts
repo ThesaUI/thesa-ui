@@ -35,74 +35,57 @@ const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalf, uTilt;
-  uniform float uRadius, uBleed, uUnfold, uRow, uRowHalf, uFocus, uLock, uFlash;
+  uniform float uRadius, uBleed, uUnfold, uRow, uRowHalf, uVel, uFocus, uLock, uFlash, uTone;
   uniform vec3 uInk;
 
   float roundBox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
-  float band(float d, float width) {
-    return 1.0 - smoothstep(width - 0.6, width + 0.6, abs(d));
-  }
-
-  // One index card behind the panel, stepped up and to the right; deeper cards react more to the pointer.
-  vec2 card(vec2 p, float depth) {
-    vec2 offset = (vec2(8.0, 7.0) * depth - uTilt * 3.0 * depth) * uUnfold;
-    vec2 q = p - offset;
-    float d = roundBox(q, uHalf - depth * 2.0, uRadius);
-    // The index tab on the right edge, one step lower per card.
-    float tab = roundBox(q - vec2(uHalf.x - depth * 2.0 + 2.0, uHalf.y - 14.0 - depth * 20.0), vec2(5.0, 7.0), 2.0);
-    float shape = min(d, tab);
-    return vec2(band(shape, 0.8), 1.0 - smoothstep(-0.6, 0.6, shape));
-  }
 
   void main() {
     float d = roundBox(vPx, uHalf, uRadius);
-    float outside = smoothstep(-0.5, 0.8, d);
+    float inside = 1.0 - smoothstep(-0.7, 0.4, d);
+    float outside = smoothstep(-0.4, 0.7, d);
 
-    vec2 first = card(vPx, 1.0);
-    vec2 second = card(vPx, 2.0);
-    vec2 third = card(vPx, 3.0);
-    float layers = max(first.x * 0.65, first.y * 0.13);
-    layers = max(layers, max(second.x * 0.42, second.y * 0.08) * (1.0 - first.y));
-    layers = max(layers, max(third.x * 0.24, third.y * 0.05) * (1.0 - first.y) * (1.0 - second.y));
+    // 1. Silky 3D perspective volumetric depth field (two parallax planes behind the panel).
+    vec2 shift1 = (vec2(3.2, -2.6) - uTilt * 3.4) * uUnfold;
+    vec2 shift2 = (vec2(6.0, -4.8) - uTilt * 6.0) * uUnfold;
+    float d1 = roundBox(vPx - shift1, uHalf - 1.5, max(2.0, uRadius - 1.0));
+    float d2 = roundBox(vPx - shift2, uHalf - 3.0, max(2.0, uRadius - 2.0));
+    float plane1 = smoothstep(1.1, 0.15, abs(d1)) * 0.28 + (1.0 - smoothstep(-0.5, 0.8, d1)) * 0.06;
+    float plane2 = smoothstep(1.1, 0.15, abs(d2)) * 0.14 + (1.0 - smoothstep(-0.5, 0.8, d2)) * 0.03;
 
-    float aside = abs(vPx.x) - uHalf.x;
-    float fromRow = abs(vPx.y - uRow);
+    // Smooth exponential bleed mask reaching 0.0 well before uBleed (12px) so zero hard clipping occurs.
+    float bleedFade = 1.0 - smoothstep(uBleed - 5.0, uBleed - 1.2, max(d, 0.0));
+    float depthField = (plane1 + plane2) * outside * bleedFade;
 
-    // Precision ruler down the left edge; ticks near the focused row grow.
-    float left = -vPx.x - uHalf.x;
-    float step6 = abs(mod(vPx.y, 6.0) - 3.0);
-    float major = step(abs(mod(vPx.y + 12.0, 24.0) - 12.0), 3.0);
-    float near = (1.0 - smoothstep(uRowHalf, uRowHalf * 2.4, fromRow)) * uFocus;
-    float reach = 4.0 + major * 3.0 + near * 5.0;
-    float ticks = (1.0 - smoothstep(0.4, 1.1, step6))
-                * step(4.0, left) * (1.0 - smoothstep(4.0 + reach - 0.6, 4.0 + reach + 0.6, left))
-                * step(abs(vPx.y), uHalf.y - uRadius * 0.5) * (0.3 + 0.55 * near);
+    // 2. Glowing magnetic focus ribbon gliding with spring inertia behind the active option.
+    float stretch = 1.0 + min(0.32, abs(uVel) * 0.00055);
+    vec2 ribbonHalf = vec2(max(8.0, uHalf.x - 6.0), max(8.0, uRowHalf * stretch));
+    vec2 ribbonPos = vec2(vPx.x - uTilt.x * 2.5, vPx.y - uRow);
+    float dr = roundBox(ribbonPos, ribbonHalf, min(8.0, ribbonHalf.y * 0.45));
 
-    // Focus plane: a sheet through the row that flares outward in perspective on both sides.
-    float flare = uRowHalf * (0.72 + clamp(aside / uBleed, 0.0, 1.0) * 0.6);
-    float sheet = (1.0 - smoothstep(flare - 0.8, flare + 0.8, fromRow)) * step(0.0, aside);
-    float edge = band(fromRow - flare, 0.5) * step(0.0, aside);
-    float fadeSide = 1.0 - smoothstep(6.0, uBleed - 6.0, aside);
-    float plane = (sheet * 0.2 + edge * 0.6) * fadeSide * uFocus;
+    float ribbonFill = (1.0 - smoothstep(-0.6, 0.6, dr)) * (0.11 + 0.06 * uLock);
+    float ribbonRim = smoothstep(1.15, 0.2, abs(dr)) * (0.28 + 0.22 * uLock);
+    // Magnetic specular hotspot tracking pointer X along the active ribbon.
+    float pointerX = uTilt.x * uHalf.x * 0.48;
+    float spot = exp(-pow((vPx.x - pointerX) / max(uHalf.x * 0.65, 28.0), 2.0))
+               * exp(-pow((vPx.y - uRow) / max(uRowHalf * 1.15, 10.0), 2.0)) * 0.12;
+    // Soft edge-bleed magnetic aura flanking the active row outside the panel, fading cleanly inside uBleed.
+    float rowAura = exp(-pow((vPx.y - uRow) / max(uRowHalf * 1.25, 12.0), 2.0))
+                  * exp(-max(d, 0.0) / 3.4) * outside * bleedFade * (0.18 + 0.16 * uFlash);
+    // Selection confirmation bloom strictly across the active row.
+    float confirm = (1.0 - smoothstep(-0.6, 1.2, dr)) * uFlash * 0.20;
 
-    // Corner brackets that close on the row when it is chosen.
-    float spread = 9.0 - 6.0 * uLock;
-    vec2 corner = vec2(abs(vPx.x) - (uHalf.x + spread), fromRow - (uRowHalf + spread * 0.5));
-    float arm = max(
-      band(corner.x, 1.1) * step(-9.0, corner.y) * step(corner.y, 1.1),
-      band(corner.y, 1.1) * step(-9.0, corner.x) * step(corner.x, 1.1)
-    );
-    float brackets = arm * uFocus;
+    float ribbon = ((ribbonFill + ribbonRim + spot + confirm) * inside + rowAura) * uFocus;
 
-    float flash = exp(-max(aside, 0.0) / 14.0) * (1.0 - smoothstep(uRowHalf, uRowHalf + 10.0, fromRow))
-                * step(0.0, aside) * uFlash;
+    // 3. Whisper-soft 3D top volumetric dome illumination inside the panel.
+    vec2 uv = (vPx / max(uHalf, vec2(1.0))) * 0.5 + 0.5;
+    vec2 dome = vec2(0.5 + uTilt.x * 0.22, 0.94 + uTilt.y * 0.08);
+    float ambient = exp(-dot(uv - dome, uv - dome) * 2.4) * 0.06 * inside;
 
-    float fade = 1.0 - smoothstep(uBleed - 7.0, uBleed - 1.0, max(abs(vPx.x) - uHalf.x, abs(vPx.y) - uHalf.y));
-    float alpha = clamp(layers + ticks + plane + brackets * 0.95 + flash * 0.55, 0.0, 1.0)
-                * outside * fade * clamp(uUnfold * 1.5, 0.0, 1.0);
+    float alpha = clamp(depthField + ribbon + ambient, 0.0, 0.72) * uUnfold * uTone;
     gl_FragColor = vec4(uInk, alpha);
   }
 `;
@@ -112,7 +95,7 @@ const approach = (from: number, to: number, dt: number, tau: number, snap = 0.00
   return Math.abs(to - next) < snap ? to : next;
 };
 
-/** One shader plane on the shared stage. Frames run only while something is moving. */
+/** One shader plane on the shared stage with 3D parallax depth and spring-driven magnetic ribbon. */
 export function createSpatialIndexView(
   canvas: HTMLCanvasElement,
   timing: { panel: number; reveal: number },
@@ -124,14 +107,16 @@ export function createSpatialIndexView(
   const uniforms = {
     uHalf: { value: new THREE.Vector2(1, 1) },
     uTilt: { value: new THREE.Vector2(0, 0) },
-    uRadius: { value: 1 },
-    uBleed: { value: 36 },
+    uRadius: { value: 12 },
+    uBleed: { value: 12 },
     uUnfold: { value: 0 },
     uRow: { value: 0 },
     uRowHalf: { value: 18 },
+    uVel: { value: 0 },
     uFocus: { value: 0 },
     uLock: { value: 0 },
     uFlash: { value: 0 },
+    uTone: { value: 1 },
     uInk: { value: new THREE.Vector3() },
   };
   const surface = new THREE.Mesh(
@@ -148,20 +133,20 @@ export function createSpatialIndexView(
   scene.add(surface);
 
   let input: IndexInput = { open: false, selecting: false, row: null };
-  let shape: IndexShape = { bleed: 36, radius: 12 };
+  let shape: IndexShape = { bleed: 12, radius: 12 };
   let width = 0;
   let height = 0;
-  /** Last highlighted row, kept so the focus plane can fade out in place. */
   let rowTop = 0;
   let rowHeight = 36;
   let head = 0;
+  let headVel = 0;
   const tilt = { x: 0, y: 0 };
 
   const layout = (): void => {
     const hx = Math.max(1, width / 2 - shape.bleed);
     const hy = Math.max(1, height / 2 - shape.bleed);
     uniforms.uHalf.value.set(hx, hy);
-    uniforms.uBleed.value = Math.max(1, shape.bleed);
+    uniforms.uBleed.value = Math.max(4, shape.bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(shape.radius, hx, hy));
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
@@ -177,18 +162,31 @@ export function createSpatialIndexView(
     const focusTo = input.row && (input.open || input.selecting) ? 1 : 0;
     const lockTo = input.selecting ? 1 : 0;
     const target = height / 2 - shape.bleed - rowTop - rowHeight / 2;
-    // A focus plane that is still dark starts on its row instead of travelling there.
-    if (uniforms.uFocus.value === 0) head = target;
-    head = approach(head, target, dt, timing.panel * 0.35, 0.3);
+
+    if (uniforms.uFocus.value === 0) {
+      head = target;
+      headVel = 0;
+    } else {
+      // Damped spring physics for magnetic ribbon inertia.
+      const dtSec = dt / 1000;
+      const accel = (target - head) * 380 - headVel * 28;
+      headVel += accel * dtSec;
+      head += headVel * dtSec;
+      if (Math.abs(target - head) < 0.25 && Math.abs(headVel) < 1.5) {
+        head = target;
+        headVel = 0;
+      }
+    }
 
     uniforms.uUnfold.value = approach(uniforms.uUnfold.value, unfoldTo, dt, timing.panel * (input.open ? 0.9 : 0.5));
-    uniforms.uFocus.value = approach(uniforms.uFocus.value, focusTo, dt, timing.panel * 0.5);
+    uniforms.uFocus.value = approach(uniforms.uFocus.value, focusTo, dt, timing.panel * 0.45);
     uniforms.uLock.value = approach(uniforms.uLock.value, lockTo, dt, timing.panel * 0.35);
     uniforms.uFlash.value = Math.max(0, uniforms.uFlash.value - dt / timing.reveal);
     uniforms.uTilt.value.x = approach(uniforms.uTilt.value.x, tilt.x, dt, timing.panel, 0.01);
     uniforms.uTilt.value.y = approach(uniforms.uTilt.value.y, tilt.y, dt, timing.panel, 0.01);
     uniforms.uRow.value = head;
     uniforms.uRowHalf.value = rowHeight / 2;
+    uniforms.uVel.value = headVel;
 
     return (
       uniforms.uUnfold.value !== unfoldTo ||
@@ -197,11 +195,11 @@ export function createSpatialIndexView(
       uniforms.uFlash.value > 0 ||
       uniforms.uTilt.value.x !== tilt.x ||
       uniforms.uTilt.value.y !== tilt.y ||
-      head !== target
+      head !== target ||
+      headVel !== 0
     );
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -235,7 +233,12 @@ export function createSpatialIndexView(
       view.invalidate();
     },
     colors(ink) {
-      uniforms.uInk.value.set(ink[0] ?? 0, ink[1] ?? 0, ink[2] ?? 0);
+      const r = ink[0] ?? 0;
+      const g = ink[1] ?? 0;
+      const b = ink[2] ?? 0;
+      uniforms.uInk.value.set(r, g, b);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      uniforms.uTone.value = luma < 0.45 ? 0.72 : 1;
       view.invalidate();
     },
     dispose() {

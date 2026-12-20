@@ -12,11 +12,12 @@ export interface LayeredApertureProps {
 
 type Status = "pending" | "ready" | "lost" | "fallback";
 
+const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
+
 /**
- * Layered Aperture: shutter layers and turning blades that open around an accordion section. It reads
- * the closest ancestor with `data-state` (open|closing|closed) plus `data-active`; only the active
- * section gets the full effect, other open sections stay quiet. Without WebGL, and under reduced
- * motion, static offset outlines show instead.
+ * Layered Aperture: 3D iris aperture depth folds and a volumetric light curtain that unfurls as an
+ * accordion section opens and subtly tracks the pointer. Reads the closest ancestor with `data-state`
+ * plus `data-active`. Without WebGL or under reduced motion, a clean interior optical tint shows.
  */
 export function LayeredAperture({ className }: LayeredApertureProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -25,11 +26,21 @@ export function LayeredAperture({ className }: LayeredApertureProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -77,10 +88,21 @@ export function LayeredAperture({ className }: LayeredApertureProps) {
           view.colors(readTokenColor(root, "--layered-aperture-ink"));
         };
         const shape = (): void => {
-          const bleed = (root.offsetWidth - host.offsetWidth) / 2;
+          const bleed = Math.max(0, (root.offsetWidth - host.offsetWidth) / 2);
           view.shape(bleed, parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
         };
+        const aim = (event: PointerEvent): void => {
+          const box = host.getBoundingClientRect();
+          if (!box.width || !box.height) return;
+          view.point(
+            clamp(((event.clientX - box.left) / box.width) * 2 - 1),
+            clamp(1 - ((event.clientY - box.top) / box.height) * 2),
+          );
+        };
+        const rest = (): void => view.point(0, 0);
 
+        host.addEventListener("pointermove", aim);
+        host.addEventListener("pointerleave", rest);
         const attributeObserver = new MutationObserver(apply);
         attributeObserver.observe(host, { attributes: true, attributeFilter: attributes });
         const themes = new MutationObserver(paint);
@@ -91,6 +113,8 @@ export function LayeredAperture({ className }: LayeredApertureProps) {
         resize.observe(host);
 
         cleanup = () => {
+          host.removeEventListener("pointermove", aim);
+          host.removeEventListener("pointerleave", rest);
           attributeObserver.disconnect();
           themes.disconnect();
           scheme.removeEventListener("change", paint);

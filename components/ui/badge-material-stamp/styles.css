@@ -2,13 +2,19 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Material Stamp. All colors derive from the host's own text color, so the effect needs no palette. */
+  /* Sit above the badge fill wipe (z-index: 1) and below badge text/glyph (z-index: 2, later in DOM). */
+  .thesa-badge:has(.thesa-material-stamp) .thesa-badge__effect {
+    z-index: 2;
+  }
+
+  /* Material Stamp. 12px calibrated bleed for radial impact shockwave + interior metallic foil sweep. */
 
   .thesa-material-stamp {
     --material-stamp-bleed: 12px;
     position: absolute;
     inset: calc(var(--material-stamp-bleed) * -1);
     display: block;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -26,15 +32,31 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: a bevel edge below the badge. */
+  /* Static interior specular sheen for no WebGL, a lost context and reduced motion (zero dashed borders). */
   .thesa-material-stamp__fallback {
     position: absolute;
     inset: var(--material-stamp-bleed);
-    border-radius: var(--radius-2);
-    box-shadow: 0 2.5px 0 color-mix(in srgb, var(--material-stamp-ink, var(--foreground)) 45%, transparent);
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--material-stamp-ink, var(--foreground)) 10%, transparent) 0%,
+      transparent 55%
+    );
   }
 
   .thesa-material-stamp[data-status="ready"] .thesa-material-stamp__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-material-stamp[data-status="ready"] .thesa-material-stamp__canvas {
+    opacity: 0.88;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-material-stamp__fallback {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--material-stamp-ink, var(--foreground)) 6%, transparent) 0%,
+      transparent 55%
+    );
   }
 }

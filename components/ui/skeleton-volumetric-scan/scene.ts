@@ -11,7 +11,7 @@ export interface ScanShape {
 
 export interface VolumetricScanView {
   state(next: string): void;
-  /** Shapes in CSS pixels from the canvas top-left, and how far the canvas extends past the host. */
+  /** Shapes in CSS pixels from the canvas top-left, and bleed (0 for flush interior). */
   shape(shapes: ScanShape[], bleed: number): void;
   colors(line: readonly number[], blade: readonly number[]): void;
   dispose(): void;
@@ -34,7 +34,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec4 uBox[${MAX}];   // centre x, centre y, half width, half height (px, y down)
   uniform float uRadius[${MAX}];
   uniform int uCount;
-  uniform float uHead, uEnergy, uBleed;
+  uniform float uHead, uEnergy, uPhase, uTone;
   uniform vec3 uLine, uBlade;
 
   float roundBox(vec2 p, vec2 b, float r) {
@@ -53,45 +53,54 @@ const FRAGMENT = /* glsl */ `
 
   void main() {
     vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uSize;
-    // The scanning plane leans a little, so it reads as a sheet passing through depth.
-    float along = p.x + (p.y - uSize.y * 0.5) * 0.22;
-    float behind = uHead - along;
-    float wake = behind > 0.0 ? exp(-behind / 56.0) : exp(behind / 14.0);
-
     float d = field(p);
-    float outside = smoothstep(-0.5, 0.8, d);
-    float contour = exp(-abs(d - 1.5) * 1.4) * (0.2 + 0.8 * wake);
-
-    // Depth layers: copies of the silhouette pushed down and right, rising as the plane passes.
-    float layers = 0.0;
-    for (int k = 1; k <= 3; k++) {
-      float level = float(k);
-      float lift = level * (1.0 + 2.6 * wake);
-      float e = field(p - vec2(lift, lift));
-      layers += exp(-abs(e - 0.5) * 1.6) * smoothstep(-0.5, 1.0, e) * wake * (0.85 - 0.2 * level);
+    // Flush interior: strictly contained inside placeholder shapes (zero exterior scan bar or brackets).
+    float inside = 1.0 - smoothstep(-0.8, 0.45, d);
+    if (inside <= 0.001) {
+      gl_FragColor = vec4(0.0);
+      return;
     }
-    float halo = exp(-max(d, 0.0) / 9.0) * wake * 0.3;
 
-    // The blade itself is seen where it leaves the content: above, below and in the gaps.
-    float edge = smoothstep(0.0, uBleed, p.y) * smoothstep(0.0, uBleed, uSize.y - p.y);
-    float blade = exp(-abs(behind) / 1.4) * edge;
-    float mist = (behind > 0.0 ? exp(-behind / 26.0) : 0.0) * edge * 0.12;
+    float innerDepth = max(-d, 0.0);
 
-    // Everything dies out before the canvas edge.
-    float frame = min(min(p.x, uSize.x - p.x), min(p.y, uSize.y - p.y));
-    float fade = smoothstep(0.0, uBleed * 0.5, frame);
+    // 3D volumetric liquid light wave sweeping diagonally with organic undulation.
+    float warp = sin(p.y * 0.052 - uPhase * 2.4) * 14.0 + cos(p.x * 0.032 + uPhase * 1.5) * 9.0;
+    float diag = p.x * 0.88 + p.y * 0.48 + warp;
+    float dist = diag - uHead;
+    float bandW = max(52.0, uSize.x * 0.25);
 
-    float lines = clamp(contour + layers + halo, 0.0, 1.0);
-    float plane = clamp(blade * 0.9 + mist, 0.0, 1.0);
-    float alpha = clamp(lines + plane, 0.0, 1.0) * outside * fade * uEnergy;
-    vec3 color = mix(uLine, uBlade, clamp(plane / max(lines + plane, 0.001) + wake * 0.45, 0.0, 1.0));
-    gl_FragColor = vec4(color, alpha);
+    float waveCore = exp(-pow(dist / bandW, 2.0));
+    float waveWake = exp(-pow((dist + bandW * 0.52) / (bandW * 0.85), 2.0)) * 0.52;
+    float liquidShimmer = 0.72 + 0.28 * sin(p.x * 0.048 - p.y * 0.036 + uPhase * 2.1);
+
+    // Subtle topographic depth contours carved inside each placeholder shape as the wave passes.
+    float topoPhase = innerDepth * 0.52 - uPhase * 1.6 + warp * 0.06;
+    float topoLines = pow(0.5 + 0.5 * cos(topoPhase), 10.0) * (0.28 + 0.72 * waveCore);
+    float depthRelief = (1.0 - exp(-innerDepth / 10.0)) * waveWake * 0.14;
+
+    // Pearlescent iridescent edge glow hugging the interior silhouette.
+    float rimMask = exp(-innerDepth / 5.0);
+    float rimGlow = rimMask * (0.08 + 0.24 * waveCore);
+
+    // Iridescent color harmony: blend host ink, warm gold accent, and a soft cool-pearl harmonic.
+    vec3 coolPearl = mix(uLine, vec3(0.76, 0.86, 0.98), 0.34);
+    float iridShift = 0.5 + 0.5 * sin(dist * 0.038 + innerDepth * 0.18 - uPhase * 1.8);
+    vec3 pearlColor = mix(uLine, mix(coolPearl, uBlade, iridShift * 0.55), clamp(waveCore * 0.65 + rimMask * 0.45, 0.0, 0.85));
+
+    float intensity =
+      (waveCore * 0.24 + waveWake * 0.11) * liquidShimmer
+      + topoLines * 0.15
+      + depthRelief
+      + rimGlow;
+
+    float alpha = clamp(intensity * uTone, 0.0, 0.46) * inside * uEnergy;
+    gl_FragColor = vec4(pearlColor, alpha);
   }
 `;
 
 /**
- * One scan on the shared stage. The head position comes from the frame clock, so every skeleton on
- * a page scans in step. Frames run only while loading or while the contours are fading out.
+ * One volumetric liquid scan on the shared stage. Every skeleton on a page sweeps in sync
+ * from the frame clock. Frames run only while loading or fading out.
  */
 export function createVolumetricScanView(
   canvas: HTMLCanvasElement,
@@ -108,7 +117,8 @@ export function createVolumetricScanView(
     uCount: { value: 0 },
     uHead: { value: -100 },
     uEnergy: { value: 1 },
-    uBleed: { value: 1 },
+    uPhase: { value: 0 },
+    uTone: { value: 1 },
     uLine: { value: new THREE.Vector3() },
     uBlade: { value: new THREE.Vector3() },
   };
@@ -131,7 +141,6 @@ export function createVolumetricScanView(
   const update = (time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
     const busy = current === "loading";
-    // Error freezes the plane where it is and dims; loaded retracts everything.
     const energyTo = busy ? 1 : 0;
     const tau = reveal * (current === "error" ? 0.25 : 0.4);
     let energy = uniforms.uEnergy.value;
@@ -139,9 +148,11 @@ export function createVolumetricScanView(
     if (Math.abs(energyTo - energy) < 0.01) energy = energyTo;
     uniforms.uEnergy.value = energy;
     if (busy) {
-      const width = uniforms.uSize.value.x;
-      const phase = (time % (reveal * 4.8)) / (reveal * 4.8);
-      uniforms.uHead.value = -40 + phase * (width + 160);
+      const span = uniforms.uSize.value.x * 0.88 + uniforms.uSize.value.y * 0.48;
+      const cycle = reveal * 4.4;
+      const progress = (time % cycle) / cycle;
+      uniforms.uHead.value = -110 + progress * (span + 220);
+      uniforms.uPhase.value = time * 0.0014;
     }
     return busy || energy !== energyTo;
   };
@@ -159,7 +170,7 @@ export function createVolumetricScanView(
       current = next;
       view.invalidate();
     },
-    shape(shapes, bleed) {
+    shape(shapes, _bleed) {
       const count = Math.min(MAX, shapes.length);
       shapes.slice(0, count).forEach((s, i) => {
         const hw = s.width / 2;
@@ -168,12 +179,15 @@ export function createVolumetricScanView(
         uniforms.uRadius.value[i] = Math.min(s.radius, hw, hh);
       });
       uniforms.uCount.value = count;
-      uniforms.uBleed.value = Math.max(1, bleed);
       view.invalidate();
     },
     colors(line, blade) {
-      uniforms.uLine.value.set(line[0] ?? 0, line[1] ?? 0, line[2] ?? 0);
+      const r = line[0] ?? 0;
+      const g = line[1] ?? 0;
+      const b = line[2] ?? 0;
+      uniforms.uLine.value.set(r, g, b);
       uniforms.uBlade.value.set(blade[0] ?? 0, blade[1] ?? 0, blade[2] ?? 0);
+      uniforms.uTone.value = (r + g + b) / 3 < 0.5 ? 0.78 : 1;
       view.invalidate();
     },
     dispose() {

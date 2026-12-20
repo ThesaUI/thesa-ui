@@ -2,14 +2,19 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Skeleton. Silhouette and content share one grid cell, so swapping them never moves the page. */
+  /* Skeleton. Sculpted tonal blocks with smooth luminous shimmer wave. Silhouette and content
+     share one grid cell, so swapping them never moves the page. */
 
   .thesa-skeleton {
+    --skeleton-block: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 7.5%, var(--card, hsl(220 7% 10.5%)));
+    --skeleton-sheen: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --skeleton-sheen-soft: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 5%, transparent);
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
-    color: var(--foreground);
+    color: var(--foreground, hsl(220 10% 94%));
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   }
 
   .thesa-skeleton__effect {
@@ -37,7 +42,7 @@
     z-index: 1;
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-4, 12px);
     align-content: start;
   }
 
@@ -46,12 +51,16 @@
     display: block;
     grid-column: 1 / -1;
     overflow: hidden;
-    background: color-mix(in srgb, var(--foreground) 11%, transparent);
-    border-radius: var(--radius-1);
+    background: var(--skeleton-block);
+    border-radius: var(--radius-3, 8px);
+    box-shadow:
+      inset 0 1px 0 hsl(220 16% 100% / 0.055),
+      inset 0 -1px 0 hsl(220 24% 1% / 0.35);
   }
 
   .thesa-skeleton__shape[data-kind="line"] {
     height: 14px;
+    border-radius: var(--thesa-btn-radius, 9999px);
   }
 
   .thesa-skeleton__shape[data-kind="line"]:last-child:not(:first-child) {
@@ -60,14 +69,14 @@
 
   .thesa-skeleton__shape[data-kind="image"] {
     height: 144px;
-    border-radius: var(--radius-2);
+    border-radius: var(--radius-card-well, 14px);
   }
 
   .thesa-skeleton__shape[data-kind="avatar"] {
     grid-column: 1;
     width: 48px;
     height: 48px;
-    border-radius: 999px;
+    border-radius: 50%;
   }
 
   /* Avatar and card presets: the circle beside two lines. */
@@ -84,24 +93,31 @@
     align-self: center;
   }
 
-  /* The calm light: one band per shape, travelling at a constant pace. */
+  /* Smooth luminous shimmer wave crossing each tonal block. */
   .thesa-skeleton[data-state="loading"] .thesa-skeleton__shape::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(
-      100deg,
-      transparent 30%,
-      color-mix(in srgb, var(--foreground) 14%, transparent) 50%,
-      transparent 70%
+      105deg,
+      transparent 16%,
+      var(--skeleton-sheen-soft) 36%,
+      var(--skeleton-sheen) 50%,
+      var(--skeleton-sheen-soft) 64%,
+      transparent 84%
     );
-    transform: translateX(-100%);
-    animation: thesa-skeleton-scan calc(var(--motion-reveal) * 4) var(--ease-linear) infinite;
+    transform: translate3d(-100%, 0, 0);
+    animation: thesa-skeleton-scan calc(var(--motion-reveal, 500ms) * 3.6) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
+
+  .thesa-skeleton[data-paused="true"] .thesa-skeleton__shape::after {
+    animation-play-state: paused;
   }
 
   @keyframes thesa-skeleton-scan {
     to {
-      transform: translateX(100%);
+      transform: translate3d(100%, 0, 0);
     }
   }
 
@@ -112,7 +128,7 @@
 
   .thesa-skeleton[data-state="loaded"] .thesa-skeleton__shapes {
     visibility: hidden;
-    transition: visibility 0s linear var(--motion-reveal);
+    transition: visibility 0s linear var(--motion-reveal, 500ms);
   }
 
   .thesa-skeleton[data-state="error"] .thesa-skeleton__shape {
@@ -123,13 +139,17 @@
     place-self: center;
     display: grid;
     justify-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3, 10px);
     max-width: 100%;
-    padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--destructive);
-    border-radius: var(--radius-2);
-    background: var(--background);
-    font-size: var(--text-caption);
+    padding: var(--space-4, 12px) var(--space-5, 16px);
+    border: 0;
+    border-radius: var(--radius-card-well, 14px);
+    background: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 10%, var(--card, hsl(220 7% 10.5%)));
+    color: var(--destructive-text, hsl(0 84% 76%));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 28%, transparent),
+      0 2px 6px -1px hsl(220 24% 2% / 0.4);
+    font-size: var(--text-caption, 0.75rem);
     text-align: center;
   }
 
@@ -142,13 +162,45 @@
     white-space: nowrap;
   }
 
+  /* Crisp Porcelain & Cool-Silk Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-skeleton {
+    --skeleton-block: hsl(220 18% 92.5%);
+    --skeleton-sheen: hsl(0 0% 100% / 0.78);
+    --skeleton-sheen-soft: hsl(0 0% 100% / 0.32);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-skeleton__shape {
+    background: var(--skeleton-block);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.045);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-skeleton__error {
+    background: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 7%, var(--card, hsl(0 0% 100%)));
+    color: var(--destructive-text, hsl(0 72% 40%));
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 22%, transparent),
+      0 1px 3px hsl(220 24% 18% / 0.06);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .thesa-skeleton[data-state="loading"] .thesa-skeleton__shape::after {
       content: none;
+      animation: none;
+      will-change: auto;
     }
 
     .thesa-skeleton[data-state="loaded"] .thesa-skeleton__shapes {
       transition: none;
     }
+  }
+
+  [data-reduced-motion="true"] .thesa-skeleton[data-state="loading"] .thesa-skeleton__shape::after {
+    content: none;
+    animation: none;
+    will-change: auto;
+  }
+
+  [data-reduced-motion="true"] .thesa-skeleton[data-state="loaded"] .thesa-skeleton__shapes {
+    transition: none;
   }
 }

@@ -10,6 +10,8 @@
 
   /* No display rule here: the popover's own hidden state must keep working. */
   .thesa-popover {
+    --popover-ring: var(--shell-border, hsl(220 14% 96% / 0.1));
+
     position: fixed;
     inset: auto;
     box-sizing: border-box;
@@ -18,14 +20,22 @@
     margin: 0;
     padding: 0;
     overflow: visible;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-5);
+    border: 0;
+    border-radius: var(--radius-6, 16px);
     background: var(--card);
     color: var(--foreground);
-    box-shadow: var(--shadow-md);
+    box-shadow:
+      0 20px 48px -12px hsl(220 26% 1% / 0.74),
+      0 4px 12px hsl(220 20% 2% / 0.42),
+      0 0 0 1px var(--popover-ring);
     font-family: var(--font-sans);
     font-size: var(--text-body-s);
+    line-height: 1.5;
     text-align: start;
+  }
+
+  .thesa-popover:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .thesa-popover:focus-visible {
@@ -59,36 +69,51 @@
     box-sizing: border-box;
     width: 10px;
     height: 10px;
-    margin: -6px 0 0 -5px;
-    border: solid var(--border);
-    border-width: 1px 0 0 1px;
+    margin: -5px 0 0 -5px;
+    border: 0;
     background: var(--card);
+    box-shadow: -1px -1px 0 0 var(--popover-ring);
     rotate: 45deg;
     pointer-events: none;
   }
 
   .thesa-popover[data-side="top"] .thesa-popover__pointer {
     top: 100%;
-    margin-top: -4px;
+    margin: -5px 0 0 -5px;
     rotate: 225deg;
   }
 
   .thesa-popover[data-side="right"] .thesa-popover__pointer {
     top: var(--popover-arrow, 50%);
     left: 0;
-    margin: -5px 0 0 -6px;
+    margin: -5px 0 0 -5px;
     rotate: -45deg;
   }
 
   .thesa-popover[data-side="left"] .thesa-popover__pointer {
     top: var(--popover-arrow, 50%);
     left: 100%;
-    margin: -5px 0 0 -4px;
+    margin: -5px 0 0 -5px;
     rotate: 135deg;
   }
 
   /* An effect that draws its own connection (data-owns-pointer) replaces the arrow. */
   .thesa-popover:has([data-owns-pointer]) .thesa-popover__pointer {
     visibility: hidden;
+  }
+
+  /* Crisp Silk & Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-popover {
+    --popover-ring: hsl(220 18% 18% / 0.075);
+
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 14px 32px -8px hsl(220 24% 18% / 0.1),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px var(--popover-ring);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-popover__pointer {
+    background: var(--card, hsl(0 0% 100%));
   }
 }

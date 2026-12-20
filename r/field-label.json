@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "field-label",
+  "title": "Field Label",
+  "description": "Standalone accessible label primitive with subtle hover or active lift, glowing indicator dot, and sculpted monospace optional or badge pills.",
+  "dependencies": [
+    "cn@0.2.6",
+    "animejs@5.0.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "component.tsx",
+      "content": "\"use client\";\n\nimport {\n  useCallback,\n  useEffect,\n  useRef,\n  useState,\n  type LabelHTMLAttributes,\n  type MouseEvent,\n  type ReactNode,\n  type Ref,\n} from \"react\";\nimport { animate, spring, type JSAnimation } from \"animejs\";\nimport { cn } from \"cn\";\nimport \"./styles.css\";\n\nfunction prefersReducedMotion(): boolean {\n  if (typeof window === \"undefined\") return true;\n  if (document.documentElement.dataset.reducedMotion === \"true\") return true;\n  return window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n}\n\nfunction assignRef<T>(ref: Ref<T> | undefined, value: T | null): void {\n  if (typeof ref === \"function\") {\n    ref(value);\n  } else if (ref && typeof ref === \"object\") {\n    ref.current = value;\n  }\n}\n\nexport type FieldLabelSize = \"sm\" | \"md\";\n\nexport interface FieldLabelProps extends LabelHTMLAttributes<HTMLLabelElement> {\n  htmlFor?: string;\n  children: ReactNode;\n  required?: boolean;\n  optional?: boolean;\n  badge?: string;\n  active?: boolean;\n  disabled?: boolean;\n  size?: FieldLabelSize;\n  effect?: ReactNode;\n  ref?: Ref<HTMLLabelElement>;\n}\n\nexport function FieldLabel({\n  htmlFor,\n  children,\n  required = false,\n  optional = false,\n  badge,\n  active = false,\n  disabled = false,\n  size = \"md\",\n  effect,\n  className,\n  onMouseEnter,\n  onMouseLeave,\n  ref,\n  ...rest\n}: FieldLabelProps) {\n  const [hovered, setHovered] = useState(false);\n\n  const labelElRef = useRef<HTMLLabelElement | null>(null);\n  const dotRef = useRef<HTMLSpanElement | null>(null);\n  const liftAnimRef = useRef<JSAnimation | null>(null);\n  const dotAnimRef = useRef<JSAnimation | null>(null);\n\n  const isLifted = (active || hovered) && !disabled;\n  const showDot = required || active;\n  const dotMode = active ? \"active\" : required ? \"required\" : \"none\";\n\n  const setLabelRef = useCallback(\n    (node: HTMLLabelElement | null) => {\n      labelElRef.current = node;\n      assignRef(ref, node);\n    },\n    [ref]\n  );\n\n  // Subtle hover / active micro-lift\n  useEffect(() => {\n    const el = labelElRef.current;\n    if (!el) return;\n\n    liftAnimRef.current?.cancel();\n    const targetY = isLifted ? -1 : 0;\n\n    if (prefersReducedMotion()) {\n      el.style.transform = targetY === 0 ? \"\" : `translate3d(0px, ${targetY}px, 0px)`;\n      return () => {\n        el.style.transform = \"\";\n      };\n    }\n\n    liftAnimRef.current = animate(el, {\n      translateY: targetY,\n      ease: spring({ stiffness: 480, damping: 28, mass: 0.8 }),\n      onComplete: () => {\n        if (targetY === 0) {\n          el.style.transform = \"\";\n        }\n      },\n    });\n\n    return () => {\n      liftAnimRef.current?.cancel();\n      el.style.transform = \"\";\n    };\n  }, [isLifted]);\n\n  // Crisp glowing indicator dot entrance\n  useEffect(() => {\n    const dot = dotRef.current;\n    if (!dot || !showDot) return;\n\n    dotAnimRef.current?.cancel();\n\n    if (prefersReducedMotion()) {\n      dot.style.opacity = \"\";\n      dot.style.transform = \"\";\n      return;\n    }\n\n    dotAnimRef.current = animate(dot, {\n      opacity: [0, 1],\n      scale: [0.5, 1],\n      ease: spring({ stiffness: 520, damping: 22, mass: 0.75 }),\n      onComplete: () => {\n        dot.style.opacity = \"\";\n        dot.style.transform = \"\";\n      },\n    });\n\n    return () => {\n      dotAnimRef.current?.cancel();\n      dot.style.opacity = \"\";\n      dot.style.transform = \"\";\n    };\n  }, [showDot, dotMode]);\n\n  const handleMouseEnter = (event: MouseEvent<HTMLLabelElement>) => {\n    if (!disabled) setHovered(true);\n    onMouseEnter?.(event);\n  };\n\n  const handleMouseLeave = (event: MouseEvent<HTMLLabelElement>) => {\n    setHovered(false);\n    onMouseLeave?.(event);\n  };\n\n  return (\n    <label\n      ref={setLabelRef}\n      htmlFor={htmlFor}\n      className={cn(\"thesa-field-label\", className)}\n      data-state={disabled ? \"disabled\" : active ? \"active\" : \"idle\"}\n      data-size={size}\n      data-active={active ? \"true\" : \"false\"}\n      data-required={required ? \"true\" : \"false\"}\n      data-disabled={disabled ? \"true\" : \"false\"}\n      aria-disabled={disabled || undefined}\n      onMouseEnter={handleMouseEnter}\n      onMouseLeave={handleMouseLeave}\n      {...rest}\n    >\n      {effect ? (\n        <span className=\"thesa-field-label__effect\" aria-hidden=\"true\">\n          {effect}\n        </span>\n      ) : null}\n\n      <span className=\"thesa-field-label__text\">{children}</span>\n\n      {showDot ? (\n        <span\n          ref={dotRef}\n          className=\"thesa-field-label__dot\"\n          data-tone={dotMode}\n          aria-hidden=\"true\"\n        />\n      ) : null}\n\n      {optional && !required ? (\n        <span className=\"thesa-field-label__pill\">Optional</span>\n      ) : null}\n\n      {badge ? (\n        <span className=\"thesa-field-label__pill thesa-field-label__pill--badge\">\n          {badge}\n        </span>\n      ) : null}\n    </label>\n  );\n}\n\nexport default FieldLabel;\n",
+      "type": "registry:ui",
+      "target": "@ui/field-label/component.tsx"
+    },
+    {
+      "path": "styles.css",
+      "content": "@layer theme, base, components, utilities;\n\n@layer components {\n  .thesa-field-label {\n    --fl-fg: var(--foreground, hsl(220 10% 94%));\n    --fl-muted: var(--muted-foreground, hsl(220 7% 61%));\n    --fl-dot-required: var(--destructive, hsl(0 72% 58%));\n    --fl-dot-active: var(--foreground, hsl(220 10% 94%));\n    --fl-pill-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));\n    --fl-pill-border: var(--shell-border, hsl(220 14% 96% / 0.085));\n    --fl-font-size: var(--text-body-s, 0.8125rem);\n\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    gap: 7px;\n    width: fit-content;\n    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);\n    font-size: var(--fl-font-size);\n    font-weight: var(--thesa-ui-weight, 500);\n    line-height: 1.35;\n    letter-spacing: -0.008em;\n    color: color-mix(in srgb, var(--fl-fg) 84%, var(--fl-muted));\n    cursor: pointer;\n    user-select: none;\n    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-field-label {\n    --fl-dot-required: var(--destructive, hsl(0 72% 50%));\n    --fl-dot-active: hsl(222 18% 12%);\n    --fl-pill-bg: hsl(220 18% 94.5%);\n    --fl-pill-border: hsl(220 16% 86%);\n  }\n\n  .thesa-field-label[data-size=\"sm\"] {\n    --fl-font-size: var(--text-caption, 0.75rem);\n    gap: 6px;\n  }\n\n  .thesa-field-label:hover:not([data-disabled=\"true\"]),\n  .thesa-field-label[data-active=\"true\"]:not([data-disabled=\"true\"]) {\n    color: var(--fl-fg);\n  }\n\n  .thesa-field-label[data-disabled=\"true\"] {\n    opacity: 0.5;\n    cursor: not-allowed;\n  }\n\n  .thesa-field-label__effect {\n    position: absolute;\n    inset: -4px -6px;\n    border-radius: var(--radius-3, 8px);\n    overflow: hidden;\n    pointer-events: none;\n    z-index: 0;\n  }\n\n  .thesa-field-label__text {\n    position: relative;\n    z-index: 1;\n  }\n\n  .thesa-field-label__dot {\n    position: relative;\n    z-index: 1;\n    width: 6px;\n    height: 6px;\n    border-radius: 9999px;\n    flex-shrink: 0;\n    transition:\n      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),\n      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));\n  }\n\n  .thesa-field-label__dot[data-tone=\"required\"] {\n    background: var(--fl-dot-required);\n    box-shadow: 0 0 8px color-mix(in srgb, var(--fl-dot-required) 60%, transparent);\n  }\n\n  .thesa-field-label__dot[data-tone=\"active\"] {\n    background: var(--fl-dot-active);\n    box-shadow:\n      0 0 0 2.5px color-mix(in srgb, var(--fl-dot-active) 18%, transparent),\n      0 0 10px color-mix(in srgb, var(--fl-dot-active) 48%, transparent);\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-field-label__dot[data-tone=\"active\"] {\n    box-shadow:\n      0 0 0 2.5px hsl(220 26% 48% / 0.16),\n      0 1px 3px hsl(220 22% 18% / 0.12);\n  }\n\n  .thesa-field-label__pill {\n    position: relative;\n    z-index: 1;\n    display: inline-flex;\n    align-items: center;\n    padding: 2.5px 7px;\n    border-radius: 9999px;\n    font-family: var(--font-mono, ui-monospace, monospace);\n    font-size: 0.6875rem;\n    font-weight: 500;\n    line-height: 1.1;\n    letter-spacing: 0.01em;\n    color: var(--fl-muted);\n    background: var(--fl-pill-bg);\n    border: 1px solid var(--fl-pill-border);\n    box-shadow: var(--shadow-inset, inset 0 1px 1px hsl(220 24% 1% / 0.25));\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-field-label__pill {\n    box-shadow: 0 1px 1px hsl(220 20% 18% / 0.03);\n  }\n\n  .thesa-field-label__pill--badge {\n    color: var(--fl-fg);\n    background: color-mix(in srgb, var(--fl-fg) 8%, var(--card, hsl(220 7% 10.5%)));\n    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-field-label__pill--badge {\n    background: hsl(0 0% 100%);\n    border-color: hsl(220 16% 82%);\n    box-shadow: 0 1px 2px hsl(220 24% 18% / 0.05);\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .thesa-field-label,\n    .thesa-field-label__dot {\n      transition: none;\n    }\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@ui/field-label/styles.css"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "font-mono": "\"Geist Mono Variable\", ui-monospace, monospace",
+      "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "motion-menu": "120ms",
+      "motion-panel": "180ms",
+      "radius-3": "12px",
+      "shadow-inset": "inset 0 0 0 1px color-mix(in srgb, var(--shadow-tint) 8%, transparent)",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 7%, transparent)",
+      "text-body-s": "14px",
+      "text-caption": "12px",
+      "thesa-ui-weight": "600"
+    },
+    "light": {
+      "card": "#ffffff",
+      "destructive": "#dc2626",
+      "foreground": "#09090b",
+      "muted-foreground": "#52525b",
+      "shadow-tint": "#09090b",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 7%, transparent)"
+    },
+    "dark": {
+      "card": "#141417",
+      "destructive": "#ef4444",
+      "foreground": "#fafafa",
+      "muted-foreground": "#a1a1aa",
+      "shadow-tint": "#000000",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 9%, transparent)"
+    }
+  },
+  "type": "registry:ui"
+}

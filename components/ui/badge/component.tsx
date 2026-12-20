@@ -31,7 +31,11 @@ const GLYPHS: Record<BadgeStatus, { label: string; path: string }> = {
   danger: { label: "Error: ", path: "M4 4l8 8M12 4l-8 8" },
 };
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -80,16 +84,16 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     [ref],
   );
 
-  // Stamp in: drops from slightly above its size and settles.
+  // Stamp in: restrained tactile settle.
   useIsoLayoutEffect(() => {
     const host = hostRef.current;
     if (!host || reducedMotion()) return;
     const t = motionTokens(host);
     const stamp = animate(host, {
-      scale: { from: 1.35, to: 1, ease: "outElastic(1, .55)" },
-      rotate: { from: -5, to: 0, ease: "outElastic(1, .55)" },
+      scale: { from: 1.08, to: 1, ease: t.easeOut },
+      rotate: { from: -2, to: 0, ease: t.easeOut },
       opacity: { from: 0, to: 1, duration: t.panel, ease: t.easeOut },
-      duration: t.reveal * 1.3,
+      duration: t.panel * 1.8,
       onComplete: () => {
         host.style.removeProperty("transform");
         host.style.removeProperty("opacity");
@@ -100,7 +104,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     };
   }, []);
 
-  // Status change: the previous material slides off and the new glyph is pressed in.
+  // Status change: the previous material slides off and the new glyph settles in.
   useIsoLayoutEffect(() => {
     const previous = lastStatus.current;
     lastStatus.current = status;
@@ -113,14 +117,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       animate(wipe, {
         translateX: ["0%", "115%"],
         opacity: [1, 1],
-        duration: t.reveal,
+        duration: t.reveal * 0.85,
         ease: t.easeOut,
         onComplete: () => wipe.removeAttribute("style"),
       }),
     ];
     if (glyphRef.current) {
       running.push(
-        animate(glyphRef.current, { scale: [1.8, 1], opacity: [0, 1], duration: t.reveal, ease: t.easeOut }),
+        animate(glyphRef.current, { scale: [1.3, 1], opacity: [0, 1], duration: t.panel * 1.6, ease: t.easeOut }),
       );
     }
     return () => {

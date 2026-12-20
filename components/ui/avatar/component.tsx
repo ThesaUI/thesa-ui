@@ -51,7 +51,10 @@ const PRESENCE: Record<AvatarPresence, { label: string; path: string }> = {
   offline: { label: "offline", path: "M5.5 5.5l5 5m0-5-5 5" },
 };
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 

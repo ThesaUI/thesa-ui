@@ -48,7 +48,10 @@ export interface DropdownMenuProps {
   className?: string;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -197,20 +200,23 @@ export function DropdownMenu({
       }
       if (!reducedMotion()) {
         const t = motionTokens(panel);
-        const from = panel.dataset.side === "top" ? 70 : -70;
+        const from = panel.dataset.side === "top" ? 18 : -18;
+        const shift = panel.dataset.side === "top" ? 6 : -6;
         running.current = [
           animate(panel, {
-            perspective: [600, 600],
+            perspective: [680, 680],
             rotateX: [from, 0],
+            scale: [0.96, 1],
+            translateY: [shift, 0],
             opacity: [0, 1],
-            duration: t.panel * 2,
+            duration: t.panel * 1.4,
             ease: t.easeOut,
           }),
           animate(rows, {
             opacity: [0, 1],
-            translateY: [-8, 0],
+            translateY: [-6, 0],
             duration: t.panel,
-            delay: (_target: unknown, index?: number) => t.press + (index ?? 0) * (t.press / 2),
+            delay: (_target: unknown, index?: number) => t.press * 0.6 + (index ?? 0) * (t.press / 3),
             ease: t.easeOut,
           }),
         ];

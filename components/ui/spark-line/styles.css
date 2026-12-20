@@ -1,0 +1,331 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-spark-line {
+    --spark-line-bg: var(--card, hsl(220 7% 10.5%));
+    --spark-line-fg: var(--foreground, hsl(220 10% 94%));
+    --spark-line-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --spark-line-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --spark-line-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --spark-line-stroke: var(--foreground, hsl(220 10% 94%));
+    --spark-line-accent-text: var(--foreground, hsl(220 10% 94%));
+    --spark-line-aura: color-mix(
+      in srgb,
+      var(--spark-line-stroke) 22%,
+      transparent
+    );
+    --spark-line-halo: color-mix(
+      in srgb,
+      var(--spark-line-stroke) 32%,
+      transparent
+    );
+    --spark-line-tooltip-bg: color-mix(
+      in srgb,
+      var(--card, hsl(220 7% 10.5%)) 92%,
+      var(--foreground, hsl(220 10% 94%))
+    );
+    --spark-line-radius: var(--radius-card, 20px);
+
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--spark-line-border);
+    border-radius: var(--spark-line-radius);
+    background: var(--spark-line-bg);
+    color: var(--spark-line-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    isolation: isolate;
+  }
+
+  .thesa-spark-line[data-tone="neutral"] {
+    --spark-line-stroke: var(--foreground, hsl(220 10% 94%));
+    --spark-line-accent-text: var(--foreground, hsl(220 10% 94%));
+  }
+
+  .thesa-spark-line[data-tone="success"] {
+    --spark-line-stroke: var(--success, hsl(152 56% 46%));
+    --spark-line-accent-text: var(--success-text, hsl(152 68% 70%));
+  }
+
+  .thesa-spark-line[data-tone="warning"] {
+    --spark-line-stroke: var(--gold, hsl(38 72% 60%));
+    --spark-line-accent-text: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-spark-line[data-tone="destructive"] {
+    --spark-line-stroke: var(--destructive, hsl(0 72% 58%));
+    --spark-line-accent-text: var(--destructive-text, hsl(0 84% 76%));
+  }
+
+  .thesa-spark-line__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-spark-line__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .thesa-spark-line__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+  }
+
+  .thesa-spark-line__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--spark-line-muted);
+    letter-spacing: -0.005em;
+  }
+
+  .thesa-spark-line__readout {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--spark-line-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    color: var(--spark-line-accent-text);
+  }
+
+  .thesa-spark-line__stage {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--spark-line-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    cursor: crosshair;
+    touch-action: pan-y;
+    outline: none;
+    overflow: visible;
+  }
+
+  .thesa-spark-line__stage:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-spark-line__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--spark-line-stroke);
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-spark-line__area {
+    opacity: 1;
+  }
+
+  .thesa-spark-line__path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Soft vertical spotlight aura behind scrubbed data point (zero harsh 1px lines) */
+  .thesa-spark-line__aura {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: -10px;
+    width: 20px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--spark-line-aura) 35%,
+      var(--spark-line-aura) 70%,
+      transparent 100%
+    );
+    pointer-events: none;
+    opacity: 0;
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+
+  /* Glowing focal comet dot anchored at exact integer coordinates */
+  .thesa-spark-line__comet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-spark-line__comet-halo {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      var(--spark-line-halo) 0%,
+      transparent 72%
+    );
+    transition: transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-spark-line__comet[data-scrubbing="true"] .thesa-spark-line__comet-halo {
+    transform: scale(1.25);
+  }
+
+  .thesa-spark-line__comet-core {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--spark-line-stroke);
+    box-shadow:
+      0 0 0 2px var(--spark-line-bg),
+      0 0 10px var(--spark-line-halo);
+  }
+
+  /* Floating sculpted tooltip pill */
+  .thesa-spark-line__tooltip {
+    position: absolute;
+    top: -32px;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--spark-line-border);
+    background: var(--spark-line-tooltip-bg);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 4;
+    will-change: transform, opacity;
+  }
+
+  .thesa-spark-line__tooltip-label {
+    color: var(--spark-line-muted);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  .thesa-spark-line__tooltip-value {
+    color: var(--spark-line-accent-text);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  /* Porcelain Daylight Light Mode Tuning */
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line {
+    --spark-line-bg: hsl(0 0% 100%);
+    --spark-line-border: hsl(220 18% 18% / 0.06);
+    --spark-line-well: hsl(220 18% 95%);
+    --spark-line-tooltip-bg: hsl(0 0% 100%);
+    background: var(--spark-line-bg);
+    border-color: var(--spark-line-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line[data-tone="neutral"] {
+    --spark-line-stroke: hsl(222 24% 24%);
+    --spark-line-accent-text: hsl(222 18% 14%);
+    --spark-line-aura: hsl(220 26% 48% / 0.14);
+    --spark-line-halo: hsl(220 28% 46% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line[data-tone="success"] {
+    --spark-line-stroke: hsl(152 60% 36%);
+    --spark-line-accent-text: hsl(152 64% 28%);
+    --spark-line-aura: hsl(152 54% 40% / 0.14);
+    --spark-line-halo: hsl(152 56% 40% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line[data-tone="warning"] {
+    --spark-line-stroke: hsl(36 82% 42%);
+    --spark-line-accent-text: hsl(36 82% 36%);
+    --spark-line-aura: hsl(38 78% 48% / 0.15);
+    --spark-line-halo: hsl(38 78% 48% / 0.26);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line[data-tone="destructive"] {
+    --spark-line-stroke: hsl(0 72% 48%);
+    --spark-line-accent-text: hsl(0 72% 40%);
+    --spark-line-aura: hsl(0 68% 50% / 0.14);
+    --spark-line-halo: hsl(0 68% 50% / 0.24);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line__stage {
+    background: var(--spark-line-well);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line__readout {
+    background: hsl(220 18% 94.5%);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spark-line__tooltip {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 26% 48% / 0.14);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-spark-line__aura,
+    .thesa-spark-line__comet,
+    .thesa-spark-line__comet-halo,
+    .thesa-spark-line__tooltip {
+      transition: none;
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-spark-line__aura,
+  [data-reduced-motion="true"] .thesa-spark-line__comet,
+  [data-reduced-motion="true"] .thesa-spark-line__comet-halo,
+  [data-reduced-motion="true"] .thesa-spark-line__tooltip {
+    transition: none;
+    will-change: auto;
+  }
+}

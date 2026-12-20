@@ -2,14 +2,14 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Energy Core. All colors derive from the host's own background color, so the effect needs no palette. */
+  /* Energy Core. Calibrated 16px bleed for kinetic orbital comet and expanding liquid shockwave. */
 
   .thesa-energy-core {
-    --energy-core-bleed: 28px;
+    --energy-core-bleed: 16px;
     position: absolute;
     inset: calc(var(--energy-core-bleed) * -1);
     display: block;
-    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -27,31 +27,33 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: a halo and ring outside the shell. */
+  /* Clean interior specular fallback for no WebGL, lost context, and reduced motion. Zero dashed borders. */
   .thesa-energy-core__fallback {
-    --energy-core-glow: var(--energy-core-shell, var(--foreground));
+    --energy-core-glow: var(--energy-core-shell, currentColor);
     position: absolute;
     inset: var(--energy-core-bleed);
-    border-radius: inherit;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--energy-core-glow) 11%, transparent),
+      transparent 72%
+    );
   }
 
-  .thesa-energy-core__fallback::after {
-    content: "";
-    position: absolute;
-    inset: -5px;
-    border: 1px solid color-mix(in srgb, var(--energy-core-glow) 40%, transparent);
-    border-radius: 999px;
-    box-shadow: 0 0 18px color-mix(in srgb, var(--energy-core-glow) 28%, transparent);
+  .thesa-energy-core[data-state="loading"] .thesa-energy-core__fallback {
+    background: radial-gradient(
+      95% 110% at 50% 15%,
+      color-mix(in srgb, var(--energy-core-glow) 15%, transparent),
+      transparent 76%
+    );
   }
 
-  .thesa-energy-core[data-state="loading"] .thesa-energy-core__fallback::after {
-    border-style: dashed;
-    border-color: color-mix(in srgb, var(--energy-core-glow) 75%, transparent);
-  }
-
-  .thesa-energy-core[data-state="success"] .thesa-energy-core__fallback::after {
-    border-width: 2px;
-    border-color: color-mix(in srgb, var(--energy-core-glow) 85%, transparent);
+  .thesa-energy-core[data-state="success"] .thesa-energy-core__fallback {
+    background: radial-gradient(
+      100% 115% at 50% 10%,
+      color-mix(in srgb, var(--energy-core-glow) 18%, transparent),
+      transparent 78%
+    );
   }
 
   .thesa-energy-core[data-disabled] .thesa-energy-core__fallback {
@@ -60,5 +62,33 @@
 
   .thesa-energy-core[data-status="ready"] .thesa-energy-core__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-energy-core[data-status="ready"] .thesa-energy-core__canvas {
+    opacity: 0.92;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-energy-core__fallback {
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--energy-core-glow) 8%, transparent),
+      transparent 72%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-energy-core[data-state="loading"] .thesa-energy-core__fallback {
+    background: radial-gradient(
+      95% 110% at 50% 15%,
+      color-mix(in srgb, var(--energy-core-glow) 11%, transparent),
+      transparent 76%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-energy-core[data-state="success"] .thesa-energy-core__fallback {
+    background: radial-gradient(
+      100% 115% at 50% 10%,
+      color-mix(in srgb, var(--energy-core-glow) 13%, transparent),
+      transparent 78%
+    );
   }
 }

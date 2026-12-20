@@ -7,20 +7,46 @@
 
   .thesa-drawer-trigger,
   .thesa-drawer__close {
-    border: 1px solid var(--border);
+    border: 0;
     background: var(--card);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-s);
-    font-weight: var(--thesa-ui-weight);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
     cursor: pointer;
     touch-action: manipulation;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-drawer-trigger {
-    min-height: 40px;
+    min-height: 38px;
     padding: var(--space-2) var(--space-5);
-    border-radius: var(--thesa-btn-radius);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow:
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.095));
+  }
+
+  @media (hover: hover) {
+    .thesa-drawer-trigger:hover {
+      box-shadow:
+        0 8px 20px -6px hsl(220 24% 2% / 0.6),
+        0 0 0 1px var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    }
+  }
+
+  .thesa-drawer-trigger:active {
+    transform: scale(0.97);
+  }
+
+  .thesa-drawer-trigger:focus:not(:focus-visible),
+  .thesa-drawer__close:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .thesa-drawer-trigger:focus-visible,
@@ -31,7 +57,7 @@
 
   .thesa-drawer {
     --drawer-size: 22rem;
-    --drawer-radius: var(--radius-card);
+    --drawer-radius: var(--radius-card, 20px);
     position: fixed;
     inset: 0 0 0 auto;
     z-index: 50;
@@ -104,10 +130,13 @@
     box-sizing: border-box;
     min-height: 0;
     overflow: hidden;
-    border: 1px solid var(--border);
+    border: 0;
     border-radius: inherit;
     background: var(--card);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.1));
     font-family: var(--font-sans);
   }
 
@@ -132,8 +161,9 @@
     justify-self: center;
     width: 40px;
     height: 4px;
+    margin-bottom: var(--space-1);
     border-radius: 999px;
-    background: var(--border);
+    background: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
   }
 
   .thesa-drawer[data-side="bottom"] .thesa-drawer__grip {
@@ -142,24 +172,37 @@
 
   .thesa-drawer__title {
     margin: 0;
-    font-size: var(--text-body);
-    font-weight: var(--thesa-ui-weight);
+    font-size: var(--text-body, 0.9375rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
   }
 
   .thesa-drawer__description {
     grid-column: 1 / -1;
     margin: 0;
     font-size: var(--text-body-s);
+    line-height: 1.5;
     color: var(--muted-foreground);
   }
 
   .thesa-drawer__close {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     padding: 0;
-    border-radius: 999px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--muted-foreground);
+  }
+
+  @media (hover: hover) {
+    .thesa-drawer__close:hover {
+      background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+      color: var(--foreground);
+    }
   }
 
   .thesa-drawer__close svg {
@@ -178,20 +221,27 @@
     overscroll-behavior: contain;
     padding: 0 var(--space-5) var(--space-5);
     font-size: var(--text-body-s);
+    line-height: 1.55;
   }
 
+  /* Recessed tonal well footer (zero harsh divider line) */
   .thesa-drawer__footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
-    border-top: 1px solid var(--border);
+    margin: 0 var(--space-4) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-4, 10px);
+    background: color-mix(in srgb, var(--foreground) 4.5%, var(--background));
+    box-shadow: inset 0 1px 2px hsl(220 24% 1% / 0.42);
   }
 
   /* Restrained depth: the page falls away behind a soft shade. */
   .thesa-drawer::backdrop {
-    background: color-mix(in srgb, var(--shadow-tint) 28%, transparent);
+    background: color-mix(in srgb, var(--shadow-tint) 32%, transparent);
+    backdrop-filter: blur(4px);
     opacity: 0;
     transition: opacity var(--motion-panel) var(--ease-out);
   }
@@ -206,9 +256,63 @@
     }
   }
 
+  /* Crisp Silk & Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer-trigger {
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer-trigger:hover {
+    box-shadow:
+      0 6px 18px -4px hsl(220 24% 18% / 0.08),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.11);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer__panel {
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 16px 38px -8px hsl(220 24% 18% / 0.11),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer__close {
+    background: hsl(220 18% 95%);
+    color: hsl(220 10% 42%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer__close:hover {
+    background: hsl(220 18% 90.5%);
+    color: hsl(222 18% 12%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer__grip {
+    background: hsl(220 18% 18% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer__footer {
+    background: hsl(220 18% 95.5%);
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-drawer::backdrop {
+    background: hsl(220 22% 18% / 0.14);
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .thesa-drawer-trigger,
+    .thesa-drawer__close,
     .thesa-drawer::backdrop {
       transition: none;
     }
+  }
+
+  [data-reduced-motion="true"] .thesa-drawer-trigger,
+  [data-reduced-motion="true"] .thesa-drawer__close,
+  [data-reduced-motion="true"] .thesa-drawer::backdrop {
+    transition: none;
   }
 }

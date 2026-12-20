@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { animate, cubicBezier, stagger, type JSAnimation } from "animejs";
+import { animate, cubicBezier, spring, stagger, type JSAnimation } from "animejs";
 import { cn } from "cn";
 import "./styles.css";
 
@@ -42,7 +42,11 @@ export interface TabsProps {
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -62,14 +66,11 @@ function motionTokens(el: Element) {
   };
 }
 
-/** The indicator is this wide before scaling. */
-const BASE = 100;
-
 /**
  * Tabs with tablist, tab and tabpanel semantics, arrow, Home and End keys, and automatic or manual
- * activation. The indicator compresses while it travels and expands to fit the new tab; panel content
- * leaves and enters in the direction of travel. Pass `effect` to put a visual layer, such as
- * `<ShiftingRail />`, behind the tab list.
+ * activation. A sculpted luminous pill capsule glides smoothly between tabs using exact integer
+ * layout geometry; panel content leaves and enters in the direction of travel. Pass `effect` to put
+ * a visual layer, such as `<ShiftingRail />`, behind the tab list.
  */
 export function Tabs({
   items,
@@ -112,37 +113,27 @@ export function Tabs({
     const list = listRef.current;
     const tab = tabs()[index];
     if (!indicator || !list || !tab) return;
-    const x = tab.offsetLeft;
-    const w = tab.offsetWidth;
-    // Where the indicator is right now, even halfway through an earlier move.
-    const now = indicator.getBoundingClientRect();
-    const frame = list.getBoundingClientRect();
-    const zoom = frame.width / list.offsetWidth || 1;
-    const fromX = (now.left - frame.left) / zoom + list.scrollLeft;
-    const fromW = now.width / zoom;
+    const targetX = Math.round(tab.offsetLeft);
+    const targetW = Math.round(tab.offsetWidth);
     travel.current?.cancel();
     travel.current = null;
     if (!move || !placed.current || reducedMotion()) {
-      indicator.style.transform = `translateX(${x}px) scaleX(${w / BASE})`;
+      indicator.style.transition = "none";
+      indicator.style.width = `${targetW}px`;
+      indicator.style.transform = `translate3d(${targetX}px, 0, 0)`;
+      indicator.dataset.ready = "true";
       placed.current = true;
       return;
     }
-    const t = motionTokens(indicator);
-    const small = Math.min(fromW, w) * 0.4;
-    const middle = (fromX + fromW / 2 + x + w / 2) / 2 - small / 2;
+    indicator.style.transition = "";
+    indicator.style.width = `${targetW}px`;
+    indicator.dataset.ready = "true";
     travel.current = animate(indicator, {
-      translateX: [
-        { from: fromX, to: middle, duration: t.panel, ease: "linear" },
-        { to: x, duration: t.reveal * 0.7, ease: t.easeOut },
-      ],
-      scaleX: [
-        { from: fromW / BASE, to: small / BASE, duration: t.panel, ease: "linear" },
-        { to: w / BASE, duration: t.reveal * 0.7, ease: t.easeOut },
-      ],
-      scaleY: [
-        { from: 1, to: 1.8, duration: t.panel, ease: "linear" },
-        { to: 1, duration: t.reveal * 0.7, ease: t.easeOut },
-      ],
+      translateX: targetX,
+      ease: spring({ stiffness: 430, damping: 28, mass: 0.86 }),
+      onComplete: () => {
+        indicator.style.transform = `translate3d(${targetX}px, 0, 0)`;
+      },
     });
   };
 
@@ -242,6 +233,7 @@ export function Tabs({
           </span>
         ) : null}
         <div ref={listRef} className="thesa-tabs__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+          <span ref={indicatorRef} className="thesa-tabs__indicator" aria-hidden="true" />
           {items.map((item) => (
             <button
               key={item.id}
@@ -258,7 +250,6 @@ export function Tabs({
               {item.label}
             </button>
           ))}
-          <span ref={indicatorRef} className="thesa-tabs__indicator" aria-hidden="true" />
         </div>
       </div>
       {items.map((item) => (

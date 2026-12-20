@@ -1,0 +1,404 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-text-field {
+    --tf-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tf-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tf-elevated: var(--card, hsl(220 7% 10.5%));
+    --tf-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --tf-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 36%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --tf-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 48%, transparent);
+    --tf-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --tf-ring-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 24%, transparent);
+    --tf-fg: var(--foreground, hsl(220 10% 94%));
+    --tf-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --tf-error: var(--destructive, hsl(0 72% 58%));
+    --tf-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --tf-radius: var(--radius-4, 10px);
+    --tf-height: 42px;
+    --tf-px: 12px;
+    --tf-font-size: var(--text-body-s, 0.8125rem);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--tf-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field {
+    --tf-well: hsl(220 18% 95%);
+    --tf-well-hover: hsl(220 18% 97%);
+    --tf-elevated: hsl(0 0% 100%);
+    --tf-border: hsl(220 16% 86%);
+    --tf-border-focus: hsl(222 22% 18% / 0.34);
+    --tf-ring-core: hsl(222 22% 18% / 0.34);
+    --tf-ring-aura: hsl(220 26% 45% / 0.12);
+    --tf-ring-glow: hsl(220 22% 18% / 0.05);
+  }
+
+  .thesa-text-field[data-size="sm"] {
+    --tf-height: 36px;
+    --tf-px: 10px;
+    --tf-font-size: var(--text-caption, 0.75rem);
+  }
+
+  .thesa-text-field[data-size="lg"] {
+    --tf-height: 48px;
+    --tf-px: 14px;
+    --tf-font-size: var(--text-body, 0.9375rem);
+  }
+
+  .thesa-text-field[data-floating-label="true"] {
+    --tf-height: 50px;
+  }
+
+  .thesa-text-field[data-floating-label="true"][data-size="sm"] {
+    --tf-height: 44px;
+  }
+
+  .thesa-text-field[data-floating-label="true"][data-size="lg"] {
+    --tf-height: 56px;
+  }
+
+  .thesa-text-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--tf-muted);
+    cursor: pointer;
+    user-select: none;
+    transform-origin: left bottom;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-text-field[data-filled="true"] .thesa-text-field__label {
+    color: color-mix(in srgb, var(--tf-fg) 82%, var(--tf-muted));
+  }
+
+  .thesa-text-field[data-focused="true"] .thesa-text-field__label {
+    color: var(--tf-fg);
+  }
+
+  .thesa-text-field[data-invalid="true"] .thesa-text-field__label {
+    color: var(--tf-error-text);
+  }
+
+  .thesa-text-field__label--floating {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    margin-top: -0.65em;
+    z-index: 2;
+    font-size: var(--tf-font-size);
+    line-height: 1.3;
+    pointer-events: none;
+    transform-origin: left center;
+  }
+
+  .thesa-text-field__required {
+    color: var(--tf-error);
+    font-weight: 600;
+  }
+
+  .thesa-text-field__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tf-height);
+    padding-inline: var(--tf-px);
+    background: var(--tf-well);
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: visible;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field__control {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  /* Pure CSS luminous perimeter focus ring & soft aura */
+  .thesa-text-field__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--tf-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 1.5px var(--tf-ring-core),
+      0 0 0 4.5px var(--tf-ring-aura),
+      0 0 20px -3px var(--tf-ring-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.22);
+    will-change: transform, opacity;
+    transition: box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-text-field[data-invalid="true"] .thesa-text-field__ring {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--tf-error) 78%, transparent),
+      0 0 0 4.5px color-mix(in srgb, var(--tf-error) 18%, transparent),
+      0 0 18px -3px color-mix(in srgb, var(--tf-error) 34%, transparent),
+      inset 0 1px 0 hsl(0 0% 100% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field__ring {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.34),
+      0 0 0 3px hsl(220 26% 45% / 0.12),
+      0 2px 6px hsl(220 22% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field[data-invalid="true"] .thesa-text-field__ring {
+    box-shadow:
+      inset 0 0 0 1px var(--tf-error),
+      0 0 0 3px hsl(0 72% 50% / 0.14),
+      0 2px 6px hsl(0 72% 50% / 0.05);
+  }
+
+  .thesa-text-field[data-disabled="false"]:hover .thesa-text-field__control {
+    background: var(--tf-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field[data-disabled="false"]:hover .thesa-text-field__control {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-text-field[data-focused="true"] .thesa-text-field__control,
+  .thesa-text-field[data-focused="true"]:hover .thesa-text-field__control {
+    background: var(--tf-elevated);
+    border-color: var(--tf-border-focus);
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field[data-focused="true"] .thesa-text-field__control,
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field[data-focused="true"]:hover .thesa-text-field__control {
+    background: var(--tf-elevated);
+    border-color: hsl(222 22% 18% / 0.24);
+    box-shadow: 0 2px 6px hsl(220 22% 18% / 0.05);
+  }
+
+  .thesa-text-field[data-invalid="true"] .thesa-text-field__control {
+    background: color-mix(in srgb, var(--tf-error) 6%, var(--tf-elevated));
+    border-color: color-mix(in srgb, var(--tf-error) 62%, var(--tf-border));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-text-field[data-invalid="true"] .thesa-text-field__control {
+    background: hsl(0 80% 99%);
+    border-color: var(--tf-error);
+    box-shadow: none;
+  }
+
+  .thesa-text-field[data-disabled="true"] .thesa-text-field__control {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-text-field[data-disabled="true"] .thesa-text-field__label {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .thesa-text-field__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-text-field__affix {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--tf-muted);
+    white-space: nowrap;
+    user-select: none;
+    flex-shrink: 0;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-text-field[data-focused="true"] .thesa-text-field__affix {
+    color: color-mix(in srgb, var(--tf-fg) 76%, var(--tf-muted));
+  }
+
+  .thesa-text-field__field-wrap {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: calc(var(--tf-height) - 2px);
+  }
+
+  .thesa-text-field__input {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tf-fg);
+    font-family: inherit;
+    font-size: var(--tf-font-size);
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .thesa-text-field[data-floating-label="true"] .thesa-text-field__input {
+    padding-top: 15px;
+    padding-bottom: 2px;
+  }
+
+  .thesa-text-field[data-floating-label="true"][data-size="sm"] .thesa-text-field__input {
+    padding-top: 13px;
+  }
+
+  .thesa-text-field[data-floating-label="true"][data-size="lg"] .thesa-text-field__input {
+    padding-top: 17px;
+  }
+
+  .thesa-text-field__input::placeholder {
+    color: var(--tf-muted);
+    opacity: 0.65;
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-text-field[data-floating-label="true"][data-label-raised="false"]
+    .thesa-text-field__input::placeholder {
+    opacity: 0;
+  }
+
+  .thesa-text-field__input:disabled {
+    cursor: not-allowed;
+  }
+
+  .thesa-text-field__clear {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-2, 6px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--tf-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    will-change: transform, opacity;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-text-field__clear[data-visible="false"] {
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  .thesa-text-field__clear:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--tf-fg);
+  }
+
+  .thesa-text-field__clear:focus-visible {
+    outline: 2px solid var(--tf-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-text-field__message {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+  }
+
+  .thesa-text-field__hint {
+    color: var(--tf-muted);
+  }
+
+  .thesa-text-field__error {
+    color: var(--tf-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-text-field__label,
+    .thesa-text-field__control,
+    .thesa-text-field__ring,
+    .thesa-text-field__affix,
+    .thesa-text-field__clear,
+    .thesa-text-field__input::placeholder {
+      transition: none;
+    }
+
+    .thesa-text-field__label,
+    .thesa-text-field__control,
+    .thesa-text-field__ring,
+    .thesa-text-field__clear {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-text-field__label,
+  [data-reduced-motion="true"] .thesa-text-field__control,
+  [data-reduced-motion="true"] .thesa-text-field__ring,
+  [data-reduced-motion="true"] .thesa-text-field__affix,
+  [data-reduced-motion="true"] .thesa-text-field__clear,
+  [data-reduced-motion="true"] .thesa-text-field__input::placeholder {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-text-field__label,
+  [data-reduced-motion="true"] .thesa-text-field__control,
+  [data-reduced-motion="true"] .thesa-text-field__ring,
+  [data-reduced-motion="true"] .thesa-text-field__clear {
+    will-change: auto;
+  }
+}

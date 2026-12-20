@@ -41,7 +41,10 @@ export interface DrawerProps extends Omit<DialogHTMLAttributes<HTMLDialogElement
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {

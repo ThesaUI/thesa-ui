@@ -25,11 +25,21 @@ export function FoldedSpace({ className }: FoldedSpaceProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -84,7 +94,7 @@ export function FoldedSpace({ className }: FoldedSpaceProps) {
           paint();
           if (host.offsetWidth) {
             view.shape({
-              bleed: (root.offsetWidth - host.offsetWidth) / 2,
+              bleed: Math.max(0, (root.offsetWidth - host.offsetWidth) / 2),
               radius: parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0,
               up: host.dataset.side === "top",
             });

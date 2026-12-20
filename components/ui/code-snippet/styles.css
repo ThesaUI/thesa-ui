@@ -1,0 +1,405 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-code-snippet {
+    --code-snippet-bg: var(--card, hsl(220 7% 10.5%));
+    --code-snippet-fg: var(--foreground, hsl(220 10% 94%));
+    --code-snippet-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --code-snippet-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --code-snippet-well-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --code-snippet-pill-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --code-snippet-glaze: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      transparent
+    );
+    --code-snippet-spark: color-mix(
+      in srgb,
+      var(--success-text, hsl(152 68% 70%)) 70%,
+      hsl(0 0% 100%)
+    );
+    --code-snippet-spark-alt: color-mix(
+      in srgb,
+      var(--gold, hsl(38 72% 60%)) 82%,
+      hsl(0 0% 100%)
+    );
+    --code-snippet-badge-bg: var(--foreground, hsl(220 10% 94%));
+    --code-snippet-badge-fg: var(--background, hsl(220 8% 6.5%));
+    --code-glaze-x: 50%;
+    --code-glaze-y: 20%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--code-snippet-border);
+    border-radius: var(--radius-card, 20px);
+    background: var(--code-snippet-bg);
+    color: var(--code-snippet-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    isolation: isolate;
+    transition:
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-code-snippet[data-state="hover"],
+  .thesa-code-snippet[data-copied="true"] {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-code-snippet__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-code-snippet__glaze-clip {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-code-snippet__glaze {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(
+      260px circle at var(--code-glaze-x) var(--code-glaze-y),
+      var(--code-snippet-glaze) 0%,
+      color-mix(in srgb, var(--code-snippet-glaze) 40%, transparent) 40%,
+      transparent 75%
+    );
+  }
+
+  /* Top sculpted pill header — zero horizontal divider rule */
+  .thesa-code-snippet__header {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2, 8px);
+    padding: 2px 4px;
+  }
+
+  .thesa-code-snippet__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+    min-width: 0;
+  }
+
+  .thesa-code-snippet__filename {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    color: var(--code-snippet-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-code-snippet__lang {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--code-snippet-pill-bg);
+    color: var(--code-snippet-muted);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* Integrated sculpted Copy button */
+  .thesa-code-snippet__copy {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 11px;
+    border: 1px solid var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--code-snippet-pill-bg);
+    color: var(--code-snippet-fg);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    flex-shrink: 0;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-code-snippet__copy:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+  }
+
+  .thesa-code-snippet__copy:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-code-snippet__copy[data-copied="true"] {
+    border-color: color-mix(in srgb, var(--success, hsl(152 56% 46%)) 48%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 13%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    color: var(--success-text, hsl(152 68% 70%));
+  }
+
+  .thesa-code-snippet__badge-anchor {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .thesa-code-snippet__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--code-snippet-badge-bg);
+    color: var(--code-snippet-badge-fg);
+    box-shadow:
+      var(--shadow-md, 0 10px 28px -6px hsl(220 24% 2% / 0.62)),
+      0 0 0 1px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 34%, transparent);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate3d(0px, 8px, 0px) scale(0.88);
+  }
+
+  .thesa-code-snippet__badge-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--success, hsl(152 56% 46%));
+    flex-shrink: 0;
+  }
+
+  .thesa-code-snippet__icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .thesa-code-snippet__sparks {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .thesa-code-snippet__spark {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    color: var(--code-snippet-spark);
+    opacity: 0;
+    overflow: visible;
+  }
+
+  .thesa-code-snippet__spark--alt {
+    color: var(--code-snippet-spark-alt);
+  }
+
+  .thesa-code-snippet__svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .thesa-code-snippet__ring {
+    opacity: 0;
+    transform-origin: center center;
+    transform-box: fill-box;
+  }
+
+  .thesa-code-snippet__sheets,
+  .thesa-code-snippet__check-group {
+    transform-origin: center center;
+    transform-box: fill-box;
+  }
+
+  .thesa-code-snippet__check-group {
+    opacity: 0;
+  }
+
+  .thesa-code-snippet__copy-label {
+    line-height: 1;
+  }
+
+  /* Recessed inner code well */
+  .thesa-code-snippet__well {
+    position: relative;
+    z-index: 2;
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--code-snippet-well-bg);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow-x: auto;
+  }
+
+  .thesa-code-snippet__pre {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.65;
+    tab-size: 2;
+  }
+
+  .thesa-code-snippet__code {
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+    color: var(--code-snippet-fg);
+  }
+
+  .thesa-code-snippet__line {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    min-width: max-content;
+  }
+
+  .thesa-code-snippet__gutter {
+    min-width: 1.75ch;
+    text-align: right;
+    color: var(--code-snippet-muted);
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .thesa-code-snippet__text {
+    white-space: pre;
+  }
+
+  .thesa-code-snippet__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Crisp Porcelain Daylight Light Mode */
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet {
+    --code-snippet-bg: hsl(0 0% 100%);
+    --code-snippet-fg: var(--foreground, hsl(222 18% 12%));
+    --code-snippet-muted: var(--muted-foreground, hsl(220 10% 44%));
+    --code-snippet-border: hsl(220 26% 48% / 0.14);
+    --code-snippet-well-bg: hsl(220 18% 94.5%);
+    --code-snippet-pill-bg: hsl(220 18% 95%);
+    --code-snippet-glaze: hsl(220 34% 58% / 0.11);
+    --code-snippet-spark: var(--success, hsl(152 60% 36%));
+    --code-snippet-spark-alt: var(--gold, hsl(36 82% 40%));
+    --code-snippet-badge-bg: hsl(0 0% 100%);
+    --code-snippet-badge-fg: var(--foreground, hsl(222 18% 12%));
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet[data-state="hover"],
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet[data-copied="true"] {
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__well {
+    box-shadow: var(--shadow-inset);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__lang {
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__copy {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 26% 48% / 0.16);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__copy:hover {
+    background: hsl(220 22% 98%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__copy[data-copied="true"] {
+    background: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 9%, hsl(0 0% 100%));
+    border-color: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 34%, transparent);
+    color: var(--success-text, hsl(152 64% 28%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-code-snippet__badge {
+    box-shadow:
+      var(--shadow-md),
+      0 0 0 1px color-mix(in srgb, var(--success, hsl(152 60% 36%)) 24%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-code-snippet,
+    .thesa-code-snippet__copy {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-code-snippet,
+  [data-reduced-motion="true"] .thesa-code-snippet__copy {
+    transition: none;
+  }
+}

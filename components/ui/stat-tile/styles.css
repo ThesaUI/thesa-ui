@@ -1,0 +1,299 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-stat-tile {
+    --stat-tile-bg: var(--card, hsl(220 7% 10.5%));
+    --stat-tile-fg: var(--foreground, hsl(220 10% 94%));
+    --stat-tile-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --stat-tile-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --stat-tile-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --stat-tile-spotlight: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      transparent
+    );
+    --stat-tile-border-glow: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 48%,
+      transparent
+    );
+    --stat-tile-border-glow-soft: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 16%,
+      transparent
+    );
+    --stat-tile-radius: var(--radius-card, 20px);
+    --stat-tile-padding-y: 18px;
+    --stat-tile-padding-x: 20px;
+    --stat-glaze-x: 50%;
+    --stat-glaze-y: 18%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--stat-tile-border);
+    border-radius: var(--stat-tile-radius);
+    background: var(--stat-tile-bg);
+    color: var(--stat-tile-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    text-align: left;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-stat-tile[data-interactive="true"] {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-stat-tile[data-state="active"] {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-stat-tile:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-stat-tile__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-stat-tile__glaze {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      260px circle at var(--stat-glaze-x) var(--stat-glaze-y),
+      var(--stat-tile-spotlight) 0%,
+      color-mix(in srgb, var(--stat-tile-spotlight) 40%, transparent) 38%,
+      transparent 74%
+    );
+    will-change: opacity;
+  }
+
+  .thesa-stat-tile__border-shimmer {
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    pointer-events: none;
+    z-index: 3;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      210px circle at var(--stat-glaze-x) var(--stat-glaze-y),
+      var(--stat-tile-border-glow) 0%,
+      var(--stat-tile-border-glow-soft) 44%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    mask-composite: exclude;
+    will-change: opacity;
+  }
+
+  /* Strict 3-band symmetrical grid */
+  .thesa-stat-tile__inner {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    padding: var(--stat-tile-padding-y) var(--stat-tile-padding-x);
+  }
+
+  .thesa-stat-tile__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 24px;
+    min-width: 0;
+  }
+
+  .thesa-stat-tile__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    color: var(--stat-tile-muted);
+    letter-spacing: -0.005em;
+  }
+
+  .thesa-stat-tile__delta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 9px;
+    flex-shrink: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--stat-tile-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.71875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--stat-tile-muted);
+  }
+
+  .thesa-stat-tile__delta[data-trend="up"] {
+    color: var(--success-text, hsl(152 68% 70%));
+    background: color-mix(
+      in srgb,
+      var(--success, hsl(152 56% 46%)) 14%,
+      var(--stat-tile-well)
+    );
+  }
+
+  .thesa-stat-tile__delta[data-trend="down"] {
+    color: var(--destructive-text, hsl(0 84% 76%));
+    background: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 14%,
+      var(--stat-tile-well)
+    );
+  }
+
+  .thesa-stat-tile__arrow {
+    display: block;
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .thesa-stat-tile__delta-text {
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .thesa-stat-tile__value-row {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 3px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .thesa-stat-tile__value {
+    font-size: 1.875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    color: var(--stat-tile-fg);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+
+  .thesa-stat-tile__affix {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.9375rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--stat-tile-muted);
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .thesa-stat-tile__comparison {
+    min-height: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--stat-tile-muted);
+    line-height: 1.4;
+  }
+
+  /* Porcelain Daylight Light Mode Tuning */
+  :is(.light, :where(:root:not(.dark))) .thesa-stat-tile {
+    --stat-tile-bg: hsl(0 0% 100%);
+    --stat-tile-border: hsl(220 18% 18% / 0.075);
+    --stat-tile-well: hsl(220 18% 94.5%);
+    --stat-tile-spotlight: hsl(220 34% 58% / 0.12);
+    --stat-tile-border-glow: hsl(220 36% 44% / 0.4);
+    --stat-tile-border-glow-soft: hsl(220 34% 54% / 0.15);
+    background: var(--stat-tile-bg);
+    border-color: var(--stat-tile-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stat-tile[data-state="active"] {
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stat-tile__delta {
+    background: var(--stat-tile-well);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stat-tile__delta[data-trend="up"] {
+    color: var(--success-text, hsl(152 64% 28%));
+    background: hsl(152 52% 94%);
+    box-shadow: inset 0 0 0 1px hsl(152 46% 42% / 0.18);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-stat-tile__delta[data-trend="down"] {
+    color: var(--destructive-text, hsl(0 72% 40%));
+    background: hsl(0 68% 95%);
+    box-shadow: inset 0 0 0 1px hsl(0 58% 48% / 0.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-stat-tile,
+    .thesa-stat-tile__glaze,
+    .thesa-stat-tile__border-shimmer {
+      transition: none;
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-stat-tile,
+  [data-reduced-motion="true"] .thesa-stat-tile__glaze,
+  [data-reduced-motion="true"] .thesa-stat-tile__border-shimmer {
+    transition: none;
+    will-change: auto;
+  }
+}

@@ -2,11 +2,11 @@ import * as THREE from "three";
 import { createStageView, disposeObject3D, type StageStatus } from "@/lib/thesa-gl/three";
 
 export interface MaterialStampView {
-  /** The perforated frame closes in and flecks fly, timed to the badge landing. */
+  /** Radial impact shockwave & strike flash timed to badge landing or status change. */
   stamp(): void;
-  /** Foil bands cross the face once. */
+  /** 3D holographic/metallic satin foil sweep across the interior face. */
   glint(): void;
-  /** Sizes in CSS pixels: how far the canvas extends past the badge, and the badge's corner radius. */
+  /** Sizes in CSS pixels: bleed around the badge and corner radius. */
   shape(bleed: number, radius: number): void;
   colors(ink: readonly number[]): void;
   dispose(): void;
@@ -34,44 +34,61 @@ const SURFACE = /* glsl */ `
 
   void main() {
     float d = roundBox(vPx, uHalf, uRadius);
-    // The frame and flecks sit outside the badge; the foil crosses its face.
-    float outside = smoothstep(-0.5, 0.5, d);
-    float fade = 1.0 - smoothstep(uBleed * 0.65, uBleed - 0.5, d);
+    float inside = 1.0 - smoothstep(-0.85, 0.45, d);
+    float outside = smoothstep(-0.35, 0.7, d);
+    vec2 uv = vPx / max(uHalf, vec2(1.0));
+    float innerDist = max(-d, 0.0);
+    float away = max(d, 0.0);
 
-    // Bevel: the outline's own thickness showing below, as on a struck token.
-    float under = roundBox(vPx - vec2(0.0, -2.5), uHalf, uRadius);
-    float bevel = (1.0 - smoothstep(-0.5, 0.5, under)) * 0.4;
-    float inside = 1.0 - smoothstep(-0.5, 0.5, d);
+    // 1. INTERIOR: Brushed metallic satin base + 3D holographic/metallic foil sweep.
+    float topBias = mix(0.24, 1.0, smoothstep(-0.4, 1.0, uv.y));
+    float rim = exp(-innerDist / 1.25) * topBias * 0.2;
+    float grain = 0.88 + 0.12 * sin(vPx.x * 1.4 - vPx.y * 0.55);
+    float satin = smoothstep(-0.45, 1.0, uv.y) * 0.06 * grain;
+
+    // 3D holographic/metallic satin foil sweep diagonally across the badge face.
+    float lit = step(0.001, uLap) * step(uLap, 0.999);
+    float slope = vPx.x + vPx.y * 0.88;
+    float span = uHalf.x + uHalf.y * 0.88 + 26.0;
+    float head = mix(-span, span, uLap);
+    float broadFoil = exp(-pow((slope - head) / 9.5, 2.0));
+    float razorFoil = exp(-pow((slope - head + 7.5) / 2.1, 2.0));
+    float backFoil = exp(-pow((slope - head - 9.0) / 4.2, 2.0)) * 0.45;
+    float foilIntensity = (broadFoil * 0.28 + razorFoil * 0.42 + backFoil * 0.16) * lit;
+
+    // Subtle holographic prismatic tint along the foil crest (refined, never garish).
+    float holoWave = sin((slope - head) * 0.28 + uv.y * 2.4);
+    vec3 prismWarm = mix(uInk, vec3(0.98, 0.91, 0.78), 0.35);
+    vec3 prismCool = mix(uInk, vec3(0.78, 0.89, 1.0), 0.35);
+    vec3 foilColor = mix(prismCool, prismWarm, 0.5 + 0.5 * holoWave);
+
+    // Brief interior strike flash on stamp impact.
     float live = step(0.001, uRing) * step(uRing, 0.999);
     float left = 1.0 - uRing;
+    float strikeFlash = exp(-uRing * 7.0) * live * 0.26 * (0.65 + 0.35 * (1.0 - length(uv) * 0.5));
 
-    // The stamp's perforated frame: dotted, just off the edge. On impact it closes in from outside.
-    float gapOut = 3.5 + live * left * left * 5.0;
-    float dots = smoothstep(-0.25, 0.35, sin(vPx.x * 1.25) + sin(vPx.y * 1.25));
-    float frame = exp(-abs(d - gapOut) * 1.7) * dots * (0.5 + live * left * 0.5);
+    float innerAlpha = clamp((rim + satin + foilIntensity + strikeFlash) * uStrength, 0.0, 0.56) * inside;
 
-    // Impact: short ink flecks thrown out from the struck edge.
-    float angle = atan(vPx.y / uHalf.y, vPx.x / uHalf.x);
-    float spoke = pow(0.5 + 0.5 * cos(angle * 16.0 + sin(angle * 5.0) * 2.0), 24.0);
-    float travel = 2.0 + uRing * uBleed * 0.7;
-    float fleck = spoke * (1.0 - smoothstep(1.0, 3.5, abs(d - travel))) * left * live;
+    // 2. EXTERIOR: Crisp radial impact shockwave on stamp() / state change, fading smoothly before 10px.
+    float maxReach = min(9.6, max(uBleed - 2.0, 6.0));
+    float outerFade = 1.0 - smoothstep(maxReach * 0.58, maxReach, away);
+    float travel = 0.8 + uRing * (maxReach - 1.2);
+    float primaryWave = exp(-pow((away - travel) / 1.35, 2.0)) * left * live * 0.78;
+    float echoWave = exp(-pow((away - max(0.0, travel - 2.8)) / 1.8, 2.0)) * left * left * live * 0.34;
+    float angle = atan(vPx.y / max(uHalf.y, 1.0), vPx.x / max(uHalf.x, 1.0));
+    float radialSpark = (0.72 + 0.28 * cos(angle * 12.0 + uRing * 5.0));
 
-    // Material: two foil bands cross the face diagonally.
-    float lit = step(0.001, uLap) * step(uLap, 0.999);
-    float slope = vPx.x + vPx.y * 0.9;
-    float head = mix(-uHalf.x - 22.0, uHalf.x + 22.0, uLap);
-    float wide = exp(-pow((slope - head) / 7.0, 2.0));
-    float thin = exp(-pow((slope - head + 13.0) / 1.8, 2.0));
-    float foil = (wide * 0.3 + thin * 0.4) * inside * lit;
+    float outerAlpha = clamp((primaryWave + echoWave) * radialSpark * uStrength, 0.0, 0.85) * outside * outerFade;
 
-    float alpha = clamp((bevel * outside + (frame + fleck) * outside * fade + foil) * uStrength, 0.0, 1.0);
-    gl_FragColor = vec4(uInk, alpha);
+    float totalAlpha = clamp(innerAlpha + outerAlpha, 0.0, 0.9);
+    vec3 finalColor = mix(uInk, foilColor, clamp((foilIntensity * inside) / max(innerAlpha + outerAlpha, 0.001), 0.0, 0.85));
+    gl_FragColor = vec4(finalColor, totalAlpha);
   }
 `;
 
 /**
- * One effect instance on the shared stage. Frames are requested only while a ring or glint is running;
- * the last frame (the resting bevel) then stays on the canvas.
+ * One effect instance on the shared stage. Frames are requested only while a stamp shockwave
+ * or foil glint is running; the resting satin glaze then stays on the canvas.
  */
 export function createMaterialStampView(
   canvas: HTMLCanvasElement,
@@ -85,7 +102,7 @@ export function createMaterialStampView(
   const uniforms = {
     uHalf: { value: new THREE.Vector2(1, 1) },
     uRadius: { value: 1 },
-    uBleed: { value: 1 },
+    uBleed: { value: 12 },
     uStrength: { value: 1 },
     uRing: { value: 0 },
     uLap: { value: 0 },
@@ -104,13 +121,12 @@ export function createMaterialStampView(
   );
   scene.add(surface);
 
-  let bleed = 0;
+  let bleed = 12;
   let radius = 0;
   let width = 0;
   let height = 0;
   const ringTime = timing.reveal * 1.1;
-  const lapTime = timing.reveal * 1.5;
-  // Elapsed milliseconds; negative is the wait before the start, the full duration is idle.
+  const lapTime = timing.reveal * 1.45;
   let ringAt = ringTime;
   let lapAt = lapTime;
 
@@ -132,7 +148,6 @@ export function createMaterialStampView(
     elapsed >= total ? 0 : Math.max(0, elapsed / total);
 
   const update = (_time: number, rawDt: number): boolean => {
-    // dt is 0 on the first frame after idle.
     const dt = Math.min(48, rawDt || 16);
     ringAt = Math.min(ringTime, ringAt + dt);
     lapAt = Math.min(lapTime, lapAt + dt);
@@ -141,7 +156,6 @@ export function createMaterialStampView(
     return ringAt < ringTime || lapAt < lapTime;
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -156,7 +170,7 @@ export function createMaterialStampView(
 
   return {
     stamp() {
-      ringAt = -timing.panel * 0.5;
+      ringAt = -timing.panel * 0.35;
       view.invalidate();
     },
     glint() {
@@ -165,7 +179,7 @@ export function createMaterialStampView(
       view.invalidate();
     },
     shape(nextBleed, nextRadius) {
-      bleed = nextBleed;
+      bleed = Math.max(0, nextBleed);
       radius = nextRadius;
       layout();
       view.invalidate();
@@ -175,8 +189,7 @@ export function createMaterialStampView(
       const g = ink[1] ?? 0;
       const b = ink[2] ?? 0;
       uniforms.uInk.value.set(r, g, b);
-      // Dark ink on a light page reads heavier than light on dark (readTokenColor is 0..1).
-      uniforms.uStrength.value = (r + g + b) / 3 < 0.5 ? 0.8 : 1;
+      uniforms.uStrength.value = (r + g + b) / 3 < 0.5 ? 0.76 : 1;
       view.invalidate();
     },
     dispose() {

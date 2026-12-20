@@ -1,0 +1,339 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-dock-bar {
+    --dock-tray-bg: color-mix(in srgb, var(--card, hsl(220 7% 10.5%)) 86%, transparent);
+    --dock-tray-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --dock-tile-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 6.5%, var(--card, hsl(220 7% 10.5%)));
+    --dock-tile-border: var(--shell-border, hsl(220 14% 96% / 0.095));
+    --dock-tile-active-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 15%, var(--card, hsl(220 7% 10.5%)));
+    --dock-tile-active-border: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 28%, transparent);
+    --dock-icon-fg: var(--muted-foreground, hsl(220 7% 61%));
+    --dock-icon-active-fg: var(--foreground, hsl(220 10% 94%));
+    --dock-orb-bg: var(--foreground, hsl(220 10% 94%));
+    --dock-orb-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 58%, transparent);
+    --dock-floor-glow: radial-gradient(
+      ellipse at center,
+      hsl(214 90% 72% / 0.34) 0%,
+      hsl(220 16% 96% / 0.12) 48%,
+      transparent 75%
+    );
+    --dock-tooltip-bg: color-mix(in srgb, var(--card, hsl(220 7% 10.5%)) 92%, var(--foreground, hsl(220 10% 94%)) 8%);
+    --dock-tooltip-border: var(--shell-border-strong, hsl(220 14% 96% / 0.18));
+    --dock-tooltip-fg: var(--foreground, hsl(220 10% 94%));
+    --dock-badge-bg: var(--destructive, hsl(0 72% 58%));
+    --dock-badge-fg: hsl(0 0% 100%);
+    --dock-radius: var(--radius-7, 20px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--foreground, hsl(220 10% 94%));
+  }
+
+  .thesa-dock-bar__tray {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    padding: 8px 10px 12px 10px;
+    border-radius: var(--dock-radius);
+    border: 1px solid var(--dock-tray-border);
+    background: var(--dock-tray-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.1)
+    );
+  }
+
+  .thesa-dock-bar__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Soft luminous floor glow beneath hovered icon */
+  .thesa-dock-bar__floor-glow {
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 44px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--dock-floor-glow);
+    filter: blur(4px);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-dock-bar__items {
+    position: static;
+    z-index: 1;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .thesa-dock-bar__slot {
+    position: static;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .thesa-dock-bar__button {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-5, 12px);
+    background: transparent;
+    color: var(--dock-icon-fg);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+
+  .thesa-dock-bar__button[data-hovered="true"] {
+    z-index: 3;
+  }
+
+  .thesa-dock-bar__button:focus-visible .thesa-dock-bar__tile {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-dock-bar__tile {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-5, 12px);
+    border: 1px solid var(--dock-tile-border);
+    background: var(--dock-tile-bg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    transform-origin: bottom center;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-dock-bar__button[data-hovered="true"] .thesa-dock-bar__tile,
+  .thesa-dock-bar__button[data-active="true"] .thesa-dock-bar__tile {
+    color: var(--dock-icon-active-fg);
+    background: var(--dock-tile-active-bg);
+    border-color: var(--dock-tile-active-border);
+    box-shadow:
+      0 8px 18px -6px hsl(220 26% 2% / 0.56),
+      inset 0 1px 0 hsl(220 16% 100% / 0.16);
+  }
+
+  .thesa-dock-bar__tile-sheen-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-dock-bar__tile-sheen {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 58%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.34) 50%,
+      transparent 100%
+    );
+  }
+
+  .thesa-dock-bar__icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    line-height: 0;
+  }
+
+  .thesa-dock-bar__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--dock-badge-bg);
+    color: var(--dock-badge-fg);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.625rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 3px hsl(220 24% 2% / 0.45);
+  }
+
+  /* Centered floating frosted tooltip pill above hovered icon */
+  .thesa-dock-bar__tooltip-anchor {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 14px);
+    pointer-events: none;
+    z-index: 12;
+    will-change: transform;
+  }
+
+  .thesa-dock-bar__tooltip-center {
+    display: inline-block;
+    transform: translateX(-50%);
+  }
+
+  .thesa-dock-bar__tooltip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--dock-tooltip-border);
+    background: var(--dock-tooltip-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--dock-tooltip-fg);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow:
+      0 10px 24px -6px hsl(220 26% 2% / 0.56),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+    opacity: 0;
+    transform: translate3d(0px, 4px, 0px);
+  }
+
+  /* Luminous active orb/pill gliding smoothly along the bottom rail */
+  .thesa-dock-bar__orb {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    width: 14px;
+    height: 3.5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--dock-orb-bg);
+    box-shadow:
+      0 0 10px var(--dock-orb-glow),
+      0 0 0 1.5px color-mix(in srgb, var(--dock-orb-bg) 18%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  /* Dedicated Light Theme — Frosted Porcelain Tray & Cool-Silk Wells */
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar {
+    --dock-tray-bg: hsl(0 0% 100% / 0.92);
+    --dock-tray-border: hsl(220 16% 86%);
+    --dock-tile-bg: hsl(220 18% 95%);
+    --dock-tile-border: hsl(220 16% 88%);
+    --dock-tile-active-bg: hsl(0 0% 100%);
+    --dock-tile-active-border: hsl(220 22% 76%);
+    --dock-icon-fg: hsl(220 12% 44%);
+    --dock-icon-active-fg: var(--foreground, hsl(222 18% 12%));
+    --dock-orb-bg: hsl(222 24% 18%);
+    --dock-orb-glow: hsl(220 34% 48% / 0.32);
+    --dock-floor-glow: radial-gradient(
+      ellipse at center,
+      hsl(216 78% 54% / 0.24) 0%,
+      hsl(220 30% 60% / 0.1) 52%,
+      transparent 76%
+    );
+    --dock-tooltip-bg: hsl(0 0% 100% / 0.94);
+    --dock-tooltip-border: hsl(220 16% 84%);
+    --dock-tooltip-fg: var(--foreground, hsl(222 18% 12%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__tray {
+    box-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__tile {
+    box-shadow: var(--shadow-inset);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__button[data-hovered="true"] .thesa-dock-bar__tile,
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__button[data-active="true"] .thesa-dock-bar__tile {
+    box-shadow:
+      0 6px 14px -4px hsl(220 24% 18% / 0.14),
+      0 0 0 1px hsl(220 22% 78%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__tile-sheen {
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(216 80% 62% / 0.24) 50%,
+      transparent 100%
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__tooltip {
+    box-shadow:
+      0 8px 20px -6px hsl(220 24% 18% / 0.12),
+      0 1px 3px hsl(220 22% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-dock-bar__orb {
+    box-shadow:
+      0 0 8px var(--dock-orb-glow),
+      0 0 0 2px hsl(220 26% 48% / 0.14);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-dock-bar__tile {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-dock-bar__tile {
+    transition: none;
+  }
+}

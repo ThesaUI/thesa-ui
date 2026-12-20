@@ -1,0 +1,269 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-tab-rail {
+    --tab-rail-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --tab-rail-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --tab-rail-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 10%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --tab-rail-pill-border: hsl(220 14% 96% / 0.14);
+    --tab-rail-pill-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      inset 0 1px 0 hsl(0 0% 100% / 0.14);
+    --tab-rail-floating-bg: var(--foreground, hsl(220 10% 94%));
+    --tab-rail-floating-fg: var(--background, hsl(220 8% 6.5%));
+    --tab-rail-floating-shadow:
+      0 2px 8px -2px hsl(220 24% 1% / 0.55),
+      inset 0 1px 0 hsl(0 0% 100% / 0.25);
+    --tab-rail-panel-bg: var(--card, hsl(220 7% 10.5%));
+    --tab-rail-fg: var(--foreground, hsl(220 10% 94%));
+    --tab-rail-bg: var(--background, hsl(220 8% 6.5%));
+    --tab-rail-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --tab-rail-hover-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      transparent
+    );
+    --tab-rail-radius: var(--radius-4, 10px);
+    --tab-rail-pill-radius: var(--radius-3, 8px);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--tab-rail-fg);
+    isolation: isolate;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tab-rail {
+    --tab-rail-tray-bg: hsl(220 18% 94.5%);
+    --tab-rail-pill-bg: hsl(0 0% 100%);
+    --tab-rail-pill-border: transparent;
+    --tab-rail-pill-shadow:
+      0 1px 3px hsl(220 22% 18% / 0.08),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+    --tab-rail-floating-bg: var(--foreground, hsl(222 18% 12%));
+    --tab-rail-floating-fg: hsl(0 0% 100%);
+    --tab-rail-floating-shadow:
+      0 2px 6px -1px hsl(220 24% 18% / 0.14),
+      0 1px 2px hsl(220 22% 18% / 0.08);
+  }
+
+  .thesa-tab-rail__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-tab-rail__list {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: stretch;
+    align-self: flex-start;
+    max-width: 100%;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .thesa-tab-rail__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Pill variant: recessed tactile tray holding an elevated floating active capsule */
+  .thesa-tab-rail[data-variant="pill"] .thesa-tab-rail__list {
+    padding: var(--space-1, 4px);
+    background: var(--tab-rail-tray-bg);
+    border: 1px solid var(--tab-rail-border);
+    border-radius: var(--tab-rail-radius);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tab-rail[data-variant="pill"] .thesa-tab-rail__list {
+    border-color: hsl(220 18% 18% / 0.065);
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  /* Floating variant: open borderless row with solid inverted active capsule */
+  .thesa-tab-rail[data-variant="floating"] .thesa-tab-rail__list {
+    padding: 2px;
+    gap: var(--space-1, 4px);
+  }
+
+  /* Pixel-perfect gliding indicator: exact integer width + integer translateX (zero scaleX warp) */
+  .thesa-tab-rail__indicator {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    border-radius: var(--tab-rail-pill-radius);
+    will-change: transform;
+    transition: width 220ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tab-rail[data-variant="pill"] .thesa-tab-rail__indicator {
+    top: var(--space-1, 4px);
+    bottom: var(--space-1, 4px);
+    background: var(--tab-rail-pill-bg);
+    border: 1px solid var(--tab-rail-pill-border);
+    box-shadow: var(--tab-rail-pill-shadow);
+  }
+
+  .thesa-tab-rail[data-variant="floating"] .thesa-tab-rail__indicator {
+    top: 2px;
+    bottom: 2px;
+    background: var(--tab-rail-floating-bg);
+    box-shadow: var(--tab-rail-floating-shadow);
+  }
+
+  .thesa-tab-rail__tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2, 8px);
+    min-height: 36px;
+    padding: 0 var(--space-4, 12px);
+    margin: 0;
+    border: 0;
+    border-radius: var(--tab-rail-pill-radius);
+    background: transparent;
+    color: var(--tab-rail-muted);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tab-rail[data-variant="floating"] .thesa-tab-rail__tab {
+    min-height: 34px;
+    padding: 0 13px;
+  }
+
+  .thesa-tab-rail__tab:hover:not(:disabled):not([data-active="true"]) {
+    color: var(--tab-rail-fg);
+    background: var(--tab-rail-hover-bg);
+  }
+
+  .thesa-tab-rail__tab[data-active="true"] {
+    color: var(--tab-rail-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-tab-rail[data-variant="floating"] .thesa-tab-rail__tab[data-active="true"] {
+    color: var(--tab-rail-floating-fg);
+  }
+
+  .thesa-tab-rail__tab:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: -2px;
+  }
+
+  .thesa-tab-rail__tab:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .thesa-tab-rail__label {
+    display: inline-block;
+  }
+
+  .thesa-tab-rail__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+    padding: 0 6px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, transparent);
+    color: var(--tab-rail-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tab-rail__tab[data-active="true"] .thesa-tab-rail__badge {
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 12%, transparent);
+    color: var(--tab-rail-fg);
+  }
+
+  .thesa-tab-rail[data-variant="floating"] .thesa-tab-rail__tab[data-active="true"] .thesa-tab-rail__badge {
+    background: color-mix(in srgb, var(--tab-rail-floating-fg) 18%, transparent);
+    color: var(--tab-rail-floating-fg);
+  }
+
+  .thesa-tab-rail__panel {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    margin-top: var(--space-4, 12px);
+    padding: var(--space-5, 16px);
+    border: 1px solid var(--tab-rail-border);
+    border-radius: var(--radius-5, 12px);
+    background: var(--tab-rail-panel-bg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--tab-rail-fg);
+  }
+
+  .thesa-tab-rail__panel:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+    border-radius: var(--radius-4, 10px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-tab-rail__indicator,
+    .thesa-tab-rail__tab,
+    .thesa-tab-rail__badge {
+      transition: none;
+    }
+
+    .thesa-tab-rail__indicator {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-tab-rail__indicator,
+  [data-reduced-motion="true"] .thesa-tab-rail__tab,
+  [data-reduced-motion="true"] .thesa-tab-rail__badge {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-tab-rail__indicator {
+    will-change: auto;
+  }
+}

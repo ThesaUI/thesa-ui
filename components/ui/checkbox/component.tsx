@@ -31,7 +31,12 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -98,7 +103,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   );
 
   // `indeterminate` exists only as a DOM property, and the browser clears it on every click.
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     if (inputRef.current) inputRef.current.indeterminate = indeterminate;
   });
 
@@ -119,7 +124,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
   }, []);
 
   // Every animation is reverted on the next change, so CSS always shows the newest state.
-  useLayoutEffect(() => {
+  useIsoLayoutEffect(() => {
     const previous = lastState.current;
     lastState.current = state;
     const control = controlRef.current;
@@ -131,18 +136,24 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     const running: JSAnimation[] = [];
 
     if (state === "checked") {
-      // The box fills at once; the mark waits a moment for the fragments to arrive, then draws.
       running.push(
         animate(check, {
           strokeDashoffset: [1, 0],
           opacity: [0, 1],
-          delay: t.panel,
-          duration: t.reveal,
+          delay: t.panel * 0.45,
+          duration: t.reveal * 0.85,
           ease: t.easeOut,
         }),
       );
     } else if (state === "indeterminate") {
-      running.push(animate(bar, { scaleX: [0, 1], duration: t.panel * 2, ease: t.easeOut }));
+      running.push(
+        animate(bar, {
+          strokeDashoffset: [1, 0],
+          opacity: [0, 1],
+          duration: t.panel * 1.6,
+          ease: t.easeOut,
+        }),
+      );
     }
     if (previous === "checked") {
       running.push(
@@ -151,8 +162,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     }
     running.push(
       state === "unchecked"
-        ? animate(box, { scale: [0.88, 1], duration: t.panel, ease: t.easeOut })
-        : animate(box, { scale: [0.72, 1], ease: spring({ bounce: 0.5, duration: t.reveal }) }),
+        ? animate(box, { scale: [0.9, 1], duration: t.panel, ease: t.easeOut })
+        : animate(box, { scale: [0.82, 1], ease: spring({ stiffness: 460, damping: 22, mass: 0.8 }) }),
     );
     return () => {
       for (const animation of running) animation.revert();
@@ -175,7 +186,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         <span ref={boxRef} className="thesa-checkbox__box" aria-hidden="true">
           <svg className="thesa-checkbox__mark" viewBox="0 0 22 22" focusable="false">
             <path ref={checkRef} className="thesa-checkbox__check" d="M5.5 11.5 9.5 15.5 17 7" pathLength={1} />
-            <path ref={barRef} className="thesa-checkbox__bar" d="M6 11H16" />
+            <path ref={barRef} className="thesa-checkbox__bar" d="M6 11H16" pathLength={1} />
           </svg>
         </span>
         <input

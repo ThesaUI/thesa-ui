@@ -40,7 +40,10 @@ export interface TooltipProps {
 const LONG_PRESS = 450;
 const OPPOSITE: Record<TooltipSide, TooltipSide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {

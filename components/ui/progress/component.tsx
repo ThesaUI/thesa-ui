@@ -33,7 +33,11 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -119,15 +123,22 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
         loop: true,
         onUpdate: () => track.style.setProperty("--sweep", String(proxy.at)),
       });
+      let visible = true;
+      const syncLoop = () => {
+        if (visible && !document.hidden) loop.resume();
+        else loop.pause();
+      };
       const watcher =
         typeof IntersectionObserver === "undefined"
           ? null
           : new IntersectionObserver(([entry]) => {
-              if (entry?.isIntersecting) loop.resume();
-              else loop.pause();
+              visible = Boolean(entry?.isIntersecting);
+              syncLoop();
             });
       watcher?.observe(track);
+      document.addEventListener("visibilitychange", syncLoop);
       return () => {
+        document.removeEventListener("visibilitychange", syncLoop);
         watcher?.disconnect();
         loop.cancel();
         track.style.removeProperty("--sweep");
@@ -200,7 +211,9 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
         ) : null}
         {shape === "linear" ? (
           <span className="thesa-progress__rail" aria-hidden="true">
-            <span className="thesa-progress__fill" />
+            <span className="thesa-progress__fill">
+              <span className="thesa-progress__sheen" />
+            </span>
           </span>
         ) : (
           <svg className="thesa-progress__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">

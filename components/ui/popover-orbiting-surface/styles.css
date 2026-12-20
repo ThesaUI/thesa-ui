@@ -8,13 +8,15 @@
     --popover-gap: 32px;
   }
 
-  /* Orbiting Surface. One ink, the foreground token, so it reads on light and dark. */
+  /* Orbiting Surface. 3D gravity tether glow + gyroscopic lens caustic with 14px bleed. */
 
   .thesa-orbiting-surface {
-    --orbit-bleed: 40px;
+    --orbit-bleed: 14px;
     position: absolute;
     inset: calc(var(--orbit-bleed) * -1);
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     color: var(--foreground);
     pointer-events: none;
   }
@@ -33,53 +35,31 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: depth edge, orbit and marker. */
+  /* Clean interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-orbiting-surface__fallback {
     position: absolute;
     inset: var(--orbit-bleed);
-    border-radius: var(--radius-5);
-    box-shadow: 8px 8px 0 -1px color-mix(in srgb, currentColor 25%, transparent);
-  }
-
-  .thesa-orbiting-surface__fallback::before {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    border-radius: calc(var(--radius-5) + 14px);
-  }
-
-  .thesa-orbiting-surface__fallback::after {
-    content: "";
-    position: absolute;
-    bottom: calc(100% + 10px);
-    left: calc(var(--popover-arrow, 50%) - 4px);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 30%, transparent);
-  }
-
-  .thesa-orbiting-surface[data-side="top"] .thesa-orbiting-surface__fallback::after {
-    top: calc(100% + 10px);
-    bottom: auto;
-  }
-
-  .thesa-orbiting-surface[data-side="left"] .thesa-orbiting-surface__fallback::after {
-    top: calc(var(--popover-arrow, 50%) - 4px);
-    bottom: auto;
-    left: calc(100% + 10px);
-  }
-
-  .thesa-orbiting-surface[data-side="right"] .thesa-orbiting-surface__fallback::after {
-    top: calc(var(--popover-arrow, 50%) - 4px);
-    right: calc(100% + 10px);
-    bottom: auto;
-    left: auto;
+    border-radius: inherit;
+    background: radial-gradient(
+      85% 75% at 50% 0%,
+      color-mix(in srgb, currentColor 9%, transparent),
+      transparent 72%
+    );
   }
 
   .thesa-orbiting-surface[data-status="ready"] .thesa-orbiting-surface__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbiting-surface[data-status="ready"] .thesa-orbiting-surface__canvas {
+    opacity: 0.84;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-orbiting-surface__fallback {
+    background: radial-gradient(
+      85% 75% at 50% 0%,
+      color-mix(in srgb, currentColor 5.5%, transparent),
+      transparent 72%
+    );
   }
 }

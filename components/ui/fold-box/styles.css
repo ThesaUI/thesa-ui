@@ -1,0 +1,182 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-fold-box {
+    --fold-closed-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.8%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --fold-open-bg: var(--card, hsl(220 7% 10.5%));
+    --fold-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --fold-border-open: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --fold-fg: var(--foreground, hsl(220 10% 94%));
+    --fold-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --fold-medallion-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --fold-medallion-open-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --fold-radius: var(--radius-card, 20px);
+    --fold-focus-ring: hsl(220 16% 96% / 0.22);
+
+    position: relative;
+    width: 100%;
+    border-radius: var(--fold-radius);
+    background: var(--fold-closed-bg);
+    border: 1px solid var(--fold-border);
+    color: var(--fold-fg);
+    font-family: var(--font-sans, system-ui, sans-serif);
+    isolation: isolate;
+    transition:
+      background var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fold-box[data-open="true"] {
+    background: var(--fold-open-bg);
+    border-color: var(--fold-border-open);
+    box-shadow: var(--shadow-md);
+  }
+
+  .thesa-fold-box__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-fold-box__trigger {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    padding: 15px 16px;
+    margin: 0;
+    border: none;
+    border-radius: var(--fold-radius);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-fold-box__trigger:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--fold-focus-ring);
+  }
+
+  .thesa-fold-box__meta {
+    display: grid;
+    gap: 3px;
+  }
+
+  .thesa-fold-box__title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .thesa-fold-box__title {
+    font-size: var(--text-body, 0.9375rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.3;
+    color: var(--fold-fg);
+  }
+
+  .thesa-fold-box__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--fold-muted);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+  }
+
+  .thesa-fold-box__summary {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--fold-muted);
+    line-height: 1.4;
+  }
+
+  .thesa-fold-box__medallion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    background: var(--fold-medallion-bg);
+    border: 1px solid var(--fold-border);
+    color: var(--fold-muted);
+    flex-shrink: 0;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fold-box__trigger:hover .thesa-fold-box__medallion,
+  .thesa-fold-box[data-open="true"] .thesa-fold-box__medallion {
+    background: var(--fold-medallion-open-bg);
+    color: var(--fold-fg);
+    border-color: var(--fold-border-open);
+  }
+
+  .thesa-fold-box__chevron {
+    display: block;
+  }
+
+  .thesa-fold-box__region {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fold-box__region[data-open="true"] {
+    grid-template-rows: 1fr;
+  }
+
+  .thesa-fold-box__clip {
+    overflow: hidden;
+  }
+
+  .thesa-fold-box__content {
+    padding: 0 16px 16px;
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--fold-muted);
+    line-height: 1.55;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fold-box {
+    --fold-closed-bg: hsl(220 18% 95.5%);
+    --fold-open-bg: hsl(0 0% 100%);
+    --fold-border: hsl(220 18% 18% / 0.075);
+    --fold-border-open: hsl(220 18% 18% / 0.11);
+    --fold-medallion-bg: hsl(0 0% 100% / 0.8);
+    --fold-medallion-open-bg: hsl(220 18% 95%);
+    --fold-focus-ring: hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fold-box[data-open="true"] {
+    box-shadow:
+      0 8px 24px -6px hsl(220 24% 18% / 0.085),
+      0 1px 3px hsl(220 22% 18% / 0.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-fold-box,
+    .thesa-fold-box__medallion,
+    .thesa-fold-box__region {
+      transition: none;
+    }
+  }
+}

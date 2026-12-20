@@ -1,0 +1,250 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-spotlight-grid {
+    --sg-cols: 3;
+    --sg-gap: 12px;
+    --sg-tile-bg: var(--card, hsl(220 7% 10.5%));
+    --sg-tile-fg: var(--foreground, hsl(220 10% 94%));
+    --sg-tile-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --sg-tile-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --sg-meta-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --sg-spotlight: hsl(220 26% 98% / 0.095);
+    --sg-spotlight-mid: hsl(220 26% 98% / 0.04);
+    --sg-border-glow: hsl(220 30% 98% / 0.56);
+    --sg-border-glow-soft: hsl(220 26% 96% / 0.18);
+    --sg-radius: var(--radius-card-well, 14px);
+
+    position: relative;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    isolation: isolate;
+  }
+
+  .thesa-spotlight-grid[data-columns="2"] {
+    --sg-cols: 2;
+  }
+
+  .thesa-spotlight-grid[data-columns="3"] {
+    --sg-cols: 3;
+  }
+
+  .thesa-spotlight-grid__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-spotlight-grid__cells {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--sg-cols), minmax(0, 1fr));
+    gap: var(--sg-gap);
+  }
+
+  .thesa-spotlight-grid__tile {
+    --sg-x: 50%;
+    --sg-y: 50%;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    border-radius: var(--sg-radius);
+    border: 1px solid var(--sg-tile-border);
+    background: var(--sg-tile-bg);
+    color: var(--sg-tile-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-spotlight-grid__tile[data-span="2"] {
+    grid-column: span 2;
+  }
+
+  .thesa-spotlight-grid__tile--button {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-spotlight-grid__tile[data-focused="true"] {
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+  }
+
+  .thesa-spotlight-grid__tile--button:focus-visible {
+    outline: 2px solid var(--sg-tile-fg);
+    outline-offset: 2px;
+  }
+
+  /* Unified radial spotlight projected from shared container coordinates */
+  .thesa-spotlight-grid__spotlight {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(
+      280px circle at var(--sg-x) var(--sg-y),
+      var(--sg-spotlight) 0%,
+      var(--sg-spotlight-mid) 40%,
+      transparent 74%
+    );
+  }
+
+  /* Masked luminous perimeter border shimmer crossing neighboring tile seams */
+  .thesa-spotlight-grid__border-shimmer {
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    background: radial-gradient(
+      220px circle at var(--sg-x) var(--sg-y),
+      var(--sg-border-glow) 0%,
+      var(--sg-border-glow-soft) 44%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    mask-composite: exclude;
+  }
+
+  .thesa-spotlight-grid__tile-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    height: 100%;
+  }
+
+  .thesa-spotlight-grid__top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-spotlight-grid__eyebrow {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--sg-tile-muted);
+  }
+
+  .thesa-spotlight-grid__meta {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--sg-meta-bg);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--sg-tile-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-spotlight-grid__title {
+    font-size: var(--text-body, 0.9375rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.016em;
+    line-height: 1.3;
+    color: var(--sg-tile-fg);
+  }
+
+  .thesa-spotlight-grid__description {
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.5;
+    color: var(--sg-tile-muted);
+  }
+
+  /* Light Mode: porcelain white sculpted tiles with unmistakable sapphire-iris daylight spotlight */
+  :is(.light, :where(:root:not(.dark))) .thesa-spotlight-grid {
+    --sg-tile-bg: hsl(0 0% 100%);
+    --sg-tile-border: hsl(220 18% 18% / 0.075);
+    --sg-meta-bg: hsl(220 18% 94.5%);
+    --sg-spotlight: hsl(220 54% 52% / 0.11);
+    --sg-spotlight-mid: hsl(220 46% 58% / 0.045);
+    --sg-border-glow: hsl(220 58% 46% / 0.48);
+    --sg-border-glow-soft: hsl(220 46% 56% / 0.17);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spotlight-grid__tile {
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spotlight-grid__tile[data-focused="true"] {
+    box-shadow: var(
+      --shadow-md,
+      0 6px 18px -4px hsl(220 24% 18% / 0.075),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-spotlight-grid__meta {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.055);
+  }
+
+  @media (max-width: 600px) {
+    .thesa-spotlight-grid[data-columns="3"] .thesa-spotlight-grid__cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 420px) {
+    .thesa-spotlight-grid .thesa-spotlight-grid__cells {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .thesa-spotlight-grid__tile[data-span="2"] {
+      grid-column: span 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-spotlight-grid__tile {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-spotlight-grid__tile {
+    transition: none;
+  }
+}

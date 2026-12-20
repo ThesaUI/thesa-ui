@@ -1,0 +1,251 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-context-sheet {
+    --cs-surface: var(--card, hsl(220 7% 10.5%));
+    --cs-well: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 3.5%, var(--background, hsl(220 8% 6.5%)));
+    --cs-fg: var(--foreground, hsl(220 10% 94%));
+    --cs-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cs-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --cs-border-strong: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --cs-capsule: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 9%, transparent);
+    --cs-capsule-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 12%, transparent);
+    --cs-capsule-danger: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 16%, transparent);
+    --cs-capsule-danger-ring: color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 26%, transparent);
+    --cs-danger: var(--destructive-text, hsl(0 84% 76%));
+    --cs-rim: hsl(0 0% 100% / 0.24);
+    --cs-radius: var(--radius-5, 12px);
+    --cs-min-width: 216px;
+    --cs-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.09)
+    );
+
+    position: relative;
+    display: block;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--cs-fg);
+  }
+
+  .thesa-context-sheet__surface {
+    position: relative;
+    min-height: 156px;
+    padding: 18px;
+    border-radius: var(--radius-card, 20px);
+    border: 1px solid var(--cs-border);
+    background: var(--cs-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    transition: border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-context-sheet__surface:focus-visible {
+    outline: 2px solid var(--cs-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-context-sheet[data-open="true"] .thesa-context-sheet__surface {
+    border-color: var(--cs-border-strong);
+  }
+
+  .thesa-context-sheet__fallback {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--cs-border);
+    background: var(--cs-surface);
+    color: var(--cs-muted);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    cursor: pointer;
+    transition:
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-context-sheet__fallback:hover {
+    color: var(--cs-fg);
+    border-color: var(--cs-border-strong);
+  }
+
+  .thesa-context-sheet__fallback:focus-visible {
+    outline: 2px solid var(--cs-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-context-sheet__menu {
+    position: absolute;
+    z-index: 40;
+    min-width: var(--cs-min-width);
+    padding: 6px;
+    border-radius: var(--cs-radius);
+    border: 1px solid var(--cs-border-strong);
+    background: var(--cs-surface);
+    box-shadow: var(--cs-shadow);
+    outline: none;
+    overflow: hidden;
+    isolation: isolate;
+    opacity: 0;
+  }
+
+  .thesa-context-sheet__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-context-sheet__rim {
+    position: absolute;
+    inset: 0 12px auto 12px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--cs-rim) 50%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .thesa-context-sheet__items {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-context-sheet__capsule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--cs-capsule);
+    box-shadow: inset 0 0 0 1px var(--cs-capsule-ring);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-context-sheet__capsule[data-destructive="true"] {
+    background: var(--cs-capsule-danger);
+    box-shadow: inset 0 0 0 1px var(--cs-capsule-danger-ring);
+  }
+
+  .thesa-context-sheet__group-gap {
+    display: block;
+    height: 8px;
+    flex-shrink: 0;
+  }
+
+  .thesa-context-sheet__item {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--cs-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    cursor: pointer;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-context-sheet__item[data-active="true"] {
+    color: var(--cs-fg);
+  }
+
+  .thesa-context-sheet__item[data-destructive="true"] {
+    color: var(--cs-danger);
+  }
+
+  .thesa-context-sheet__item:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .thesa-context-sheet__item:focus-visible {
+    outline: 2px solid var(--cs-fg);
+    outline-offset: -2px;
+  }
+
+  .thesa-context-sheet__label {
+    white-space: nowrap;
+    transition: transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-context-sheet__item[data-active="true"] .thesa-context-sheet__label {
+    transform: translateX(2px);
+  }
+
+  .thesa-context-sheet__shortcut {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    color: var(--cs-muted);
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .thesa-context-sheet__item[data-destructive="true"] .thesa-context-sheet__shortcut {
+    color: var(--cs-danger);
+  }
+
+  /* Crisp Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-context-sheet {
+    --cs-surface: hsl(0 0% 100%);
+    --cs-well: hsl(220 18% 95.5%);
+    --cs-border: hsl(220 26% 48% / 0.12);
+    --cs-border-strong: hsl(220 26% 48% / 0.18);
+    --cs-capsule: hsl(220 18% 94.5%);
+    --cs-capsule-ring: hsl(220 26% 48% / 0.12);
+    --cs-capsule-danger: hsl(0 82% 96%);
+    --cs-capsule-danger-ring: hsl(0 72% 52% / 0.2);
+    --cs-danger: hsl(0 72% 40%);
+    --cs-rim: hsl(0 0% 100% / 0.95);
+    --cs-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-context-sheet__surface {
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-context-sheet__fallback {
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-context-sheet__surface,
+    .thesa-context-sheet__fallback,
+    .thesa-context-sheet__capsule,
+    .thesa-context-sheet__item,
+    .thesa-context-sheet__label {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,364 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-autosize-textarea {
+    --ta-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ta-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --ta-bg-focus: var(--card, hsl(220 7% 10.5%));
+    --ta-fg: var(--foreground, hsl(220 10% 94%));
+    --ta-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --ta-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --ta-border-hover: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --ta-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 36%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --ta-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 48%, transparent);
+    --ta-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --ta-ring-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 24%, transparent);
+    --ta-warn: var(--gold, hsl(38 72% 60%));
+    --ta-warn-bg: var(--gold-soft, hsl(38 42% 16%));
+    --ta-error: var(--destructive, hsl(0 72% 58%));
+    --ta-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --ta-radius: var(--radius-4, 10px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--ta-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea {
+    --ta-well: hsl(220 18% 95%);
+    --ta-well-hover: hsl(220 18% 97%);
+    --ta-bg-focus: hsl(0 0% 100%);
+    --ta-border: hsl(220 16% 86%);
+    --ta-border-hover: hsl(220 16% 78%);
+    --ta-border-focus: hsl(222 22% 18% / 0.34);
+    --ta-ring-core: hsl(222 22% 18% / 0.34);
+    --ta-ring-aura: hsl(220 26% 45% / 0.12);
+    --ta-ring-glow: hsl(220 22% 18% / 0.05);
+  }
+
+  .thesa-autosize-textarea__label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    width: fit-content;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    color: var(--ta-muted);
+    cursor: pointer;
+    user-select: none;
+    transform-origin: left bottom;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-autosize-textarea[data-filled="true"] .thesa-autosize-textarea__label {
+    color: color-mix(in srgb, var(--ta-fg) 82%, var(--ta-muted));
+  }
+
+  .thesa-autosize-textarea[data-focused="true"] .thesa-autosize-textarea__label {
+    color: var(--ta-fg);
+  }
+
+  .thesa-autosize-textarea[data-invalid="true"] .thesa-autosize-textarea__label {
+    color: var(--ta-error-text);
+  }
+
+  .thesa-autosize-textarea__required {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--ta-error-text);
+  }
+
+  .thesa-autosize-textarea__frame {
+    position: relative;
+    display: flex;
+    width: 100%;
+    background: var(--ta-well);
+    border: 1px solid var(--ta-border);
+    border-radius: var(--ta-radius);
+    box-shadow: var(--shadow-inset, none);
+    overflow: visible;
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea__frame {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.04);
+  }
+
+  /* Pure CSS luminous perimeter focus ring & soft aura */
+  .thesa-autosize-textarea__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--ta-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 1.5px var(--ta-ring-core),
+      0 0 0 4.5px var(--ta-ring-aura),
+      0 0 20px -3px var(--ta-ring-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.22);
+    will-change: transform, opacity;
+    transition: box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-autosize-textarea[data-invalid="true"] .thesa-autosize-textarea__ring {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--ta-error) 78%, transparent),
+      0 0 0 4.5px color-mix(in srgb, var(--ta-error) 18%, transparent),
+      0 0 18px -3px color-mix(in srgb, var(--ta-error) 34%, transparent),
+      inset 0 1px 0 hsl(0 0% 100% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea__ring {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.34),
+      0 0 0 3px hsl(220 26% 45% / 0.12),
+      0 2px 6px hsl(220 22% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea[data-invalid="true"] .thesa-autosize-textarea__ring {
+    box-shadow:
+      inset 0 0 0 1px var(--ta-error),
+      0 0 0 3px hsl(0 72% 50% / 0.14),
+      0 2px 6px hsl(0 72% 50% / 0.05);
+  }
+
+  .thesa-autosize-textarea:not([data-disabled="true"]):not([data-focused="true"])
+    .thesa-autosize-textarea__frame:hover {
+    border-color: var(--ta-border-hover);
+    background: var(--ta-well-hover);
+  }
+
+  .thesa-autosize-textarea[data-focused="true"] .thesa-autosize-textarea__frame {
+    background: var(--ta-bg-focus);
+    border-color: var(--ta-border-focus);
+    box-shadow:
+      var(--shadow-sm, none),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea[data-focused="true"] .thesa-autosize-textarea__frame {
+    background: var(--ta-bg-focus);
+    border-color: hsl(222 22% 18% / 0.24);
+    box-shadow: 0 2px 6px hsl(220 22% 18% / 0.05);
+  }
+
+  .thesa-autosize-textarea[data-invalid="true"] .thesa-autosize-textarea__frame {
+    border-color: color-mix(in srgb, var(--ta-error) 64%, transparent);
+    background: color-mix(in srgb, var(--ta-error) 6%, var(--ta-bg-focus));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea[data-invalid="true"] .thesa-autosize-textarea__frame {
+    background: hsl(0 80% 99%);
+    border-color: var(--ta-error);
+    box-shadow: none;
+  }
+
+  .thesa-autosize-textarea[data-disabled="true"] {
+    opacity: 0.5;
+  }
+
+  .thesa-autosize-textarea[data-disabled="true"] .thesa-autosize-textarea__frame {
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    box-shadow: none;
+  }
+
+  .thesa-autosize-textarea__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-autosize-textarea__input {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    padding: 11px 14px;
+    border: 0;
+    margin: 0;
+    background: transparent;
+    color: var(--ta-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    outline: none;
+  }
+
+  .thesa-autosize-textarea[data-has-count="true"] .thesa-autosize-textarea__input {
+    padding-bottom: 36px;
+  }
+
+  .thesa-autosize-textarea[data-resize="none"] .thesa-autosize-textarea__input {
+    resize: none;
+  }
+
+  .thesa-autosize-textarea[data-resize="vertical"] .thesa-autosize-textarea__input {
+    resize: vertical;
+  }
+
+  .thesa-autosize-textarea[data-resize="both"] .thesa-autosize-textarea__input {
+    resize: both;
+  }
+
+  .thesa-autosize-textarea__input::placeholder {
+    color: var(--ta-muted);
+    opacity: 0.72;
+  }
+
+  .thesa-autosize-textarea__input:disabled {
+    cursor: not-allowed;
+  }
+
+  .thesa-autosize-textarea__counter {
+    position: absolute;
+    right: 10px;
+    bottom: 8px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--ta-bg-focus);
+    border: 1px solid var(--ta-border);
+    box-shadow: var(--shadow-sm, none);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ta-muted);
+    opacity: 0.86;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: right bottom;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea__counter {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 86%);
+    box-shadow: 0 1px 2px hsl(220 22% 18% / 0.05);
+  }
+
+  .thesa-autosize-textarea[data-focused="true"] .thesa-autosize-textarea__counter {
+    border-color: var(--ta-border-hover);
+    color: var(--ta-fg);
+    opacity: 1;
+  }
+
+  .thesa-autosize-textarea__counter[data-tone="warning"] {
+    background: var(--ta-warn-bg);
+    border-color: color-mix(in srgb, var(--ta-warn) 56%, transparent);
+    color: var(--ta-warn);
+    opacity: 1;
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 12px -2px color-mix(in srgb, var(--ta-warn) 38%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea__counter[data-tone="warning"] {
+    background: hsl(40 86% 94%);
+    border-color: hsl(36 74% 52% / 0.55);
+    color: hsl(34 84% 34%);
+    box-shadow:
+      0 1px 2px hsl(36 60% 30% / 0.08),
+      0 0 0 2px hsl(38 82% 48% / 0.12);
+  }
+
+  .thesa-autosize-textarea__counter[data-tone="destructive"] {
+    background: color-mix(in srgb, var(--ta-error) 16%, var(--ta-bg-focus));
+    border-color: color-mix(in srgb, var(--ta-error) 64%, transparent);
+    color: var(--ta-error-text);
+    opacity: 1;
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 14px -2px color-mix(in srgb, var(--ta-error) 42%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-autosize-textarea__counter[data-tone="destructive"] {
+    background: hsl(0 84% 96%);
+    border-color: hsl(0 72% 52% / 0.55);
+    color: var(--ta-error-text);
+    box-shadow:
+      0 1px 2px hsl(0 60% 36% / 0.08),
+      0 0 0 2px hsl(0 72% 50% / 0.12);
+  }
+
+  .thesa-autosize-textarea__message {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+  }
+
+  .thesa-autosize-textarea__hint {
+    color: var(--ta-muted);
+  }
+
+  .thesa-autosize-textarea__error {
+    color: var(--ta-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-autosize-textarea__label,
+    .thesa-autosize-textarea__frame,
+    .thesa-autosize-textarea__ring,
+    .thesa-autosize-textarea__counter {
+      transition: none;
+    }
+
+    .thesa-autosize-textarea__label,
+    .thesa-autosize-textarea__frame,
+    .thesa-autosize-textarea__ring,
+    .thesa-autosize-textarea__counter {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-autosize-textarea__label,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__frame,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__ring,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__counter {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-autosize-textarea__label,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__frame,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__ring,
+  [data-reduced-motion="true"] .thesa-autosize-textarea__counter {
+    will-change: auto;
+  }
+}

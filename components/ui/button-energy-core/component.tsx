@@ -15,11 +15,10 @@ type Status = "pending" | "ready" | "lost" | "fallback";
 const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
 
 /**
- * Energy Core: a corona, energy shells and a travelling light around the outside of a button, with
- * outward waves on press and success. It reads the host through the DOM only: the closest ancestor with
- * `data-state`, its `data-pressed`, `disabled` and `aria-disabled`, and its pointer and focus events.
- * It never receives pointer events, so the host keeps its hit area. Without WebGL, and under reduced
- * motion, a static CSS layer shows instead.
+ * Energy Core: a kinetic orbital light comet racing around the pill contour (twin counter-rotating
+ * comets during loading), inward magnetic glow compression on press, and an expanding liquid
+ * shockwave on click and success. Reads the host through the DOM only and never captures pointer
+ * events. Without WebGL, and under reduced motion, a clean static specular layer shows instead.
  */
 export function EnergyCore({ className }: EnergyCoreProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -28,11 +27,21 @@ export function EnergyCore({ className }: EnergyCoreProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -41,7 +50,6 @@ export function EnergyCore({ className }: EnergyCoreProps) {
     const host = root?.parentElement?.closest<HTMLElement>("[data-state]");
     if (!root || !host) return;
 
-    // The static layer follows the same attributes, so it is mirrored before any WebGL work.
     const attributes = ["data-state", "data-pressed", "disabled", "aria-disabled"];
     const mirror = (): void => {
       root.dataset.state = host.dataset.state ?? "idle";
@@ -84,18 +92,27 @@ export function EnergyCore({ className }: EnergyCoreProps) {
             disabled: host.matches(":disabled"),
           });
         };
-        // The host's own surface colour drives the effect, so variants and custom classes just work.
-        let painted = "";
+
+        // Outer comet/shockwave contrasts against the page; inner compression contrasts against the face.
+        let paintedKey = "";
         const paint = (): void => {
-          const shell = getComputedStyle(host).backgroundColor;
-          // The press spring rewrites the host style every frame; only a new colour needs work.
-          if (shell === painted) return;
-          painted = shell;
-          root.style.setProperty("--energy-core-shell", shell);
-          view.colors(readTokenColor(root, "--energy-core-shell"));
+          const hostStyle = getComputedStyle(host);
+          const inner = hostStyle.color;
+          const outer =
+            host.dataset.variant === "destructive" ? hostStyle.color : hostStyle.backgroundColor;
+          const key = `${outer}|${inner}`;
+          if (key === paintedKey) return;
+          paintedKey = key;
+          root.style.setProperty("--energy-core-outer", outer);
+          root.style.setProperty("--energy-core-shell", inner);
+          view.colors(
+            readTokenColor(root, "--energy-core-outer"),
+            readTokenColor(root, "--energy-core-shell"),
+          );
         };
+
         const shape = (): void => {
-          const bleed = (root.offsetWidth - host.offsetWidth) / 2;
+          const bleed = Math.max(0, (root.offsetWidth - host.offsetWidth) / 2);
           view.shape(bleed, parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
         };
         const aim = (event: PointerEvent): void => {
@@ -125,7 +142,6 @@ export function EnergyCore({ className }: EnergyCoreProps) {
           apply();
         };
         const onKey = (event: KeyboardEvent): void => {
-          // A keyboard press is centred.
           if (event.key === " " || event.key === "Enter") view.point(0, 0);
         };
 

@@ -1,0 +1,214 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-form-field {
+    --ff-surface: transparent;
+    --ff-surface-active: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.5%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --ff-border: transparent;
+    --ff-border-active: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --ff-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 9%, transparent);
+    --ff-fg: var(--foreground, hsl(220 10% 94%));
+    --ff-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --ff-error: var(--destructive, hsl(0 72% 58%));
+    --ff-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --ff-success: var(--success, hsl(152 56% 46%));
+    --ff-success-text: var(--success-text, hsl(152 68% 70%));
+    --ff-radius: var(--radius-5, 12px);
+
+    display: block;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--ff-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field {
+    --ff-surface-active: hsl(0 0% 100%);
+    --ff-border-active: hsl(220 16% 84%);
+    --ff-ring-aura: hsl(220 26% 48% / 0.12);
+  }
+
+  .thesa-form-field__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--ff-radius);
+    background: var(--ff-surface);
+    border: 1px solid var(--ff-border);
+    transition:
+      background var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-form-field[data-focused="true"] .thesa-form-field__frame,
+  .thesa-form-field:focus-within:not([data-disabled="true"]) .thesa-form-field__frame {
+    background: var(--ff-surface-active);
+    border-color: var(--ff-border-active);
+    box-shadow:
+      0 0 0 3px var(--ff-ring-aura),
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field[data-focused="true"] .thesa-form-field__frame,
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field:focus-within:not([data-disabled="true"]) .thesa-form-field__frame {
+    box-shadow:
+      0 0 0 3px var(--ff-ring-aura),
+      0 4px 12px -4px hsl(220 24% 18% / 0.06);
+  }
+
+  .thesa-form-field[data-invalid="true"] .thesa-form-field__frame {
+    background: color-mix(in srgb, var(--ff-error) 5.5%, transparent);
+    border-color: color-mix(in srgb, var(--ff-error) 36%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field[data-invalid="true"] .thesa-form-field__frame {
+    background: hsl(0 85% 98.5%);
+    border-color: hsl(0 72% 50% / 0.28);
+  }
+
+  .thesa-form-field[data-valid="true"] .thesa-form-field__frame {
+    background: color-mix(in srgb, var(--ff-success) 5%, transparent);
+    border-color: color-mix(in srgb, var(--ff-success) 32%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field[data-valid="true"] .thesa-form-field__frame {
+    background: hsl(152 60% 98%);
+    border-color: hsl(152 60% 36% / 0.24);
+  }
+
+  .thesa-form-field[data-disabled="true"] .thesa-form-field__frame {
+    opacity: 0.56;
+    cursor: not-allowed;
+  }
+
+  .thesa-form-field__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-form-field__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-form-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--ff-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-form-field[data-focused="true"] .thesa-form-field__label,
+  .thesa-form-field:focus-within:not([data-disabled="true"]) .thesa-form-field__label {
+    color: var(--ff-fg);
+  }
+
+  .thesa-form-field[data-invalid="true"] .thesa-form-field__label {
+    color: var(--ff-error-text);
+  }
+
+  .thesa-form-field[data-valid="true"] .thesa-form-field__label {
+    color: var(--ff-success-text);
+  }
+
+  .thesa-form-field[data-disabled="true"] .thesa-form-field__label {
+    cursor: not-allowed;
+  }
+
+  .thesa-form-field__req {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thesa-form-field__req-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--ff-error);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--ff-error) 55%, transparent);
+  }
+
+  .thesa-form-field__optional {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    line-height: 1;
+    padding: 3px 7px;
+    border-radius: 9999px;
+    color: var(--ff-muted);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    border: 1px solid var(--shell-border, hsl(220 14% 96% / 0.085));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-form-field__optional {
+    background: hsl(220 18% 94.5%);
+    border-color: hsl(220 16% 86%);
+  }
+
+  .thesa-form-field__control {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .thesa-form-field__description {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--ff-muted);
+  }
+
+  .thesa-form-field__message {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.4;
+  }
+
+  .thesa-form-field__message--error {
+    color: var(--ff-error-text);
+  }
+
+  .thesa-form-field__message--success {
+    color: var(--ff-success-text);
+  }
+
+  .thesa-form-field__icon {
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-form-field__frame,
+    .thesa-form-field__label {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,306 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-press-toggle {
+    --thesa-press-toggle-radius: var(--thesa-btn-radius, 9999px);
+    --thesa-press-toggle-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-press-toggle-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-press-toggle-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --thesa-press-toggle-hover-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --thesa-press-toggle-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.45),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    --thesa-press-toggle-glow: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 24%,
+      transparent
+    );
+    --thesa-press-toggle-glow-ring: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 42%,
+      transparent
+    );
+    --thesa-press-toggle-glint: hsl(0 0% 100% / 0.56);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 var(--space-5, 16px);
+    border: 1px solid var(--thesa-press-toggle-border);
+    border-radius: var(--thesa-press-toggle-radius);
+    background: var(--thesa-press-toggle-bg);
+    color: var(--thesa-press-toggle-fg);
+    box-shadow: var(--thesa-press-toggle-shadow);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-press-toggle:hover:not(:disabled) {
+    background: var(--thesa-press-toggle-hover-bg);
+  }
+
+  .thesa-press-toggle:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-press-toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* Variants */
+  .thesa-press-toggle[data-variant="outline"] {
+    --thesa-press-toggle-bg: color-mix(
+      in srgb,
+      var(--surface-ghost, hsl(220 14% 96% / 0.05)) 60%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --thesa-press-toggle-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-press-toggle-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-press-toggle-hover-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-press-toggle-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.45),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-press-toggle[data-variant="surface"] {
+    --thesa-press-toggle-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --thesa-press-toggle-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-press-toggle-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --thesa-press-toggle-hover-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --thesa-press-toggle-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.45),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  /* Sculpted inverted active latched state with subtle luminous border & rim */
+  .thesa-press-toggle[data-pressed="true"] {
+    --thesa-press-toggle-bg: var(--foreground, hsl(220 10% 94%));
+    --thesa-press-toggle-fg: var(--background, hsl(220 8% 6.5%));
+    --thesa-press-toggle-border: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 92%,
+      hsl(0 0% 100%)
+    );
+    --thesa-press-toggle-hover-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 92%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --thesa-press-toggle-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.35),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      inset 0 1px 0 hsl(0 0% 100% / 0.36);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-press-toggle,
+  :is(.light, :where(:root:not(.dark))) .thesa-press-toggle[data-variant="surface"] {
+    --thesa-press-toggle-bg: hsl(220 18% 94.5%);
+    --thesa-press-toggle-border: hsl(220 16% 85%);
+    --thesa-press-toggle-hover-bg: hsl(220 18% 91.5%);
+    --thesa-press-toggle-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.055),
+      0 1px 0 hsl(0 0% 100% / 0.85);
+    --thesa-press-toggle-glow: hsl(220 24% 18% / 0.08);
+    --thesa-press-toggle-glow-ring: hsl(220 24% 18% / 0.14);
+    --thesa-press-toggle-glint: hsl(0 0% 100% / 0.42);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-press-toggle[data-variant="outline"] {
+    --thesa-press-toggle-bg: hsl(220 18% 94.5%);
+    --thesa-press-toggle-border: hsl(220 16% 82%);
+    --thesa-press-toggle-hover-bg: hsl(220 18% 91.5%);
+    --thesa-press-toggle-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.05),
+      0 1px 0 hsl(0 0% 100% / 0.9);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-press-toggle[data-pressed="true"] {
+    --thesa-press-toggle-bg: hsl(222 18% 12%);
+    --thesa-press-toggle-fg: hsl(0 0% 100%);
+    --thesa-press-toggle-border: hsl(222 18% 12%);
+    --thesa-press-toggle-hover-bg: hsl(222 16% 18%);
+    --thesa-press-toggle-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.16),
+      inset 0 1px 0 hsl(0 0% 100% / 0.24);
+  }
+
+  /* Sizes */
+  .thesa-press-toggle[data-size="sm"] {
+    min-height: 32px;
+    padding: 0 var(--space-4, 12px);
+    font-size: var(--text-caption, 0.75rem);
+  }
+
+  .thesa-press-toggle[data-size="md"] {
+    min-height: 38px;
+    padding: 0 var(--space-5, 16px);
+    font-size: var(--text-body-s, 0.8125rem);
+  }
+
+  /* Subtle luminous border & outer glow when active */
+  .thesa-press-toggle__glow {
+    position: absolute;
+    inset: -3px;
+    z-index: 0;
+    border-radius: calc(var(--thesa-press-toggle-radius) + 3px);
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.94);
+    box-shadow:
+      0 0 0 1px var(--thesa-press-toggle-glow-ring),
+      0 0 16px 2px var(--thesa-press-toggle-glow);
+    will-change: transform, opacity;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-press-toggle__glow {
+    inset: 0;
+    border-radius: var(--thesa-press-toggle-radius);
+    box-shadow: 0 0 0 3px hsl(220 24% 18% / 0.08);
+  }
+
+  /* Effect layer */
+  .thesa-press-toggle__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Clipped chrome for latch specular glint */
+  .thesa-press-toggle__chrome {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-press-toggle__glint {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 44%;
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--thesa-press-toggle-glint) 40%, transparent) 34%,
+      var(--thesa-press-toggle-glint) 50%,
+      color-mix(in srgb, var(--thesa-press-toggle-glint) 40%, transparent) 66%,
+      transparent 100%
+    );
+    will-change: transform, opacity;
+  }
+
+  /* Foreground inner layout */
+  .thesa-press-toggle__inner {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+  }
+
+  .thesa-press-toggle__indicator {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .thesa-press-toggle__ring {
+    stroke: color-mix(in srgb, currentColor 34%, transparent);
+    transform-origin: 7px 7px;
+  }
+
+  .thesa-press-toggle[data-pressed="true"] .thesa-press-toggle__ring {
+    stroke: color-mix(in srgb, currentColor 58%, transparent);
+  }
+
+  .thesa-press-toggle__pulse {
+    stroke: currentColor;
+    transform-origin: 7px 7px;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-press-toggle__dot {
+    fill: currentColor;
+    transform-origin: 7px 7px;
+  }
+
+  .thesa-press-toggle__label-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 2px 0;
+    margin: -2px 0;
+    line-height: 1.25;
+  }
+
+  .thesa-press-toggle__label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-press-toggle {
+      transition: none;
+    }
+
+    .thesa-press-toggle__glint {
+      display: none;
+    }
+
+    .thesa-press-toggle__glow,
+    .thesa-press-toggle__label {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-press-toggle {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-press-toggle__glint {
+    display: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-press-toggle__glow,
+  [data-reduced-motion="true"] .thesa-press-toggle__label {
+    will-change: auto;
+  }
+}

@@ -7,10 +7,18 @@
     content: attr(data-initials);
   }
 
-  /* Avatar. Colors come from tokens. Anime.js plays the transitions; the resting look is declared here. */
+  /* Avatar. Sculpted Tactile Luminous Monochrome — clean circular ring bezel, smooth hover scale,
+     luminous status dot glow, and crisp fallback typography. */
 
   .thesa-avatar {
     --thesa-avatar-size: 48px;
+    --avatar-bezel: var(--shell-border-strong, hsl(220 14% 96% / 0.16));
+    --avatar-face-bg: radial-gradient(
+      circle at 32% 24%,
+      color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, var(--card, hsl(220 7% 10.5%))) 0%,
+      var(--card, hsl(220 7% 10.5%)) 100%
+    );
+    --avatar-cutout: var(--background, hsl(220 8% 6.5%));
     position: relative;
     isolation: isolate;
     display: inline-grid;
@@ -23,8 +31,8 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: var(--foreground);
-    font-family: var(--font-sans);
+    color: var(--foreground, hsl(220 10% 94%));
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -41,9 +49,13 @@
     touch-action: manipulation;
   }
 
+  .thesa-avatar:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   .thesa-avatar:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 7px;
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 6px;
   }
 
   .thesa-avatar__effect,
@@ -65,14 +77,30 @@
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: color-mix(in srgb, var(--foreground) 10%, var(--background));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 16%, transparent);
+    border: 0;
+    background: var(--avatar-face-bg);
+    box-shadow:
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      0 0 0 1px var(--avatar-bezel);
+    transition:
+      transform var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-avatar:hover .thesa-avatar__face {
+    transform: scale(1.045);
+    box-shadow:
+      0 10px 24px -6px hsl(220 24% 2% / 0.58),
+      0 0 0 1px color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 26%, transparent);
   }
 
   .thesa-avatar__initials {
-    font-size: calc(var(--thesa-avatar-size) * 0.34);
-    font-weight: var(--thesa-ui-weight);
+    font-size: calc(var(--thesa-avatar-size) * 0.33);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: 0.025em;
     line-height: 1;
+    color: var(--foreground, hsl(220 10% 94%));
+    user-select: none;
   }
 
   .thesa-avatar__image {
@@ -86,7 +114,7 @@
   }
 
   .thesa-avatar__veil {
-    background: color-mix(in srgb, var(--foreground) 10%, var(--background));
+    background: var(--avatar-face-bg);
     opacity: 0;
   }
 
@@ -104,10 +132,11 @@
 
   .thesa-avatar__ring circle {
     fill: none;
-    stroke: var(--foreground);
+    stroke: var(--foreground, hsl(220 10% 94%));
     stroke-width: 2px;
     vector-effect: non-scaling-stroke;
     opacity: 0;
+    transition: opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-avatar[data-selected] .thesa-avatar__ring circle {
@@ -119,38 +148,63 @@
     visibility: hidden;
   }
 
-  /* Presence badge: each presence has its own glyph and fill, never color alone. */
+  /* Presence badge: each presence has its own glyph shape and luminous status dot glow. */
   .thesa-avatar__presence {
     position: absolute;
     z-index: 3;
-    right: -2px;
-    bottom: -2px;
+    right: -1px;
+    bottom: -1px;
     display: grid;
     place-items: center;
-    width: max(12px, calc(var(--thesa-avatar-size) * 0.3));
-    height: max(12px, calc(var(--thesa-avatar-size) * 0.3));
+    width: max(13px, calc(var(--thesa-avatar-size) * 0.3));
+    height: max(13px, calc(var(--thesa-avatar-size) * 0.3));
     border-radius: 50%;
-    background: var(--foreground);
-    color: var(--background);
-    box-shadow: 0 0 0 2px var(--background);
+    background: var(--success, hsl(152 56% 46%));
+    color: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 2px var(--avatar-cutout),
+      0 0 10px color-mix(in srgb, var(--success, hsl(152 56% 46%)) 58%, transparent);
     pointer-events: none;
+    transition:
+      transform var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  .thesa-avatar[data-presence="away"] .thesa-avatar__presence,
-  .thesa-avatar[data-presence="offline"] .thesa-avatar__presence {
-    background: var(--background);
-    color: var(--foreground);
+  .thesa-avatar:hover .thesa-avatar__presence {
+    transform: scale(1.06);
+  }
+
+  .thesa-avatar[data-presence="busy"] .thesa-avatar__presence {
+    background: var(--destructive, hsl(0 72% 58%));
+    color: hsl(0 0% 100%);
     box-shadow:
-      inset 0 0 0 1.5px var(--foreground),
-      0 0 0 2px var(--background);
+      0 0 0 2px var(--avatar-cutout),
+      0 0 10px color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 54%, transparent);
+  }
+
+  .thesa-avatar[data-presence="away"] .thesa-avatar__presence {
+    background: var(--card, hsl(220 7% 10.5%));
+    color: var(--gold, hsl(38 72% 60%));
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold, hsl(38 72% 60%)),
+      0 0 0 2px var(--avatar-cutout),
+      0 0 9px color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 42%, transparent);
+  }
+
+  .thesa-avatar[data-presence="offline"] .thesa-avatar__presence {
+    background: var(--card, hsl(220 7% 10.5%));
+    color: var(--muted-foreground, hsl(220 7% 61%));
+    box-shadow:
+      inset 0 0 0 1.5px var(--muted-foreground, hsl(220 7% 61%)),
+      0 0 0 2px var(--avatar-cutout);
   }
 
   .thesa-avatar__presence svg {
-    width: 100%;
-    height: 100%;
+    width: 82%;
+    height: 82%;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2;
+    stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -158,7 +212,7 @@
   .thesa-avatar__pulse {
     position: absolute;
     inset: 0;
-    border: 1px solid var(--foreground);
+    border: 1.5px solid currentColor;
     border-radius: 50%;
     opacity: 0;
   }
@@ -169,11 +223,83 @@
   }
 
   .thesa-avatar-group > .thesa-avatar + .thesa-avatar {
-    margin-inline-start: calc(var(--space-2) * -1);
+    margin-inline-start: calc(var(--space-2, 8px) * -1);
   }
 
   .thesa-avatar-group > .thesa-avatar:hover,
   .thesa-avatar-group > .thesa-avatar:focus-visible {
     z-index: 1;
+  }
+
+  /* Crisp Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar {
+    --avatar-bezel: hsl(220 18% 18% / 0.085);
+    --avatar-face-bg: radial-gradient(circle at 32% 24%, hsl(0 0% 100%) 0%, hsl(220 18% 93.5%) 100%);
+    --avatar-cutout: var(--background, hsl(220 20% 97%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar__face {
+    box-shadow:
+      0 1px 3px hsl(220 24% 18% / 0.06),
+      0 0 0 1px var(--avatar-bezel);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar:hover .thesa-avatar__face {
+    box-shadow:
+      0 8px 20px -4px hsl(220 24% 18% / 0.1),
+      0 0 0 1px hsl(220 18% 18% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar__presence {
+    box-shadow:
+      0 0 0 2px var(--avatar-cutout),
+      0 0 8px color-mix(in srgb, var(--success, hsl(152 60% 36%)) 42%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar[data-presence="busy"] .thesa-avatar__presence {
+    box-shadow:
+      0 0 0 2px var(--avatar-cutout),
+      0 0 8px color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 40%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar[data-presence="away"] .thesa-avatar__presence {
+    background: hsl(0 0% 100%);
+    color: var(--gold, hsl(36 82% 40%));
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold, hsl(36 82% 40%)),
+      0 0 0 2px var(--avatar-cutout),
+      0 0 7px color-mix(in srgb, var(--gold, hsl(36 82% 40%)) 32%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-avatar[data-presence="offline"] .thesa-avatar__presence {
+    background: hsl(0 0% 100%);
+    color: var(--muted-foreground, hsl(220 10% 44%));
+    box-shadow:
+      inset 0 0 0 1.5px var(--muted-foreground, hsl(220 10% 44%)),
+      0 0 0 2px var(--avatar-cutout);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-avatar__face,
+    .thesa-avatar__ring circle,
+    .thesa-avatar__presence {
+      transition: none;
+    }
+
+    .thesa-avatar:hover .thesa-avatar__face,
+    .thesa-avatar:hover .thesa-avatar__presence {
+      transform: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-avatar__face,
+  [data-reduced-motion="true"] .thesa-avatar__ring circle,
+  [data-reduced-motion="true"] .thesa-avatar__presence {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-avatar:hover .thesa-avatar__face,
+  [data-reduced-motion="true"] .thesa-avatar:hover .thesa-avatar__presence {
+    transform: none;
   }
 }

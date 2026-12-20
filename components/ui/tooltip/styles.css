@@ -17,25 +17,31 @@
 
   /* No display rule here: the popover's own hidden state must keep working. */
   .thesa-tooltip {
-    --tooltip-bg: var(--foreground);
-    --tooltip-fg: var(--background);
+    --tooltip-bg: color-mix(in srgb, var(--foreground) 10%, var(--card));
+    --tooltip-fg: var(--foreground);
+    --tooltip-ring: var(--shell-border-strong, hsl(220 14% 96% / 0.15));
+
     position: fixed;
     inset: auto;
     box-sizing: border-box;
     width: max-content;
     max-width: min(16rem, calc(100vw - 16px));
     margin: 0;
-    padding: var(--space-2) var(--space-4);
+    padding: 6px 12px;
     overflow: visible;
     border: 0;
-    border-radius: var(--radius-3);
+    border-radius: var(--radius-3, 8px);
     background: var(--tooltip-bg);
     color: var(--tooltip-fg);
-    box-shadow: var(--shadow-md);
+    box-shadow:
+      0 10px 26px -6px hsl(220 24% 2% / 0.6),
+      0 2px 6px hsl(220 20% 2% / 0.38),
+      0 0 0 1px var(--tooltip-ring);
     font-family: var(--font-sans);
-    font-size: var(--text-caption);
-    font-weight: var(--text-caption--font-weight);
-    line-height: var(--text-caption--line-height);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    line-height: 1.35;
     text-align: center;
   }
 
@@ -92,30 +98,51 @@
     position: absolute;
     top: 100%;
     left: var(--tooltip-arrow, 50%);
+    box-sizing: border-box;
     width: 8px;
     height: 8px;
     margin: -4px 0 0 -4px;
+    border: 0;
     background: var(--tooltip-bg);
+    box-shadow: 1px 1px 0 0 var(--tooltip-ring);
     rotate: 45deg;
     pointer-events: none;
   }
 
   .thesa-tooltip[data-side="bottom"] .thesa-tooltip__pointer {
     top: 0;
+    margin: -4px 0 0 -4px;
+    rotate: 225deg;
   }
 
   .thesa-tooltip[data-side="left"] .thesa-tooltip__pointer {
     top: var(--tooltip-arrow, 50%);
     left: 100%;
+    margin: -4px 0 0 -4px;
+    rotate: -45deg;
   }
 
   .thesa-tooltip[data-side="right"] .thesa-tooltip__pointer {
     top: var(--tooltip-arrow, 50%);
     left: 0;
+    margin: -4px 0 0 -4px;
+    rotate: 135deg;
   }
 
   /* An effect that draws its own connection (data-owns-pointer) replaces the arrow. */
   .thesa-tooltip:has([data-owns-pointer]) .thesa-tooltip__pointer {
     visibility: hidden;
+  }
+
+  /* Crisp Silk & Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-tooltip {
+    --tooltip-bg: var(--card, hsl(0 0% 100%));
+    --tooltip-fg: var(--foreground, hsl(222 18% 12%));
+    --tooltip-ring: hsl(220 18% 18% / 0.08);
+
+    box-shadow:
+      0 8px 20px -4px hsl(220 24% 18% / 0.1),
+      0 2px 6px hsl(220 22% 18% / 0.045),
+      0 0 0 1px var(--tooltip-ring);
   }
 }

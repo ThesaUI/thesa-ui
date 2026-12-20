@@ -1,0 +1,427 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-notice-toast {
+    --notice-toast-bg: var(--card, hsl(220 7% 10.5%));
+    --notice-toast-fg: var(--foreground, hsl(220 10% 94%));
+    --notice-toast-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --notice-toast-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --notice-toast-radius: var(--radius-5, 12px);
+    --notice-toast-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45)
+    );
+    --notice-toast-gap: 10px;
+    --notice-toast-width: 368px;
+
+    position: relative;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--notice-toast-fg);
+  }
+
+  .thesa-notice-toast[data-position="bottom-right"] {
+    position: fixed;
+    right: var(--space-5, 16px);
+    bottom: var(--space-5, 16px);
+    z-index: 60;
+    width: min(var(--notice-toast-width), calc(100vw - 32px));
+    pointer-events: none;
+  }
+
+  .thesa-notice-toast[data-position="top-right"] {
+    position: fixed;
+    top: var(--space-5, 16px);
+    right: var(--space-5, 16px);
+    z-index: 60;
+    width: min(var(--notice-toast-width), calc(100vw - 32px));
+    pointer-events: none;
+  }
+
+  .thesa-notice-toast[data-position="inline"] {
+    position: relative;
+    width: 100%;
+    max-width: var(--notice-toast-width);
+  }
+
+  .thesa-notice-toast__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-notice-toast__stack {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--notice-toast-gap);
+  }
+
+  .thesa-notice-toast__card {
+    --toast-accent: var(--foreground, hsl(220 10% 94%));
+    --toast-bar-fill: hsl(222 14% 34%);
+    --toast-bar-shine: hsl(0 0% 100% / 0.64);
+    --toast-dot-glow: hsl(0 0% 100% / 0.92);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: auto;
+    border: 1px solid var(--notice-toast-border);
+    border-radius: var(--notice-toast-radius);
+    background: var(--notice-toast-bg);
+    box-shadow: var(--notice-toast-shadow);
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .thesa-notice-toast__card[data-dragging="true"] {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .thesa-notice-toast__card[data-variant="success"] {
+    --toast-accent: var(--success, hsl(152 56% 46%));
+    --toast-bar-fill: var(--success, hsl(152 56% 46%));
+  }
+
+  .thesa-notice-toast__card[data-variant="warning"] {
+    --toast-accent: var(--gold, hsl(38 72% 60%));
+    --toast-bar-fill: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-notice-toast__card[data-variant="destructive"] {
+    --toast-accent: var(--destructive, hsl(0 72% 58%));
+    --toast-bar-fill: var(--destructive, hsl(0 72% 58%));
+  }
+
+  .thesa-notice-toast__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4, 12px);
+    padding: 13px 14px;
+  }
+
+  .thesa-notice-toast__medallion {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--toast-accent) 14%, transparent);
+    color: var(--toast-accent);
+    will-change: transform, opacity;
+  }
+
+  .thesa-notice-toast__dot-core {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--toast-accent);
+  }
+
+  .thesa-notice-toast__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-notice-toast__title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--notice-toast-fg);
+  }
+
+  .thesa-notice-toast__description {
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.45;
+    color: var(--notice-toast-muted);
+  }
+
+  .thesa-notice-toast__controls {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .thesa-notice-toast__action {
+    min-height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--notice-toast-fg);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    cursor: pointer;
+    transition: background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-notice-toast__action:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+  }
+
+  .thesa-notice-toast__action:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-notice-toast__close {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: var(--notice-toast-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-notice-toast__close:hover {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--notice-toast-fg);
+  }
+
+  .thesa-notice-toast__close:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  /* Thin luminous auto-dismiss bar styled in the DNA of meter-bar */
+  .thesa-notice-toast__progress-track {
+    display: block;
+    margin: 0 14px 11px;
+    height: 6px;
+    padding: 1px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 6%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    pointer-events: none;
+  }
+
+  .thesa-notice-toast__progress-groove {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    overflow: hidden;
+  }
+
+  .thesa-notice-toast__progress-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    overflow: hidden;
+    transform: translate3d(0%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-notice-toast__progress-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    transform: translate3d(0%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-notice-toast__progress-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--toast-bar-fill) 78%, var(--background, hsl(220 8% 6.5%))) 0%,
+      var(--toast-bar-fill) 70%,
+      color-mix(in srgb, var(--toast-bar-fill) 74%, hsl(0 0% 100%)) 100%
+    );
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.25);
+  }
+
+  .thesa-notice-toast__progress-shine {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 34%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--toast-bar-shine) 42%, transparent) 34%,
+      var(--toast-bar-shine) 50%,
+      color-mix(in srgb, var(--toast-bar-shine) 42%, transparent) 66%,
+      transparent 100%
+    );
+    transform: translate3d(-130%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-notice-toast__progress-dot {
+    position: absolute;
+    top: 50%;
+    right: 1px;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 5px 1px var(--toast-dot-glow),
+      0 0 9px 1px color-mix(in srgb, var(--toast-bar-fill) 75%, hsl(0 0% 100%));
+    will-change: opacity;
+  }
+
+  /* Crisp Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast {
+    --notice-toast-bg: hsl(0 0% 100%);
+    --notice-toast-border: hsl(0 0% 100% / 0.92);
+    --notice-toast-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__card {
+    --toast-bar-fill: hsl(222 22% 18%);
+    --toast-bar-shine: hsl(0 0% 100% / 0.86);
+    --toast-dot-halo: hsl(226 76% 54% / 0.72);
+    background: var(--notice-toast-bg);
+    border-color: var(--notice-toast-border);
+    box-shadow: var(--notice-toast-shadow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__card[data-variant="success"] {
+    --toast-accent: var(--success, hsl(152 60% 36%));
+    --toast-bar-fill: var(--success, hsl(152 60% 36%));
+    --toast-dot-halo: hsl(152 68% 38% / 0.75);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__card[data-variant="warning"] {
+    --toast-accent: var(--gold, hsl(36 82% 40%));
+    --toast-bar-fill: var(--gold, hsl(36 82% 40%));
+    --toast-dot-halo: hsl(38 88% 46% / 0.78);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__card[data-variant="destructive"] {
+    --toast-accent: var(--destructive, hsl(0 72% 50%));
+    --toast-bar-fill: var(--destructive, hsl(0 72% 50%));
+    --toast-dot-halo: hsl(0 76% 52% / 0.75);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__medallion {
+    background: hsl(220 20% 94.5%);
+    color: hsl(222 18% 16%);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-notice-toast__card[data-variant="success"]
+    .thesa-notice-toast__medallion {
+    background: hsl(152 62% 93.5%);
+    color: var(--success-text, hsl(152 64% 28%));
+    box-shadow: inset 0 0 0 1px hsl(152 60% 36% / 0.16);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-notice-toast__card[data-variant="warning"]
+    .thesa-notice-toast__medallion {
+    background: hsl(40 84% 93.5%);
+    color: hsl(36 82% 36%);
+    box-shadow: inset 0 0 0 1px hsl(36 82% 40% / 0.18);
+  }
+
+  :is(.light, :where(:root:not(.dark)))
+    .thesa-notice-toast__card[data-variant="destructive"]
+    .thesa-notice-toast__medallion {
+    background: hsl(0 78% 95%);
+    color: var(--destructive-text, hsl(0 72% 40%));
+    box-shadow: inset 0 0 0 1px hsl(0 72% 50% / 0.16);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__action {
+    background: hsl(220 18% 94.5%);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__action:hover {
+    background: hsl(220 18% 90.5%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__close:hover {
+    background: hsl(220 18% 93.5%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__progress-track {
+    background: hsl(220 16% 91%);
+    box-shadow:
+      inset 0 1px 1.5px hsl(220 22% 18% / 0.08),
+      inset 0 0 0 1px hsl(220 18% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__progress-fill {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--toast-bar-fill) 86%, hsl(222 28% 8%)) 0%,
+      var(--toast-bar-fill) 68%,
+      color-mix(in srgb, var(--toast-bar-fill) 78%, hsl(0 0% 100%)) 100%
+    );
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.34);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-notice-toast__progress-dot {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--toast-bar-fill) 52%, transparent),
+      0 0 6px 1.5px var(--toast-dot-halo),
+      0 0 10px 2px color-mix(in srgb, var(--toast-dot-halo) 65%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-notice-toast__medallion,
+    .thesa-notice-toast__progress-clip,
+    .thesa-notice-toast__progress-inner,
+    .thesa-notice-toast__progress-shine,
+    .thesa-notice-toast__progress-dot {
+      will-change: auto;
+    }
+
+    .thesa-notice-toast__action,
+    .thesa-notice-toast__close {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-notice-toast__medallion,
+  [data-reduced-motion="true"] .thesa-notice-toast__progress-clip,
+  [data-reduced-motion="true"] .thesa-notice-toast__progress-inner,
+  [data-reduced-motion="true"] .thesa-notice-toast__progress-shine,
+  [data-reduced-motion="true"] .thesa-notice-toast__progress-dot {
+    will-change: auto;
+  }
+
+  [data-reduced-motion="true"] .thesa-notice-toast__action,
+  [data-reduced-motion="true"] .thesa-notice-toast__close {
+    transition: none;
+  }
+}

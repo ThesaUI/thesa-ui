@@ -1,0 +1,319 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-action-icon {
+    --thesa-action-icon-size: 38px;
+    --thesa-action-icon-radius: var(--radius-3, 8px);
+    --thesa-action-icon-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-action-icon-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-action-icon-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-action-icon-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    --thesa-action-icon-halo-core: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 22%,
+      transparent
+    );
+    --thesa-action-icon-halo-mid: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      transparent
+    );
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--thesa-action-icon-size);
+    height: var(--thesa-action-icon-size);
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 1px solid var(--thesa-action-icon-border);
+    border-radius: var(--thesa-action-icon-radius);
+    background: var(--thesa-action-icon-bg);
+    color: var(--thesa-action-icon-fg);
+    box-shadow: var(--thesa-action-icon-shadow);
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-action-icon[data-state="hover"]:not(:disabled),
+  .thesa-action-icon[data-state="pressed"]:not(:disabled) {
+    border-color: color-mix(
+      in srgb,
+      var(--thesa-action-icon-fg) 26%,
+      var(--thesa-action-icon-border)
+    );
+    box-shadow:
+      var(--thesa-action-icon-shadow),
+      inset 0 0 12px 0 var(--thesa-action-icon-halo-mid);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-state="hover"]:not(:disabled),
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-state="pressed"]:not(:disabled) {
+    border-color: hsl(220 20% 76%);
+    box-shadow:
+      var(--thesa-action-icon-shadow),
+      inset 0 0 10px 0 var(--thesa-action-icon-halo-mid);
+  }
+
+  .thesa-action-icon:focus {
+    outline: none;
+  }
+
+  .thesa-action-icon:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-action-icon:disabled {
+    cursor: not-allowed;
+    opacity: 0.44;
+  }
+
+  /* Shapes */
+  .thesa-action-icon[data-shape="square"] {
+    --thesa-action-icon-radius: var(--radius-3, 8px);
+  }
+
+  .thesa-action-icon[data-shape="round"] {
+    --thesa-action-icon-radius: var(--thesa-btn-radius, 9999px);
+  }
+
+  /* Sizes */
+  .thesa-action-icon[data-size="sm"] {
+    --thesa-action-icon-size: 32px;
+  }
+
+  .thesa-action-icon[data-size="md"] {
+    --thesa-action-icon-size: 38px;
+  }
+
+  .thesa-action-icon[data-size="lg"] {
+    --thesa-action-icon-size: 44px;
+  }
+
+  /* Variants */
+  .thesa-action-icon[data-variant="default"] {
+    --thesa-action-icon-bg: var(--card, hsl(220 7% 10.5%));
+    --thesa-action-icon-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-action-icon-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --thesa-action-icon-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    --thesa-action-icon-halo-core: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 22%,
+      transparent
+    );
+    --thesa-action-icon-halo-mid: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      transparent
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="default"] {
+    --thesa-action-icon-bg: hsl(0 0% 100%);
+    --thesa-action-icon-border: hsl(220 16% 85%);
+    --thesa-action-icon-shadow: var(--shadow-sm);
+    --thesa-action-icon-halo-core: hsl(220 26% 52% / 0.13);
+    --thesa-action-icon-halo-mid: hsl(220 26% 52% / 0.05);
+  }
+
+  .thesa-action-icon[data-variant="ghost"] {
+    --thesa-action-icon-bg: transparent;
+    --thesa-action-icon-fg: var(--foreground, hsl(220 10% 94%));
+    --thesa-action-icon-border: transparent;
+    --thesa-action-icon-shadow: none;
+    --thesa-action-icon-halo-core: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 18%,
+      transparent
+    );
+    --thesa-action-icon-halo-mid: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      transparent
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="ghost"] {
+    --thesa-action-icon-bg: transparent;
+    --thesa-action-icon-halo-core: hsl(220 26% 52% / 0.12);
+    --thesa-action-icon-halo-mid: hsl(220 26% 52% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="ghost"][data-state="hover"]:not(:disabled),
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="ghost"][data-state="pressed"]:not(:disabled) {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 86%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-action-icon[data-variant="inverted"] {
+    --thesa-action-icon-bg: var(--foreground, hsl(220 10% 94%));
+    --thesa-action-icon-fg: var(--background, hsl(220 8% 6.5%));
+    --thesa-action-icon-border: var(--foreground, hsl(220 10% 94%));
+    --thesa-action-icon-shadow:
+      0 1px 2px hsl(220 20% 2% / 0.24),
+      inset 0 1px 0 hsl(0 0% 100% / 0.34);
+    --thesa-action-icon-halo-core: hsl(0 0% 100% / 0.36);
+    --thesa-action-icon-halo-mid: hsl(0 0% 100% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="inverted"] {
+    --thesa-action-icon-fg: hsl(0 0% 100%);
+    --thesa-action-icon-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.14),
+      inset 0 1px 0 hsl(0 0% 100% / 0.18);
+    --thesa-action-icon-halo-core: hsl(0 0% 100% / 0.22);
+    --thesa-action-icon-halo-mid: hsl(0 0% 100% / 0.09);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="inverted"][data-state="hover"]:not(:disabled),
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="inverted"][data-state="pressed"]:not(:disabled) {
+    border-color: var(--foreground, hsl(222 18% 12%));
+  }
+
+  .thesa-action-icon[data-variant="destructive"] {
+    --thesa-action-icon-bg: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 12%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --thesa-action-icon-fg: var(--destructive-text, hsl(0 84% 76%));
+    --thesa-action-icon-border: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 36%,
+      transparent
+    );
+    --thesa-action-icon-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.35),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    --thesa-action-icon-halo-core: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 30%,
+      transparent
+    );
+    --thesa-action-icon-halo-mid: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 58%)) 12%,
+      transparent
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="destructive"] {
+    --thesa-action-icon-bg: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 50%)) 9%,
+      hsl(0 0% 100%)
+    );
+    --thesa-action-icon-border: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 50%)) 24%,
+      transparent
+    );
+    --thesa-action-icon-shadow: var(--shadow-sm);
+    --thesa-action-icon-halo-core: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 50%)) 14%,
+      transparent
+    );
+    --thesa-action-icon-halo-mid: color-mix(
+      in srgb,
+      var(--destructive, hsl(0 72% 50%)) 6%,
+      transparent
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="destructive"][data-state="hover"]:not(:disabled),
+  :is(.light, :where(:root:not(.dark))) .thesa-action-icon[data-variant="destructive"][data-state="pressed"]:not(:disabled) {
+    border-color: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 38%, transparent);
+  }
+
+  /* Effect slot */
+  .thesa-action-icon__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Pure borderless soft radial light wash behind the icon */
+  .thesa-action-icon__halo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at 50% 50%,
+      var(--thesa-action-icon-halo-core) 0%,
+      var(--thesa-action-icon-halo-mid) 52%,
+      transparent 82%
+    );
+    box-shadow: none;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.55);
+    will-change: transform, opacity;
+  }
+
+  /* Pointer-tracked magnetic translation wrapper */
+  .thesa-action-icon__magnet {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  /* Independent spring bounce + micro-rotation icon layer */
+  .thesa-action-icon__glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-action-icon {
+      transition: none;
+    }
+
+    .thesa-action-icon__halo,
+    .thesa-action-icon__magnet,
+    .thesa-action-icon__glyph {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-action-icon {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-action-icon__halo,
+  [data-reduced-motion="true"] .thesa-action-icon__magnet,
+  [data-reduced-motion="true"] .thesa-action-icon__glyph {
+    will-change: auto;
+  }
+}

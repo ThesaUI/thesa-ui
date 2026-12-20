@@ -2,32 +2,92 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Icon Button. Colors come from tokens. The resting arrangement of both toggle states is declared here. */
+  /* Icon Button. Sculpted Tactile Luminous Monochrome — Dark Graphite + Light Porcelain.
+     Single crisp edge mechanism (border: 0 + box-shadow); focus ring only on :focus-visible. */
 
   .thesa-icon-button {
-    --icon-button-bg: var(--background);
-    --icon-button-fg: var(--foreground);
+    --icon-button-bg: var(--card, hsl(220 7% 10.5%));
+    --icon-button-fg: var(--foreground, hsl(220 10% 94%));
+    --icon-button-edge: var(--shell-border-strong, hsl(220 14% 96% / 0.16));
+    --icon-button-hover-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --icon-button-hover-edge: hsl(220 14% 96% / 0.28);
+    --icon-button-shadow:
+      inset 0 0 0 1px var(--icon-button-edge),
+      0 2px 6px -1px hsl(220 24% 2% / 0.45),
+      0 1px 2px hsl(220 20% 2% / 0.35);
+    --icon-button-hover-shadow:
+      inset 0 0 0 1px var(--icon-button-hover-edge),
+      0 8px 18px -6px hsl(220 26% 1% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.42);
+
     position: relative;
     isolation: isolate;
     display: inline-grid;
     place-items: center;
     box-sizing: border-box;
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     flex: none;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--thesa-btn-radius, 9999px);
     background: transparent;
     color: var(--icon-button-fg);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    transition: translate var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-icon-button[data-state="on"] {
-    --icon-button-bg: var(--foreground);
-    --icon-button-fg: var(--background);
+    --icon-button-bg: var(--foreground, hsl(220 10% 94%));
+    --icon-button-fg: var(--background, hsl(220 8% 6.5%));
+    --icon-button-hover-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 92%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --icon-button-shadow:
+      0 2px 8px -2px hsl(220 24% 1% / 0.55),
+      inset 0 1px 0 hsl(0 0% 100% / 0.36);
+    --icon-button-hover-shadow:
+      0 8px 20px -6px hsl(220 26% 1% / 0.65),
+      inset 0 1px 0 hsl(0 0% 100% / 0.45);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-icon-button {
+    --icon-button-bg: var(--card, hsl(0 0% 100%));
+    --icon-button-fg: var(--foreground, hsl(222 18% 12%));
+    --icon-button-edge: hsl(220 16% 85%);
+    --icon-button-hover-bg: hsl(220 22% 98.5%);
+    --icon-button-hover-edge: hsl(220 16% 76%);
+    --icon-button-shadow:
+      inset 0 0 0 1px var(--icon-button-edge),
+      0 1px 2px hsl(220 24% 18% / 0.05);
+    --icon-button-hover-shadow:
+      inset 0 0 0 1px var(--icon-button-hover-edge),
+      0 6px 16px -4px hsl(220 24% 18% / 0.1),
+      0 1px 3px hsl(220 22% 18% / 0.05);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-icon-button[data-state="on"] {
+    --icon-button-bg: var(--foreground, hsl(222 18% 12%));
+    --icon-button-fg: hsl(0 0% 100%);
+    --icon-button-hover-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(222 18% 12%)) 88%,
+      hsl(220 16% 26%)
+    );
+    --icon-button-shadow:
+      0 2px 6px -1px hsl(220 24% 18% / 0.16),
+      inset 0 1px 0 hsl(0 0% 100% / 0.16);
+    --icon-button-hover-shadow:
+      0 8px 18px -6px hsl(220 24% 18% / 0.22),
+      inset 0 1px 0 hsl(0 0% 100% / 0.22);
   }
 
   /* The face is a separate layer, so an effect can sit between the page and the shell. */
@@ -35,14 +95,14 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+    border: 0;
     border-radius: inherit;
     background: var(--icon-button-bg);
-    box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--icon-button-fg) 16%, transparent),
-      inset 0 -2px 0 color-mix(in srgb, var(--icon-button-fg) 10%, transparent),
-      var(--shadow-md);
+    box-shadow: var(--icon-button-shadow);
     pointer-events: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-icon-button__effect {
@@ -53,30 +113,31 @@
     pointer-events: none;
   }
 
+  /* Kept for DOM compatibility; never draws a second outer ring. */
   .thesa-icon-button__ring {
     position: absolute;
-    inset: -5px;
+    inset: 0;
     z-index: 0;
-    border: 1px dashed color-mix(in srgb, var(--foreground) 60%, transparent);
+    border: 0;
     border-radius: inherit;
     opacity: 0;
     pointer-events: none;
   }
 
-  .thesa-icon-button:focus-visible {
-    outline: 2px solid var(--foreground);
-    outline-offset: 2px;
+  .thesa-icon-button:focus {
+    outline: none;
   }
 
-  .thesa-icon-button:focus-visible .thesa-icon-button__ring {
-    opacity: 1;
+  .thesa-icon-button:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 3px;
   }
 
   .thesa-icon-button__glyph {
     position: relative;
     z-index: 2;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     overflow: visible;
     fill: none;
     stroke: currentColor;
@@ -94,7 +155,7 @@
 
   .thesa-icon-button__piece,
   .thesa-icon-button[data-icon="settings"] circle {
-    transition: transform var(--motion-panel) var(--ease-out);
+    transition: transform var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-icon-button__glyph circle {
@@ -129,28 +190,55 @@
   }
 
   @media (hover: hover) {
+    .thesa-icon-button:hover:not(:disabled):not([data-pressed]) {
+      translate: 0 -1px;
+    }
+
     .thesa-icon-button:hover:not(:disabled) .thesa-icon-button__face {
-      border-color: color-mix(in srgb, var(--foreground) 55%, transparent);
+      background: var(--icon-button-hover-bg);
+      box-shadow: var(--icon-button-hover-shadow);
     }
   }
 
   .thesa-icon-button:disabled {
-    color: color-mix(in srgb, var(--icon-button-fg) 40%, var(--icon-button-bg));
+    color: color-mix(in srgb, var(--icon-button-fg) 42%, var(--icon-button-bg));
     cursor: not-allowed;
+    opacity: 0.55;
   }
 
   .thesa-icon-button:disabled .thesa-icon-button__face {
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--icon-button-edge);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .thesa-icon-button,
+    .thesa-icon-button__face,
     .thesa-icon-button__piece,
     .thesa-icon-button[data-icon="settings"] circle {
       transition: none;
     }
 
-    .thesa-icon-button[data-pressed] .thesa-icon-button__face {
-      box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--icon-button-fg) 35%, transparent);
+    .thesa-icon-button:hover:not(:disabled):not([data-pressed]) {
+      translate: none;
     }
+
+    .thesa-icon-button[data-pressed] .thesa-icon-button__face {
+      box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--icon-button-fg) 32%, transparent);
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-icon-button,
+  [data-reduced-motion="true"] .thesa-icon-button__face,
+  [data-reduced-motion="true"] .thesa-icon-button__piece,
+  [data-reduced-motion="true"] .thesa-icon-button[data-icon="settings"] circle {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-icon-button:hover:not(:disabled):not([data-pressed]) {
+    translate: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-icon-button[data-pressed] .thesa-icon-button__face {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--icon-button-fg) 32%, transparent);
   }
 }

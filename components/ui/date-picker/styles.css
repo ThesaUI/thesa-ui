@@ -1,0 +1,415 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-date-picker {
+    --dp-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --dp-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --dp-elevated: var(--card, hsl(220 7% 10.5%));
+    --dp-panel-bg: color-mix(
+      in srgb,
+      var(--card, hsl(220 7% 10.5%)) 96%,
+      var(--foreground, hsl(220 10% 94%))
+    );
+    --dp-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --dp-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 34%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --dp-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 46%, transparent);
+    --dp-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --dp-ring-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+    --dp-active-bg: var(--foreground, hsl(220 10% 94%));
+    --dp-active-fg: var(--background, hsl(220 8% 6.5%));
+    --dp-fg: var(--foreground, hsl(220 10% 94%));
+    --dp-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --dp-radius: var(--radius-4, 10px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--dp-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker {
+    --dp-well: hsl(220 18% 94.5%);
+    --dp-well-hover: hsl(220 18% 96.5%);
+    --dp-elevated: hsl(0 0% 100%);
+    --dp-panel-bg: hsl(0 0% 100%);
+    --dp-border: hsl(220 16% 86%);
+    --dp-border-focus: hsl(222 22% 18% / 0.28);
+    --dp-ring-core: hsl(222 22% 18% / 0.28);
+    --dp-ring-aura: hsl(220 26% 48% / 0.14);
+    --dp-ring-glow: hsl(220 22% 18% / 0.05);
+    --dp-active-bg: hsl(222 18% 12%);
+    --dp-active-fg: hsl(0 0% 100%);
+  }
+
+  .thesa-date-picker__label {
+    width: fit-content;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--dp-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-date-picker[data-open="true"] .thesa-date-picker__label {
+    color: var(--dp-fg);
+  }
+
+  .thesa-date-picker__trigger-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .thesa-date-picker__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--dp-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 1.5px var(--dp-ring-core),
+      0 0 0 4.5px var(--dp-ring-aura),
+      0 0 20px -3px var(--dp-ring-glow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__ring {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.28),
+      0 0 0 3.5px hsl(220 26% 48% / 0.14),
+      0 2px 6px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-date-picker__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--dp-radius);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-date-picker__trigger {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--dp-radius);
+    background: var(--dp-well);
+    border: 1px solid var(--dp-border);
+    box-shadow: var(--shadow-inset);
+    color: var(--dp-fg);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: 450;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__trigger {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-date-picker[data-disabled="false"] .thesa-date-picker__trigger:hover {
+    background: var(--dp-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker[data-disabled="false"] .thesa-date-picker__trigger:hover {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-date-picker[data-open="true"] .thesa-date-picker__trigger {
+    background: var(--dp-elevated);
+    border-color: var(--dp-border-focus);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-date-picker[data-disabled="true"] .thesa-date-picker__trigger {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-date-picker__lead-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--dp-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-date-picker[data-open="true"] .thesa-date-picker__lead-icon,
+  .thesa-date-picker[data-filled="true"] .thesa-date-picker__lead-icon {
+    color: var(--dp-fg);
+  }
+
+  .thesa-date-picker__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-date-picker__value--placeholder {
+    color: var(--dp-muted);
+    opacity: 0.8;
+  }
+
+  .thesa-date-picker__chevron {
+    display: block;
+    color: var(--dp-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-date-picker__popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    width: 296px;
+    max-width: 100%;
+  }
+
+  .thesa-date-picker__panel {
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-6, 16px);
+    background: var(--dp-panel-bg);
+    border: 1px solid var(--dp-border);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .thesa-date-picker__panel--inline {
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__panel {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 87%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__panel--inline {
+    box-shadow: var(--shadow-md);
+  }
+
+  .thesa-date-picker__cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .thesa-date-picker__month-title {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    color: var(--dp-fg);
+  }
+
+  .thesa-date-picker__header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .thesa-date-picker__nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--dp-border);
+    background: var(--dp-well);
+    color: var(--dp-muted);
+    cursor: pointer;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-date-picker__nav-btn:hover:not(:disabled) {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--dp-fg);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__nav-btn:hover:not(:disabled) {
+    background: hsl(220 18% 92%);
+    border-color: hsl(220 16% 80%);
+  }
+
+  .thesa-date-picker__today-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1px solid var(--dp-border);
+    background: var(--dp-well);
+    color: var(--dp-muted);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    cursor: pointer;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-date-picker__today-pill:hover:not(:disabled) {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--dp-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__today-pill:hover:not(:disabled) {
+    background: hsl(220 18% 92%);
+  }
+
+  .thesa-date-picker__weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+
+  .thesa-date-picker__weekday {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 24px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--dp-muted);
+    user-select: none;
+  }
+
+  .thesa-date-picker__days {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .thesa-date-picker__active-tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: var(--radius-3, 8px);
+    background: var(--dp-active-bg);
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .thesa-date-picker__day {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--dp-fg);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-date-picker__day:hover:not(:disabled):not([data-selected="true"]) {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-date-picker__day:hover:not(:disabled):not([data-selected="true"]) {
+    background: hsl(220 18% 93%);
+  }
+
+  .thesa-date-picker__day[data-outside="true"] {
+    color: var(--dp-muted);
+    opacity: 0.45;
+  }
+
+  .thesa-date-picker__day[data-selected="true"] {
+    color: var(--dp-active-fg);
+    font-weight: 600;
+    opacity: 1;
+  }
+
+  .thesa-date-picker__day:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .thesa-date-picker__day:focus-visible {
+    outline: 2px solid var(--dp-ring-core);
+    outline-offset: -2px;
+  }
+
+  .thesa-date-picker__day-num {
+    line-height: 1;
+  }
+
+  .thesa-date-picker__today-dot {
+    position: absolute;
+    bottom: 4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-date-picker__day[data-selected="true"] .thesa-date-picker__today-dot {
+    background: var(--dp-active-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-date-picker__trigger,
+    .thesa-date-picker__nav-btn,
+    .thesa-date-picker__today-pill,
+    .thesa-date-picker__day {
+      transition: none;
+    }
+  }
+}

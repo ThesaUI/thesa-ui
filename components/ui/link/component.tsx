@@ -9,26 +9,30 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from "react";
-import { animate, cubicBezier, type JSAnimation } from "animejs";
+import { animate, cubicBezier, spring, type JSAnimation } from "animejs";
 import { cn } from "cn";
 import "./styles.css";
 
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   /** Real destination. The component never replaces browser navigation. */
   href: string;
-  /** "inline" sits in running text with a resting underline; "standalone" is its own target. */
+  /** "inline" sits in running text as a sculpted tonal highlight pill; "standalone" is its own pill target. */
   variant?: "inline" | "standalone";
-  /** Which way the destination lies; the trace travels that way. */
+  /** Which way the destination lies; the diagonal sheen and icon motion travel that way. */
   direction?: "forward" | "back";
-  /** Opens in a new tab, with an icon and an announced hint. */
+  /** Opens in a new tab, with a directional spring icon and an announced hint. */
   external?: boolean;
-  /** Holds the trace drawn without hover or focus. */
+  /** Holds the highlighted pill state without hover or focus. */
   highlighted?: boolean;
   /** Decorative layer behind the text; it never receives pointer events. */
   effect?: ReactNode;
 }
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean => {
+  if (typeof window === "undefined") return true;
+  if (document.documentElement.dataset.reducedMotion === "true") return true;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+};
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -49,9 +53,9 @@ function motionTokens(el: Element) {
 }
 
 /**
- * A real anchor whose underline behaves like a small moving path. Hover or keyboard focus draws it from
- * the text edge behind a trailing highlight, pressing compresses it, and activation sends it on towards
- * the destination. Navigation, context menu and keyboard behaviour stay native.
+ * A real anchor rendered as a sculpted luminous highlight pill — inline or standalone — with a silky
+ * diagonal sheen sweep on hover, a crisp directional spring icon, and tactile press compression.
+ * Navigation, context menu and keyboard behaviour stay native.
  */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   {
@@ -79,10 +83,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   ref,
 ) {
   const hostRef = useRef<HTMLAnchorElement | null>(null);
-  const pressRef = useRef<HTMLSpanElement>(null);
-  const lineRef = useRef<HTMLSpanElement>(null);
-  const glintRef = useRef<HTMLSpanElement>(null);
-  const dashRef = useRef<HTMLSpanElement>(null);
+  const sheenRef = useRef<HTMLSpanElement>(null);
   const iconRef = useRef<SVGSVGElement>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -104,78 +105,98 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     [ref],
   );
 
-  // Draw or retract. CSS holds the resting look; inline styles are dropped when a run completes.
+  // Silky diagonal sheen sweep and directional spring icon on hover/focus.
   useEffect(() => {
     const host = hostRef.current;
-    const line = lineRef.current;
-    const glint = glintRef.current;
-    if (!host || !line || !glint || wasDrawn.current === drawn) return;
+    const sheen = sheenRef.current;
+    if (!host || !sheen || wasDrawn.current === drawn) return;
     wasDrawn.current = drawn;
     if (reducedMotion()) return;
     const t = motionTokens(host);
-    const running: JSAnimation[] = [
-      animate(line, {
-        // An interrupted run continues from where it is.
-        scaleX: line.style.transform ? (drawn ? 1 : 0) : drawn ? [0, 1] : [1, 0],
-        duration: drawn ? t.reveal : t.panel,
-        ease: t.easeOut,
-        onComplete: () => line.style.removeProperty("transform"),
-      }),
-    ];
+    const running: JSAnimation[] = [];
+
     if (drawn) {
       running.push(
-        animate(glint, {
-          translateX: [`${-100 * sign}%`, "0%"],
+        animate(sheen, {
+          translateX: [`${-115 * sign}%`, `${115 * sign}%`],
           opacity: [
-            { from: 0, to: 1, duration: t.panel },
-            { to: 0, duration: t.reveal },
+            { from: 0, to: 1, duration: t.panel * 0.7 },
+            { to: 0, duration: t.reveal * 0.9 },
           ],
-          duration: t.reveal + t.panel,
+          duration: t.reveal * 1.15,
           ease: t.easeOut,
+          onComplete: () => {
+            sheen.style.removeProperty("transform");
+            sheen.style.removeProperty("opacity");
+          },
         }),
       );
       if (iconRef.current) {
         running.push(
-          animate(iconRef.current, { translateX: [-3, 0], translateY: [3, 0], duration: t.reveal, ease: t.easeOut }),
+          animate(iconRef.current, {
+            translateX: [0, sign * 2],
+            translateY: [0, -2],
+            ease: spring({ stiffness: 460, damping: 22, mass: 0.76 }),
+          }),
         );
       }
+    } else if (iconRef.current) {
+      const icon = iconRef.current;
+      running.push(
+        animate(icon, {
+          translateX: 0,
+          translateY: 0,
+          ease: spring({ stiffness: 420, damping: 26, mass: 0.8 }),
+          onComplete: () => icon.style.removeProperty("transform"),
+        }),
+      );
     }
+
     return () => {
       for (const animation of running) animation.cancel();
     };
   }, [drawn, sign]);
 
-  // Press compresses the trace towards its leading edge.
+  // Tactile press compression with spring release.
   useEffect(() => {
     const host = hostRef.current;
-    const track = pressRef.current;
-    if (!host || !track || reducedMotion() || (!pressed && !wasPressed.current)) return;
+    if (!host || reducedMotion() || (!pressed && !wasPressed.current)) return;
     wasPressed.current = pressed;
     const t = motionTokens(host);
-    const run = animate(track, { scaleX: pressed ? 0.88 : 1, duration: pressed ? t.press : t.panel, ease: t.easeOut });
+    const run = animate(host, {
+      scale: pressed ? 0.965 : 1,
+      ...(pressed ? { duration: t.press, ease: t.easeOut } : { ease: spring({ stiffness: 480, damping: 26, mass: 0.78 }) }),
+      onComplete: () => {
+        if (!pressed) host.style.removeProperty("transform");
+      },
+    });
     return () => {
       run.cancel();
     };
   }, [pressed]);
 
-  // Activation: the trace leaves for the destination. Navigation never waits for it.
+  // Activation: brisk luminous sheen pulse towards the destination. Navigation never waits for it.
   useEffect(() => {
     const host = hostRef.current;
-    const dash = dashRef.current;
-    if (!host || !dash || activation === 0) return;
+    const sheen = sheenRef.current;
+    if (!host || !sheen || activation === 0) return;
     const t = motionTokens(host);
     setActive(true);
-    const timer = window.setTimeout(() => setActive(false), t.reveal * 1.4);
+    const timer = window.setTimeout(() => setActive(false), t.reveal);
     const run = reducedMotion()
       ? null
-      : animate(dash, {
-          translateX: ["0%", `${180 * sign}%`],
+      : animate(sheen, {
+          translateX: [`${-110 * sign}%`, `${120 * sign}%`],
           opacity: [
-            { from: 1, to: 1, duration: t.reveal * 0.6 },
-            { to: 0, duration: t.reveal * 0.6 },
+            { from: 0.25, to: 1, duration: t.press * 1.4 },
+            { to: 0, duration: t.panel * 1.6 },
           ],
-          duration: t.reveal * 1.2,
+          duration: t.panel * 2.2,
           ease: t.easeOut,
+          onComplete: () => {
+            sheen.style.removeProperty("transform");
+            sheen.style.removeProperty("opacity");
+          },
         });
     return () => {
       window.clearTimeout(timer);
@@ -198,7 +219,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       data-pressed={pressed ? "" : undefined}
       onClick={(event) => {
         onClick?.(event);
-        // Routers call preventDefault and still navigate, so the trace plays either way.
+        // Routers call preventDefault and still navigate, so the sheen pulse plays either way.
         setActivation((n) => n + 1);
       }}
       onPointerEnter={(event) => {
@@ -246,6 +267,9 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
           {effect}
         </span>
       ) : null}
+      <span className="thesa-link__sheen-clip" aria-hidden="true">
+        <span ref={sheenRef} className="thesa-link__sheen" />
+      </span>
       <span className="thesa-link__content">
         {children}
         {external ? (
@@ -256,15 +280,6 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
             <span className="thesa-link__sr"> (opens in a new tab)</span>
           </>
         ) : null}
-      </span>
-      <span className="thesa-link__track" aria-hidden="true">
-        <span ref={pressRef} className="thesa-link__press">
-          <span ref={lineRef} className="thesa-link__line" />
-        </span>
-        <span className="thesa-link__clip">
-          <span ref={glintRef} className="thesa-link__glint" />
-        </span>
-        <span ref={dashRef} className="thesa-link__dash" />
       </span>
     </a>
   );

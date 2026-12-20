@@ -13,39 +13,70 @@
     align-items: center;
     gap: var(--space-2);
     box-sizing: border-box;
-    min-height: 44px;
-    padding: 0 var(--space-5);
-    border: 1px solid var(--border);
-    border-radius: var(--thesa-btn-radius);
+    min-height: 38px;
+    padding: 0 14px 0 16px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
     background: var(--card);
     color: var(--foreground);
     font-family: var(--font-sans);
     font-size: var(--text-body-s);
-    font-weight: var(--thesa-ui-weight);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
     cursor: pointer;
     touch-action: manipulation;
+    box-shadow:
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.095));
+    transition:
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media (hover: hover) {
+    .thesa-menu-trigger:hover:not(:disabled) {
+      box-shadow:
+        0 8px 20px -6px hsl(220 24% 2% / 0.6),
+        0 0 0 1px var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    }
+  }
+
+  .thesa-menu-trigger:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .thesa-menu-trigger:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .thesa-menu-trigger:focus-visible {
     outline: 2px solid var(--foreground);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   .thesa-menu-trigger:disabled {
     color: var(--muted-foreground);
+    opacity: 0.48;
     cursor: not-allowed;
   }
 
   .thesa-menu-trigger__chevron {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.5;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--muted-foreground);
+    transition:
+      rotate var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
   .thesa-menu-trigger[data-state="open"] .thesa-menu-trigger__chevron {
     rotate: 180deg;
+    color: var(--foreground);
   }
 
   /* No display rule here: the popover's own hidden state must keep working. */
@@ -57,13 +88,16 @@
     min-width: 13rem;
     max-width: min(20rem, calc(100vw - 16px));
     margin: 0;
-    padding: var(--space-2);
+    padding: 6px;
     overflow: visible;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-5);
+    border: 0;
+    border-radius: var(--radius-6, 16px);
     background: var(--card);
     color: var(--foreground);
-    box-shadow: var(--shadow-lg);
+    box-shadow:
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      0 0 0 1px var(--shell-border, hsl(220 14% 96% / 0.1));
     font-family: var(--font-sans);
     font-size: var(--text-body-s);
   }
@@ -83,19 +117,20 @@
     pointer-events: none;
   }
 
+  /* Subtle tonal hover capsule that glides between items */
   .thesa-menu__marker {
     position: absolute;
     top: 0;
-    right: var(--space-2);
-    left: var(--space-2);
-    border-radius: var(--radius-3);
-    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+    right: 6px;
+    left: 6px;
+    border-radius: var(--radius-4, 10px);
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
     opacity: 0;
     pointer-events: none;
   }
 
   .thesa-menu__marker[data-destructive] {
-    background: color-mix(in srgb, var(--destructive-text) 12%, transparent);
+    background: color-mix(in srgb, var(--destructive) 14%, transparent);
   }
 
   .thesa-menu__item {
@@ -109,11 +144,13 @@
     min-height: 36px;
     padding: var(--space-2) var(--space-4);
     border: 0;
-    border-radius: var(--radius-3);
+    border-radius: var(--radius-4, 10px);
     background: transparent;
     color: inherit;
     font: inherit;
-    line-height: 1.2;
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -140,18 +177,72 @@
 
   .thesa-menu__item[aria-disabled="true"] {
     color: var(--muted-foreground);
+    opacity: 0.48;
     cursor: not-allowed;
   }
 
   .thesa-menu__shortcut {
+    padding: 2px 6px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
     color: var(--muted-foreground);
     font-family: var(--font-mono);
-    font-size: var(--text-caption);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
   }
 
+  /* Soft rhythmic group spacing (zero harsh divider line) */
   .thesa-menu__separator {
-    height: 1px;
-    margin: var(--space-2) var(--space-4);
-    background: var(--border);
+    height: 8px;
+    margin: 2px 0;
+    background: transparent;
+  }
+
+  /* Crisp Silk & Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-menu-trigger {
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-menu-trigger:hover:not(:disabled) {
+    box-shadow:
+      0 6px 18px -4px hsl(220 24% 18% / 0.08),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.11);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-menu {
+    background: var(--card, hsl(0 0% 100%));
+    box-shadow:
+      0 14px 32px -8px hsl(220 24% 18% / 0.1),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.07);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-menu__marker {
+    background: hsl(220 18% 94.5%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-menu__marker[data-destructive] {
+    background: hsl(0 72% 50% / 0.085);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-menu__shortcut {
+    background: hsl(220 18% 94%);
+    color: hsl(220 10% 42%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-menu-trigger,
+    .thesa-menu-trigger__chevron {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-menu-trigger,
+  [data-reduced-motion="true"] .thesa-menu-trigger__chevron {
+    transition: none;
   }
 }

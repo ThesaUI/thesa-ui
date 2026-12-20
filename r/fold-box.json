@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fold-box",
+  "title": "Fold Box",
+  "description": "Standalone collapsible disclosure card that elevates when expanded with smooth grid height choreography, content slide-fade, and a rotating chevron medallion.",
+  "dependencies": [
+    "cn@0.2.6",
+    "animejs@5.0.0"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "component.tsx",
+      "content": "\"use client\";\n\nimport {\n  useCallback,\n  useEffect,\n  useId,\n  useRef,\n  useState,\n  type HTMLAttributes,\n  type ReactNode,\n  type Ref,\n} from \"react\";\nimport { animate, spring, type JSAnimation } from \"animejs\";\nimport { cn } from \"cn\";\nimport \"./styles.css\";\n\nfunction prefersReducedMotion(): boolean {\n  if (typeof window === \"undefined\") return true;\n  if (document.documentElement.dataset.reducedMotion === \"true\") return true;\n  return window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n}\n\nexport interface FoldBoxProps extends Omit<HTMLAttributes<HTMLDivElement>, \"title\"> {\n  title: string;\n  summary?: string;\n  badge?: string;\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  children: ReactNode;\n  effect?: ReactNode;\n  ref?: Ref<HTMLDivElement>;\n}\n\nexport function FoldBox({\n  title,\n  summary,\n  badge,\n  open: controlledOpen,\n  defaultOpen = false,\n  onOpenChange,\n  children,\n  effect,\n  className,\n  ref,\n  ...rest\n}: FoldBoxProps) {\n  const baseId = useId();\n  const triggerId = `${baseId}-trigger`;\n  const panelId = `${baseId}-panel`;\n\n  const isControlled = controlledOpen !== undefined;\n  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);\n  const isOpen = isControlled ? controlledOpen : uncontrolledOpen;\n\n  const contentRef = useRef<HTMLDivElement | null>(null);\n  const chevronRef = useRef<SVGSVGElement | null>(null);\n  const contentAnimRef = useRef<JSAnimation | null>(null);\n  const chevronAnimRef = useRef<JSAnimation | null>(null);\n  const hasInteractedRef = useRef<boolean>(false);\n\n  const toggle = useCallback(() => {\n    hasInteractedRef.current = true;\n    const next = !isOpen;\n    if (!isControlled) setUncontrolledOpen(next);\n    onOpenChange?.(next);\n  }, [isControlled, isOpen, onOpenChange]);\n\n  // Chevron spring rotation (0deg <-> 180deg)\n  useEffect(() => {\n    const chevron = chevronRef.current;\n    if (!chevron) return;\n\n    const targetDeg = isOpen ? 180 : 0;\n    chevronAnimRef.current?.cancel();\n    chevronAnimRef.current = null;\n\n    if (prefersReducedMotion() || !hasInteractedRef.current) {\n      chevron.style.transform = targetDeg === 0 ? \"\" : `rotate(${targetDeg}deg)`;\n      return;\n    }\n\n    chevronAnimRef.current = animate(chevron, {\n      rotate: targetDeg,\n      ease: spring({ stiffness: 440, damping: 24, mass: 0.78 }),\n      onComplete: () => {\n        chevron.style.transform = targetDeg === 0 ? \"\" : `rotate(${targetDeg}deg)`;\n      },\n    });\n\n    return () => {\n      chevronAnimRef.current?.cancel();\n      chevronAnimRef.current = null;\n    };\n  }, [isOpen]);\n\n  // Content slide + fade paired with CSS grid-template-rows 0fr -> 1fr\n  useEffect(() => {\n    const content = contentRef.current;\n    if (!content) return;\n\n    contentAnimRef.current?.cancel();\n    contentAnimRef.current = null;\n\n    if (!isOpen || prefersReducedMotion()) {\n      content.style.opacity = \"\";\n      content.style.transform = \"\";\n      return;\n    }\n\n    contentAnimRef.current = animate(content, {\n      opacity: [0, 1],\n      translateY: [8, 0],\n      duration: 240,\n      ease: \"out(3)\",\n      onComplete: () => {\n        content.style.opacity = \"\";\n        content.style.transform = \"\";\n      },\n    });\n\n    return () => {\n      contentAnimRef.current?.cancel();\n      contentAnimRef.current = null;\n      content.style.opacity = \"\";\n      content.style.transform = \"\";\n    };\n  }, [isOpen]);\n\n  // Enable spring rotation once mounted (covers controlled showcase toggling too)\n  useEffect(() => {\n    hasInteractedRef.current = true;\n  }, []);\n\n  return (\n    <div\n      ref={ref}\n      data-open={isOpen ? \"true\" : \"false\"}\n      data-state={isOpen ? \"open\" : \"closed\"}\n      className={cn(\"thesa-fold-box\", className)}\n      {...rest}\n    >\n      {effect ? (\n        <span className=\"thesa-fold-box__effect\" aria-hidden=\"true\">\n          {effect}\n        </span>\n      ) : null}\n\n      <button\n        id={triggerId}\n        type=\"button\"\n        aria-expanded={isOpen}\n        aria-controls={panelId}\n        className=\"thesa-fold-box__trigger\"\n        onClick={toggle}\n      >\n        <span className=\"thesa-fold-box__meta\">\n          <span className=\"thesa-fold-box__title-row\">\n            <span className=\"thesa-fold-box__title\">{title}</span>\n            {badge ? <span className=\"thesa-fold-box__badge\">{badge}</span> : null}\n          </span>\n          {summary ? <span className=\"thesa-fold-box__summary\">{summary}</span> : null}\n        </span>\n\n        <span className=\"thesa-fold-box__medallion\" aria-hidden=\"true\">\n          <svg\n            ref={chevronRef}\n            className=\"thesa-fold-box__chevron\"\n            width=\"14\"\n            height=\"14\"\n            viewBox=\"0 0 14 14\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"1.6\"\n            strokeLinecap=\"round\"\n            strokeLinejoin=\"round\"\n          >\n            <path d=\"M3.5 5.25L7 8.75L10.5 5.25\" />\n          </svg>\n        </span>\n      </button>\n\n      <div\n        id={panelId}\n        role=\"region\"\n        aria-labelledby={triggerId}\n        className=\"thesa-fold-box__region\"\n        data-open={isOpen ? \"true\" : \"false\"}\n      >\n        <div className=\"thesa-fold-box__clip\">\n          <div ref={contentRef} className=\"thesa-fold-box__content\">\n            {children}\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n}\n\nexport default FoldBox;\n",
+      "type": "registry:ui",
+      "target": "@ui/fold-box/component.tsx"
+    },
+    {
+      "path": "styles.css",
+      "content": "@layer theme, base, components, utilities;\n\n@layer components {\n  .thesa-fold-box {\n    --fold-closed-bg: color-mix(\n      in srgb,\n      var(--foreground, hsl(220 10% 94%)) 3.8%,\n      var(--background, hsl(220 8% 6.5%))\n    );\n    --fold-open-bg: var(--card, hsl(220 7% 10.5%));\n    --fold-border: var(--shell-border, hsl(220 14% 96% / 0.085));\n    --fold-border-open: var(--shell-border-strong, hsl(220 14% 96% / 0.17));\n    --fold-fg: var(--foreground, hsl(220 10% 94%));\n    --fold-muted: var(--muted-foreground, hsl(220 7% 61%));\n    --fold-medallion-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));\n    --fold-medallion-open-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));\n    --fold-radius: var(--radius-card, 20px);\n    --fold-focus-ring: hsl(220 16% 96% / 0.22);\n\n    position: relative;\n    width: 100%;\n    border-radius: var(--fold-radius);\n    background: var(--fold-closed-bg);\n    border: 1px solid var(--fold-border);\n    color: var(--fold-fg);\n    font-family: var(--font-sans, system-ui, sans-serif);\n    isolation: isolate;\n    transition:\n      background var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),\n      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),\n      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));\n  }\n\n  .thesa-fold-box[data-open=\"true\"] {\n    background: var(--fold-open-bg);\n    border-color: var(--fold-border-open);\n    box-shadow: var(--shadow-md);\n  }\n\n  .thesa-fold-box__effect {\n    position: absolute;\n    inset: 0;\n    pointer-events: none;\n    z-index: 0;\n  }\n\n  .thesa-fold-box__trigger {\n    position: relative;\n    z-index: 1;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 14px;\n    width: 100%;\n    padding: 15px 16px;\n    margin: 0;\n    border: none;\n    border-radius: var(--fold-radius);\n    background: transparent;\n    color: inherit;\n    text-align: left;\n    cursor: pointer;\n    user-select: none;\n  }\n\n  .thesa-fold-box__trigger:focus-visible {\n    outline: none;\n    box-shadow: 0 0 0 2px var(--fold-focus-ring);\n  }\n\n  .thesa-fold-box__meta {\n    display: grid;\n    gap: 3px;\n  }\n\n  .thesa-fold-box__title-row {\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .thesa-fold-box__title {\n    font-size: var(--text-body, 0.9375rem);\n    font-weight: var(--thesa-heading-weight, 600);\n    line-height: 1.3;\n    color: var(--fold-fg);\n  }\n\n  .thesa-fold-box__badge {\n    display: inline-flex;\n    align-items: center;\n    padding: 2px 7px;\n    border-radius: var(--thesa-btn-radius, 9999px);\n    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));\n    color: var(--fold-muted);\n    font-family: var(--font-mono, monospace);\n    font-size: 0.6875rem;\n    line-height: 1.35;\n  }\n\n  .thesa-fold-box__summary {\n    font-size: var(--text-caption, 0.75rem);\n    color: var(--fold-muted);\n    line-height: 1.4;\n  }\n\n  .thesa-fold-box__medallion {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    width: 30px;\n    height: 30px;\n    border-radius: 9999px;\n    background: var(--fold-medallion-bg);\n    border: 1px solid var(--fold-border);\n    color: var(--fold-muted);\n    flex-shrink: 0;\n    transition:\n      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),\n      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),\n      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));\n  }\n\n  .thesa-fold-box__trigger:hover .thesa-fold-box__medallion,\n  .thesa-fold-box[data-open=\"true\"] .thesa-fold-box__medallion {\n    background: var(--fold-medallion-open-bg);\n    color: var(--fold-fg);\n    border-color: var(--fold-border-open);\n  }\n\n  .thesa-fold-box__chevron {\n    display: block;\n  }\n\n  .thesa-fold-box__region {\n    position: relative;\n    z-index: 1;\n    display: grid;\n    grid-template-rows: 0fr;\n    transition: grid-template-rows 240ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));\n  }\n\n  .thesa-fold-box__region[data-open=\"true\"] {\n    grid-template-rows: 1fr;\n  }\n\n  .thesa-fold-box__clip {\n    overflow: hidden;\n  }\n\n  .thesa-fold-box__content {\n    padding: 0 16px 16px;\n    font-size: var(--text-body-s, 0.8125rem);\n    color: var(--fold-muted);\n    line-height: 1.55;\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-fold-box {\n    --fold-closed-bg: hsl(220 18% 95.5%);\n    --fold-open-bg: hsl(0 0% 100%);\n    --fold-border: hsl(220 18% 18% / 0.075);\n    --fold-border-open: hsl(220 18% 18% / 0.11);\n    --fold-medallion-bg: hsl(0 0% 100% / 0.8);\n    --fold-medallion-open-bg: hsl(220 18% 95%);\n    --fold-focus-ring: hsl(220 26% 48% / 0.14);\n  }\n\n  :is(.light, :where(:root:not(.dark))) .thesa-fold-box[data-open=\"true\"] {\n    box-shadow:\n      0 8px 24px -6px hsl(220 24% 18% / 0.085),\n      0 1px 3px hsl(220 22% 18% / 0.04);\n  }\n\n  @media (prefers-reduced-motion: reduce) {\n    .thesa-fold-box,\n    .thesa-fold-box__medallion,\n    .thesa-fold-box__region {\n      transition: none;\n    }\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@ui/fold-box/styles.css"
+    }
+  ],
+  "cssVars": {
+    "theme": {
+      "ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "font-mono": "\"Geist Mono Variable\", ui-monospace, monospace",
+      "font-sans": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+      "motion-menu": "120ms",
+      "motion-panel": "180ms",
+      "radius-card": "22px",
+      "shadow-md": "0 14px 34px -12px color-mix(in srgb, var(--shadow-tint) 19%, transparent)",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 7%, transparent)",
+      "surface-ghost-hover": "color-mix(in srgb, var(--foreground) 11%, transparent)",
+      "text-body": "16px",
+      "text-body-s": "14px",
+      "text-caption": "12px",
+      "thesa-btn-radius": "9999px",
+      "thesa-heading-weight": "600"
+    },
+    "light": {
+      "background": "#f5f5f5",
+      "card": "#ffffff",
+      "foreground": "#09090b",
+      "muted-foreground": "#52525b",
+      "shadow-tint": "#09090b",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 7%, transparent)",
+      "surface-ghost-hover": "color-mix(in srgb, var(--foreground) 11%, transparent)"
+    },
+    "dark": {
+      "background": "#09090b",
+      "card": "#141417",
+      "foreground": "#fafafa",
+      "muted-foreground": "#a1a1aa",
+      "shadow-tint": "#000000",
+      "shell-border": "color-mix(in srgb, var(--foreground) 0%, transparent)",
+      "shell-border-strong": "color-mix(in srgb, var(--foreground) 10%, transparent)",
+      "surface-ghost": "color-mix(in srgb, var(--foreground) 9%, transparent)",
+      "surface-ghost-hover": "color-mix(in srgb, var(--foreground) 14%, transparent)"
+    }
+  },
+  "type": "registry:ui"
+}

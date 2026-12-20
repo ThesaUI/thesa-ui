@@ -1,0 +1,402 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-command-palette {
+    --cp-surface: var(--card, hsl(220 7% 10.5%));
+    --cp-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --cp-pill: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9.5%,
+      transparent
+    );
+    --cp-pill-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      inset 0 0 0 1px hsl(220 14% 96% / 0.09);
+    --cp-backdrop: color-mix(
+      in srgb,
+      var(--background, hsl(220 8% 6.5%)) 68%,
+      transparent
+    );
+    --cp-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --cp-border-strong: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --cp-fg: var(--foreground, hsl(220 10% 94%));
+    --cp-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cp-radius: var(--radius-dialog, 22px);
+    --cp-width: min(560px, calc(100vw - 32px));
+
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--cp-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-command-palette {
+    --cp-surface: var(--card, hsl(0 0% 100%));
+    --cp-backdrop: hsl(220 20% 97% / 0.58);
+    --cp-well: hsl(220 18% 95%);
+    --cp-pill: hsl(220 20% 93.5%);
+    --cp-pill-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.08);
+  }
+
+  dialog.thesa-command-palette {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  dialog.thesa-command-palette[open] {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding-top: min(14vh, 112px);
+    padding-inline: 16px;
+  }
+
+  dialog.thesa-command-palette::backdrop {
+    background: transparent;
+  }
+
+  .thesa-command-palette__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: var(--cp-backdrop);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  .thesa-command-palette--inline {
+    display: block;
+    width: 100%;
+    --cp-width: 100%;
+  }
+
+  .thesa-command-palette__panel {
+    position: relative;
+    z-index: 1;
+    width: var(--cp-width);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-radius);
+    box-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.09)
+    );
+    overflow: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-command-palette__panel {
+    border-color: hsl(220 18% 18% / 0.075);
+    box-shadow: var(
+      --shadow-lg,
+      0 14px 32px -8px hsl(220 24% 18% / 0.1),
+      0 2px 8px hsl(220 22% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.06)
+    );
+  }
+
+  .thesa-command-palette__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-command-palette__header {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-command-palette__search-well {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 10px 0 13px;
+    border-radius: var(--radius-4, 10px);
+    background: var(--cp-well);
+    border: 1px solid var(--cp-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-command-palette__search-well {
+    border-color: hsl(220 18% 18% / 0.07);
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-command-palette__search-well:focus-within {
+    border-color: var(--cp-border-strong);
+    box-shadow:
+      var(
+        --shadow-inset,
+        inset 0 1px 2px hsl(220 24% 1% / 0.55),
+        inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+      ),
+      0 0 0 2px color-mix(in srgb, var(--cp-fg) 14%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-command-palette__search-well:focus-within {
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.045),
+      0 0 0 2px hsl(220 18% 18% / 0.1);
+  }
+
+  .thesa-command-palette__search-icon {
+    color: var(--cp-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-command-palette__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--cp-fg);
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    outline: none;
+  }
+
+  .thesa-command-palette__input::placeholder {
+    color: var(--cp-muted);
+    opacity: 0.72;
+  }
+
+  .thesa-command-palette__esc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--cp-surface);
+    border: 1px solid var(--cp-border);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--cp-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-command-palette__list {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 310px;
+    overflow-y: auto;
+    padding: 2px 0;
+    scrollbar-width: thin;
+  }
+
+  .thesa-command-palette--inline .thesa-command-palette__list {
+    max-height: 256px;
+  }
+
+  /* Sculpted floating rounded capsule gliding behind active/hovered row */
+  .thesa-command-palette__pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--cp-pill);
+    box-shadow: var(--cp-pill-shadow);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-command-palette__group {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-command-palette__group-label {
+    padding: 2px 10px 4px;
+    font-size: 0.71875rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    color: var(--cp-muted);
+    user-select: none;
+  }
+
+  .thesa-command-palette__item {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--cp-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    cursor: pointer;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-command-palette__item[data-active="true"] {
+    color: var(--cp-fg);
+  }
+
+  .thesa-command-palette__item:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .thesa-command-palette__item:focus-visible {
+    outline: 2px solid var(--cp-fg);
+    outline-offset: -2px;
+  }
+
+  .thesa-command-palette__item-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    transition: transform var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-command-palette__item[data-active="true"] .thesa-command-palette__item-main {
+    transform: translate3d(2px, 0, 0);
+  }
+
+  .thesa-command-palette__item-label {
+    font-weight: var(--thesa-ui-weight, 500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-command-palette__item-meta {
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--cp-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-command-palette__shortcut {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    color: var(--cp-muted);
+    flex-shrink: 0;
+  }
+
+  .thesa-command-palette__item[data-active="true"] .thesa-command-palette__shortcut {
+    background: var(--cp-surface);
+    color: var(--cp-fg);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-command-palette__empty {
+    padding: 24px 12px;
+    text-align: center;
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--cp-muted);
+  }
+
+  .thesa-command-palette__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 12px;
+    border-radius: var(--radius-4, 10px);
+    background: var(--cp-well);
+    font-size: 0.71875rem;
+    color: var(--cp-muted);
+  }
+
+  .thesa-command-palette__footer-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .thesa-command-palette__footer kbd {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    padding: 1px 4px;
+    border-radius: var(--radius-1, 4px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--cp-fg);
+  }
+
+  .thesa-command-palette__count {
+    margin-inline-start: auto;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-command-palette__search-well,
+    .thesa-command-palette__item,
+    .thesa-command-palette__item-main {
+      transition: none;
+    }
+
+    .thesa-command-palette__backdrop,
+    .thesa-command-palette__pill {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-command-palette__search-well,
+  [data-reduced-motion="true"] .thesa-command-palette__item,
+  [data-reduced-motion="true"] .thesa-command-palette__item-main {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-command-palette__backdrop,
+  [data-reduced-motion="true"] .thesa-command-palette__pill {
+    will-change: auto;
+  }
+}

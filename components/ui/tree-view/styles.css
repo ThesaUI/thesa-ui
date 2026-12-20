@@ -1,0 +1,254 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-tree-view {
+    --tree-bg: var(--card, hsl(220 7% 10.5%));
+    --tree-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --tree-fg: var(--foreground, hsl(220 10% 94%));
+    --tree-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --tree-pill-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 9.5%,
+      var(--card, hsl(220 7% 10.5%))
+    );
+    --tree-pill-ring: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 14%,
+      transparent
+    );
+    --tree-hover-bg: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    --tree-radius: var(--radius-6, 16px);
+    --tree-row-radius: var(--radius-3, 8px);
+
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--tree-fg);
+    isolation: isolate;
+  }
+
+  .thesa-tree-view__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-tree-view__surface {
+    position: relative;
+    z-index: 1;
+    padding: 8px;
+    background: var(--tree-bg);
+    border: 1px solid var(--tree-border);
+    border-radius: var(--tree-radius);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+  }
+
+  .thesa-tree-view__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .thesa-tree-view__active-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    border-radius: var(--tree-row-radius);
+    background:
+      linear-gradient(180deg, hsl(220 16% 100% / 0.07) 0%, transparent 65%),
+      var(--tree-pill-bg);
+    box-shadow:
+      0 3px 10px -4px hsl(220 26% 2% / 0.55),
+      inset 0 0 0 1px var(--tree-pill-ring);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  .thesa-tree-view__node {
+    position: relative;
+    z-index: 1;
+    outline: none;
+  }
+
+  .thesa-tree-view__node:focus-visible > .thesa-tree-view__row {
+    outline: 2px solid var(--tree-fg);
+    outline-offset: -2px;
+  }
+
+  .thesa-tree-view__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 4px 10px 4px calc(8px + var(--tree-depth, 0) * 18px);
+    border-radius: var(--tree-row-radius);
+    color: var(--tree-muted);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1.25;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tree-view__row:hover:not([data-selected="true"]) {
+    color: var(--tree-fg);
+    background: var(--tree-hover-bg);
+  }
+
+  .thesa-tree-view__row[data-selected="true"] {
+    color: var(--tree-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-tree-view__chevron-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--tree-muted);
+  }
+
+  .thesa-tree-view__chevron {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+
+  .thesa-tree-view__leaf-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+
+  .thesa-tree-view__kind-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .thesa-tree-view__row[data-selected="true"] .thesa-tree-view__kind-icon {
+    opacity: 1;
+  }
+
+  .thesa-tree-view__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-tree-view__meta {
+    flex-shrink: 0;
+    padding: 2px 6px;
+    border-radius: var(--radius-2, 6px);
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 6%, transparent);
+    color: var(--tree-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .thesa-tree-view__row[data-selected="true"] .thesa-tree-view__meta {
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 12%, transparent);
+    color: var(--tree-fg);
+  }
+
+  .thesa-tree-view__children-shell {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-tree-view__children-shell[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .thesa-tree-view__children-clip {
+    overflow: hidden;
+  }
+
+  .thesa-tree-view__children-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 2px;
+  }
+
+  /* Porcelain daylight light theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-tree-view {
+    --tree-bg: hsl(220 18% 95.5%);
+    --tree-border: hsl(220 18% 87%);
+    --tree-fg: hsl(222 18% 12%);
+    --tree-muted: hsl(220 10% 44%);
+    --tree-pill-bg: hsl(0 0% 100%);
+    --tree-pill-ring: hsl(220 26% 48% / 0.14);
+    --tree-hover-bg: hsl(220 18% 18% / 0.045);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tree-view__surface {
+    box-shadow: var(
+      --shadow-md,
+      0 6px 18px -4px hsl(220 24% 18% / 0.075),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tree-view__active-pill {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 2px 8px -2px hsl(220 24% 18% / 0.085),
+      0 0 0 1px var(--tree-pill-ring);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tree-view__meta {
+    background: hsl(220 18% 18% / 0.06);
+    color: hsl(220 10% 40%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-tree-view__row[data-selected="true"] .thesa-tree-view__meta {
+    background: hsl(220 20% 93%);
+    color: hsl(222 18% 14%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-tree-view__row,
+    .thesa-tree-view__children-shell {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-tree-view__row,
+  [data-reduced-motion="true"] .thesa-tree-view__children-shell {
+    transition: none;
+  }
+}

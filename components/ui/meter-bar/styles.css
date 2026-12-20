@@ -1,0 +1,757 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-meter-bar {
+    --meter-bar-fg: var(--foreground, hsl(220 10% 94%));
+    --meter-bar-bg: var(--background, hsl(220 8% 6.5%));
+    --meter-bar-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --meter-bar-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 5.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --meter-bar-fill: var(--foreground, hsl(220 10% 94%));
+    --meter-bar-accent-text: var(--foreground, hsl(220 10% 94%));
+    --meter-bar-spark: hsl(0 0% 100%);
+    --meter-bar-shine: hsl(0 0% 100% / 0.58);
+    --meter-bar-height: 14px;
+    --meter-bar-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    width: 100%;
+    color: var(--meter-bar-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  }
+
+  .thesa-meter-bar[data-size="sm"] {
+    --meter-bar-height: 10px;
+  }
+
+  .thesa-meter-bar[data-size="md"] {
+    --meter-bar-height: 14px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] {
+    --meter-bar-height: 20px;
+  }
+
+  .thesa-meter-bar[data-tone="neutral"] {
+    --meter-bar-fill: var(--foreground, hsl(220 10% 94%));
+    --meter-bar-accent-text: var(--foreground, hsl(220 10% 94%));
+  }
+
+  .thesa-meter-bar[data-tone="success"] {
+    --meter-bar-fill: var(--success, hsl(152 56% 46%));
+    --meter-bar-accent-text: var(--success-text, hsl(152 68% 70%));
+  }
+
+  .thesa-meter-bar[data-tone="warning"] {
+    --meter-bar-fill: var(--gold, hsl(38 72% 60%));
+    --meter-bar-accent-text: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-meter-bar[data-tone="destructive"] {
+    --meter-bar-fill: var(--destructive, hsl(0 72% 58%));
+    --meter-bar-accent-text: var(--destructive-text, hsl(0 84% 76%));
+  }
+
+  /* High-contrast sculpted base for luminous star/shine variants on neutral tone */
+  .thesa-meter-bar[data-tone="neutral"][data-variant="shimmer"],
+  .thesa-meter-bar[data-tone="neutral"][data-variant="starlight"] {
+    --meter-bar-fill: hsl(222 14% 26%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-tone="neutral"][data-variant="shimmer"],
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-tone="neutral"][data-variant="starlight"] {
+    --meter-bar-fill: hsl(222 16% 18%);
+  }
+
+  .thesa-meter-bar__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-meter-bar__native {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .thesa-meter-bar__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .thesa-meter-bar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+  }
+
+  .thesa-meter-bar__label {
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--meter-bar-fg);
+    letter-spacing: -0.005em;
+  }
+
+  .thesa-meter-bar__label--placeholder {
+    color: var(--meter-bar-muted);
+  }
+
+  .thesa-meter-bar__readout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 9px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--meter-bar-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    color: var(--meter-bar-accent-text);
+  }
+
+  .thesa-meter-bar__track {
+    position: relative;
+    width: 100%;
+    height: var(--meter-bar-height);
+    padding: 2px;
+    border-radius: var(--meter-bar-radius);
+    background: var(--meter-bar-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    will-change: transform;
+  }
+
+  .thesa-meter-bar__groove {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--meter-bar-radius);
+    overflow: hidden;
+  }
+
+  /* Inverse-translate clip pair keeps pill corners, stars, and shine 1:1 unstretched */
+  .thesa-meter-bar__fill-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--meter-bar-radius);
+    overflow: hidden;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-meter-bar__fill-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--meter-bar-radius);
+    transform: translate3d(100%, 0, 0);
+    will-change: transform;
+  }
+
+  .thesa-meter-bar__fill-base {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--meter-bar-radius);
+    background: var(--meter-bar-fill);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.28),
+      inset 0 -1px 0 hsl(220 24% 2% / 0.25);
+  }
+
+  /* Seamless 200%-wide drifting gradient strip for prism & starlight variants */
+  .thesa-meter-bar__gradient-flow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    will-change: transform;
+    background: linear-gradient(
+      90deg,
+      var(--meter-bar-fill) 0%,
+      color-mix(in srgb, var(--meter-bar-fill) 72%, var(--gold, hsl(38 72% 60%))) 18%,
+      color-mix(in srgb, var(--meter-bar-fill) 60%, var(--success, hsl(152 56% 46%))) 35%,
+      var(--meter-bar-fill) 50%,
+      color-mix(in srgb, var(--meter-bar-fill) 72%, var(--gold, hsl(38 72% 60%))) 68%,
+      color-mix(in srgb, var(--meter-bar-fill) 60%, var(--success, hsl(152 56% 46%))) 85%,
+      var(--meter-bar-fill) 100%
+    );
+  }
+
+  .thesa-meter-bar[data-variant="prism"] .thesa-meter-bar__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      hsl(228 74% 58%) 0%,
+      hsl(186 72% 48%) 16%,
+      var(--success, hsl(152 56% 46%)) 30%,
+      var(--gold, hsl(38 72% 60%)) 42%,
+      hsl(228 74% 58%) 50%,
+      hsl(186 72% 48%) 66%,
+      var(--success, hsl(152 56% 46%)) 80%,
+      var(--gold, hsl(38 72% 60%)) 92%,
+      hsl(228 74% 58%) 100%
+    );
+  }
+
+  .thesa-meter-bar[data-variant="starlight"][data-tone="neutral"] .thesa-meter-bar__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      hsl(226 36% 24%) 0%,
+      hsl(236 48% 36%) 18%,
+      hsl(204 54% 36%) 34%,
+      hsl(226 36% 24%) 50%,
+      hsl(236 48% 36%) 68%,
+      hsl(204 54% 36%) 84%,
+      hsl(226 36% 24%) 100%
+    );
+  }
+
+  .thesa-meter-bar[data-variant="starlight"][data-tone="success"] .thesa-meter-bar__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--success, hsl(152 56% 46%)) 82%, hsl(210 40% 14%)) 0%,
+      var(--success, hsl(152 56% 46%)) 22%,
+      hsl(172 64% 48%) 36%,
+      color-mix(in srgb, var(--success, hsl(152 56% 46%)) 82%, hsl(210 40% 14%)) 50%,
+      var(--success, hsl(152 56% 46%)) 72%,
+      hsl(172 64% 48%) 86%,
+      color-mix(in srgb, var(--success, hsl(152 56% 46%)) 82%, hsl(210 40% 14%)) 100%
+    );
+  }
+
+  .thesa-meter-bar[data-variant="starlight"][data-tone="warning"] .thesa-meter-bar__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 78%, hsl(24 46% 18%)) 0%,
+      var(--gold, hsl(38 72% 60%)) 24%,
+      hsl(48 84% 62%) 38%,
+      color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 78%, hsl(24 46% 18%)) 50%,
+      var(--gold, hsl(38 72% 60%)) 74%,
+      hsl(48 84% 62%) 88%,
+      color-mix(in srgb, var(--gold, hsl(38 72% 60%)) 78%, hsl(24 46% 18%)) 100%
+    );
+  }
+
+  .thesa-meter-bar[data-variant="starlight"][data-tone="destructive"] .thesa-meter-bar__gradient-flow {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 78%, hsl(340 44% 18%)) 0%,
+      var(--destructive, hsl(0 72% 58%)) 24%,
+      hsl(18 82% 60%) 38%,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 78%, hsl(340 44% 18%)) 50%,
+      var(--destructive, hsl(0 72% 58%)) 74%,
+      hsl(18 82% 60%) 88%,
+      color-mix(in srgb, var(--destructive, hsl(0 72% 58%)) 78%, hsl(340 44% 18%)) 100%
+    );
+  }
+
+  /* Horizontal right-to-left looping star & dot particle streams (brightest near right head) */
+  .thesa-meter-bar__star-field {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(
+      270deg,
+      hsl(0 0% 0%) 0%,
+      hsl(0 0% 0%) 56%,
+      hsl(0 0% 0% / 0.55) 84%,
+      hsl(0 0% 0% / 0.22) 100%
+    );
+  }
+
+  .thesa-meter-bar__star-stream {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    display: flex;
+    pointer-events: none;
+    color: var(--meter-bar-spark);
+    will-change: transform;
+  }
+
+  .thesa-meter-bar__star-tile {
+    position: relative;
+    flex: 0 0 50%;
+    height: 100%;
+  }
+
+  .thesa-meter-bar__star-glyph {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 2px hsl(0 0% 100% / 0.72));
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar__star-dot {
+    position: absolute;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--meter-bar-spark);
+    box-shadow: 0 0 4px hsl(0 0% 100% / 0.78);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Tapered luminous comet filament & soft wake plume concentrated behind right head */
+  .thesa-meter-bar__wake {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 56%;
+    transform-origin: right center;
+    pointer-events: none;
+    background: linear-gradient(
+      270deg,
+      hsl(0 0% 100% / 0.46) 0%,
+      hsl(0 0% 100% / 0.2) 18%,
+      hsl(0 0% 100% / 0.06) 52%,
+      transparent 100%
+    );
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar__wake-filament {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    width: 68%;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: linear-gradient(
+      270deg,
+      hsl(0 0% 100% / 0.95) 0%,
+      hsl(0 0% 100% / 0.5) 26%,
+      hsl(0 0% 100% / 0.14) 64%,
+      transparent 100%
+    );
+    filter: blur(0.4px);
+  }
+
+  /* Delicate angled luminous shine beam */
+  .thesa-meter-bar__shine {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 24%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      color-mix(in srgb, var(--meter-bar-shine) 34%, transparent) 36%,
+      var(--meter-bar-shine) 50%,
+      color-mix(in srgb, var(--meter-bar-shine) 34%, transparent) 64%,
+      transparent 100%
+    );
+    transform: translate3d(-130%, 0, 0);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .thesa-meter-bar[data-variant="starlight"] .thesa-meter-bar__shine {
+    width: 18%;
+    opacity: 0.55;
+  }
+
+  /* Interior jet emitter anchored at the right edge inside the clipped capsule */
+  .thesa-meter-bar__jet-origin {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .thesa-meter-bar[data-size="sm"] .thesa-meter-bar__jet-origin {
+    right: 4px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] .thesa-meter-bar__jet-origin {
+    right: 8px;
+  }
+
+  .thesa-meter-bar__head-jet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--meter-bar-spark);
+    pointer-events: none;
+  }
+
+  .thesa-meter-bar__jet-particle {
+    position: absolute;
+    top: -3.5px;
+    left: -3.5px;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px hsl(0 0% 100% / 0.9));
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar__jet-particle--dot {
+    top: -1.5px;
+    left: -1.5px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--meter-bar-spark);
+    box-shadow: 0 0 4px hsl(0 0% 100% / 0.92);
+    filter: none;
+  }
+
+  /* Layer 2: UNCLIPPED tip rail synchronized with fill edge for radiant focal dot, lens flare & bursts */
+  .thesa-meter-bar__tip-stage {
+    position: absolute;
+    inset: 2px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .thesa-meter-bar__tip-rail {
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform;
+    overflow: visible;
+  }
+
+  .thesa-meter-bar__tip-anchor {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .thesa-meter-bar[data-size="sm"] .thesa-meter-bar__tip-anchor {
+    right: 4px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] .thesa-meter-bar__tip-anchor {
+    right: 8px;
+  }
+
+  .thesa-meter-bar__tip-aura {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    margin-left: -12px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(
+      circle,
+      hsl(0 0% 100% / 0.92) 0%,
+      color-mix(in srgb, var(--meter-bar-fill) 58%, hsl(0 0% 100%)) 34%,
+      color-mix(in srgb, var(--meter-bar-fill) 28%, transparent) 62%,
+      transparent 78%
+    );
+    opacity: 0.86;
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar[data-size="sm"] .thesa-meter-bar__tip-aura {
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    margin-left: -9px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] .thesa-meter-bar__tip-aura {
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    margin-left: -14px;
+  }
+
+  .thesa-meter-bar__head-core {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    margin-left: -3px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 6px 1px hsl(0 0% 100% / 0.96),
+      0 0 12px 2px color-mix(in srgb, var(--meter-bar-fill) 72%, hsl(0 0% 100%));
+    will-change: transform;
+  }
+
+  .thesa-meter-bar[data-size="sm"] .thesa-meter-bar__head-core {
+    width: 4.5px;
+    height: 4.5px;
+    margin-top: -2.25px;
+    margin-left: -2.25px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] .thesa-meter-bar__head-core {
+    width: 7.5px;
+    height: 7.5px;
+    margin-top: -3.75px;
+    margin-left: -3.75px;
+  }
+
+  /* Unclipped 4-point lens-flare star cross extending cleanly beyond the bright core dot */
+  .thesa-meter-bar__head-flare {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    margin-left: -9px;
+    color: hsl(0 0% 100%);
+    filter: drop-shadow(0 0 4px hsl(0 0% 100% / 0.95));
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar[data-size="sm"] .thesa-meter-bar__head-flare {
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    margin-left: -7px;
+  }
+
+  .thesa-meter-bar[data-size="lg"] .thesa-meter-bar__head-flare {
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    margin-left: -11px;
+  }
+
+  .thesa-meter-bar__burst-ring {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    margin-left: -7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    box-shadow:
+      inset 0 0 0 1.5px hsl(0 0% 100% / 0.95),
+      0 0 8px color-mix(in srgb, var(--meter-bar-fill) 65%, hsl(0 0% 100%));
+    opacity: 0;
+    transform: scale(0.3);
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar__burst-sparks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: var(--meter-bar-spark);
+  }
+
+  .thesa-meter-bar__burst-spark {
+    position: absolute;
+    top: -3.75px;
+    left: -3.75px;
+    opacity: 0;
+    filter: drop-shadow(0 0 3px hsl(0 0% 100% / 0.9));
+    will-change: transform, opacity;
+  }
+
+  .thesa-meter-bar__calibration {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 3px;
+  }
+
+  .thesa-meter-bar__dots {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .thesa-meter-bar__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--meter-bar-fg) 18%, transparent);
+    transition: background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform;
+  }
+
+  .thesa-meter-bar__dot[data-passed="true"] {
+    background: var(--meter-bar-fill);
+  }
+
+  .thesa-meter-bar[data-variant="prism"] .thesa-meter-bar__dot[data-passed="true"] {
+    background: var(--meter-bar-fg);
+  }
+
+  .thesa-meter-bar__scale-labels {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--meter-bar-muted);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  /* Crisp Silk & Radiant Daylight Starlight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar {
+    --meter-bar-well: hsl(220 16% 90.5%);
+    --meter-bar-halo: hsl(228 72% 54% / 0.62);
+    --meter-bar-halo-soft: hsl(212 88% 54% / 0.34);
+    --meter-bar-halo-core: hsl(228 76% 52%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-tone="success"] {
+    --meter-bar-halo: color-mix(in srgb, var(--success, hsl(152 60% 36%)) 68%, transparent);
+    --meter-bar-halo-soft: hsl(166 76% 42% / 0.34);
+    --meter-bar-halo-core: var(--success, hsl(152 60% 36%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-tone="warning"] {
+    --meter-bar-halo: color-mix(in srgb, var(--gold, hsl(36 82% 40%)) 74%, transparent);
+    --meter-bar-halo-soft: hsl(42 92% 48% / 0.38);
+    --meter-bar-halo-core: var(--gold, hsl(36 82% 40%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-tone="destructive"] {
+    --meter-bar-halo: color-mix(in srgb, var(--destructive, hsl(0 72% 50%)) 70%, transparent);
+    --meter-bar-halo-soft: hsl(12 86% 54% / 0.36);
+    --meter-bar-halo-core: var(--destructive, hsl(0 72% 50%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-variant="prism"] {
+    --meter-bar-halo: hsl(218 82% 54% / 0.62);
+    --meter-bar-halo-soft: hsl(186 78% 46% / 0.34);
+    --meter-bar-halo-core: hsl(224 78% 54%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__readout {
+    background: hsl(0 0% 100%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__track {
+    background: var(--meter-bar-well);
+    box-shadow:
+      inset 0 1px 2px hsl(220 22% 18% / 0.1),
+      inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__tip-aura {
+    background: radial-gradient(
+      circle,
+      hsl(0 0% 100% / 0.96) 0%,
+      color-mix(in srgb, var(--meter-bar-halo-core) 64%, hsl(0 0% 100%)) 30%,
+      var(--meter-bar-halo) 52%,
+      var(--meter-bar-halo-soft) 72%,
+      transparent 88%
+    );
+    opacity: 0.94;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__head-core {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--meter-bar-halo-core) 64%, transparent),
+      0 0 6px 1.5px var(--meter-bar-halo),
+      0 0 13px 3px var(--meter-bar-halo-soft);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__head-flare {
+    color: hsl(0 0% 100%);
+    filter:
+      drop-shadow(0 0 1.25px color-mix(in srgb, var(--meter-bar-halo-core) 92%, hsl(222 30% 14%)))
+      drop-shadow(0 0 4.5px var(--meter-bar-halo))
+      drop-shadow(0 0 9px var(--meter-bar-halo-soft));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__burst-ring {
+    box-shadow:
+      inset 0 0 0 1.75px var(--meter-bar-halo-core),
+      0 0 8px 1px var(--meter-bar-halo),
+      0 0 14px 2px var(--meter-bar-halo-soft);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__burst-spark {
+    color: hsl(0 0% 100%);
+    filter:
+      drop-shadow(0 0 1.2px color-mix(in srgb, var(--meter-bar-halo-core) 92%, hsl(222 30% 14%)))
+      drop-shadow(0 0 4px var(--meter-bar-halo));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__dot {
+    background: hsl(220 16% 78%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar__dot[data-passed="true"] {
+    background: var(--meter-bar-fill);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--meter-bar-halo) 28%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-meter-bar[data-variant="prism"] .thesa-meter-bar__dot[data-passed="true"] {
+    background: var(--meter-bar-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-meter-bar__dot {
+      transition: none;
+    }
+
+    .thesa-meter-bar__fill-clip,
+    .thesa-meter-bar__fill-inner,
+    .thesa-meter-bar__gradient-flow,
+    .thesa-meter-bar__star-stream,
+    .thesa-meter-bar__shine,
+    .thesa-meter-bar__readout,
+    .thesa-meter-bar__track {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-meter-bar__dot {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-meter-bar__fill-clip,
+  [data-reduced-motion="true"] .thesa-meter-bar__fill-inner,
+  [data-reduced-motion="true"] .thesa-meter-bar__gradient-flow,
+  [data-reduced-motion="true"] .thesa-meter-bar__star-stream,
+  [data-reduced-motion="true"] .thesa-meter-bar__shine,
+  [data-reduced-motion="true"] .thesa-meter-bar__readout,
+  [data-reduced-motion="true"] .thesa-meter-bar__track {
+    will-change: auto;
+  }
+}

@@ -5,7 +5,7 @@
   <img alt="Link with its 3D effect" src="../../assets/link-light.png" width="480">
 </picture>
 
-Two registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
+Registry items: the standard component, and an optional Three.js effect that plugs into its `effect` prop. Set up the registry first ([installation](../installation.md)).
 
 ## Standard
 

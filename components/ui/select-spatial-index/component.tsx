@@ -26,11 +26,21 @@ export function SpatialIndex({ className }: SpatialIndexProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -83,8 +93,9 @@ export function SpatialIndex({ className }: SpatialIndexProps) {
           mirror();
           paint();
           if (host.offsetWidth) {
+            const bleed = parseFloat(getComputedStyle(root).getPropertyValue("--spatial-index-bleed")) || 12;
             view.shape({
-              bleed: (root.offsetWidth - host.offsetWidth) / 2,
+              bleed,
               radius: parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0,
             });
           }

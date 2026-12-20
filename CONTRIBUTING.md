@@ -1,29 +1,21 @@
-# Contributing
+# Maintenance Policy
 
-Thank you for helping improve THESA UI.
+THESA UI is **open-source under the [MIT License](LICENSE)** and **curated and maintained exclusively by [@ThesaUI](https://github.com/ThesaUI)**.
 
-## Before you start
+## Open Source, Curated Maintenance
 
-- Search existing issues first. For a new component or a large change, open an issue to agree on the idea.
-- By contributing you agree that your work is released under the [MIT License](LICENSE).
-- Only submit code and assets you wrote or are licensed to share.
+You are completely free to copy, modify, fork, and use THESA UI components in personal or commercial projects.
 
-## Workflow
+To preserve a unified visual language, motion choreography, and quality bar across every component in the registry, **this repository does not accept external pull requests**. Unsolicited pull requests will be closed without review.
 
-1. Fork the repository and create a branch from `main`.
-2. Make a focused change. Edit sources in `components/ui/` or `lib/thesa-gl/`.
-3. Update the matching `r/<name>.json` content and the component page in `docs/components/`.
-4. Run `npm install` and `npm run check`.
-5. Open a pull request that explains what changed and why. Add screenshots or a recording for visual changes.
+## How You Can Help
 
-## Quality bar
+Feedback from real projects is always welcome via **GitHub Issues**:
 
-- Semantic HTML, full keyboard and touch support, visible focus.
-- `prefers-reduced-motion` respected, with a static equivalent.
-- Effects stay decorative: no pointer events, a fallback without WebGL, resources disposed on unmount.
-- Animate `transform` and `opacity`; render on demand; stop when off screen.
-- Colours and timing come from CSS variables.
+- **Bug reports:** Describe the component slug, framework/browser version, and minimal reproduction steps.
+- **Accessibility reports:** Share keyboard, screen-reader, focus, or reduced-motion issues you encounter.
+- **Component & feature requests:** Suggest new component ideas or API improvements.
 
-## Commit messages
+## Security
 
-Use [Conventional Commits](https://www.conventionalcommits.org), for example `fix(select): keep focus on the trigger`.
+Please report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).

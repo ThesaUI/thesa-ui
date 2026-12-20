@@ -9,7 +9,9 @@ export interface CanvasInput {
 
 export interface ExpandingCanvasView {
   apply(input: CanvasInput): void;
-  /** CSS pixels: the field height, how far the canvas extends past it, and its corner radius. */
+  /** Typing impulse that ripples the elastic membrane and interior topographic wave. */
+  pulse(): void;
+  /** CSS pixels: the field height, bleed around the host field, and its corner radius. */
   shape(height: number, bleed: number, radius: number): void;
   color(rgb: readonly number[]): void;
   dispose(): void;
@@ -27,7 +29,7 @@ const SURFACE = /* glsl */ `
   precision highp float;
   varying vec2 vPx;
   uniform vec2 uHalf, uCenter;
-  uniform float uRadius, uBleed, uDepth, uWave, uTravel;
+  uniform float uRadius, uBleed, uDepth, uWave, uTravel, uPhase, uPulse, uDisabled, uTone;
   uniform vec3 uColor;
 
   float roundBox(vec2 p, vec2 b, float r) {
@@ -35,43 +37,56 @@ const SURFACE = /* glsl */ `
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
   }
 
-  float line(float d, float w) { return 1.0 - smoothstep(w - 0.6, w + 0.6, abs(d)); }
-
   void main() {
     vec2 p = vPx - uCenter;
-    float host = roundBox(p, uHalf, uRadius);
-    float outside = smoothstep(-0.5, 0.8, host);
+    float d = roundBox(p, uHalf, uRadius);
 
-    // A wave travels along the lower edge from left to right; the text is never touched.
-    float x = p.x / uHalf.x;
-    float front = mix(-1.3, 1.3, uTravel);
-    float spread = (x - front) * 3.0;
-    float crest = uWave * exp(-spread * spread);
-    float lower = 1.0 - smoothstep(-uHalf.y, -uHalf.y + 14.0, p.y);
+    // Elastic liquid-wiggle perimeter contour around the textarea SDF.
+    vec2 norm = p / max(uHalf, vec2(1.0));
+    float angle = atan(norm.y, norm.x);
+    float harmonic =
+      0.50 * sin(angle * 4.0 + uPhase) +
+      0.32 * sin(angle * 8.0 - uPhase * 1.25) +
+      0.18 * sin(p.x * 0.055 + p.y * 0.045 + uPhase * 0.8);
 
-    // Three sheets under the field, each one narrower and further down.
-    float alpha = 0.0;
-    for (int i = 3; i >= 1; i--) {
-      float k = float(i);
-      float drop = k * (2.0 + uDepth * 3.6) + crest * k * 1.4 * lower;
-      float d = roundBox(p + vec2(0.0, drop), uHalf - vec2(k * 3.0, 0.0), uRadius);
-      float body = 1.0 - smoothstep(-0.6, 0.6, d);
-      float fill = body * (0.2 - k * 0.045) * (0.5 + uDepth * 0.5);
-      float rim = line(d, 0.6) * (0.62 - k * 0.12) * (0.45 + uDepth * 0.55);
-      alpha = max(alpha, max(fill, rim));
-    }
+    // Growth & typing wave lifts the lower membrane edge gently as the canvas expands.
+    float bottomBias = smoothstep(0.3, -1.0, norm.y);
+    float growthLift = (uWave * 2.6 + uPulse * 2.2) * (0.45 + 0.55 * bottomBias);
 
-    // Contour lines hugging the lower edge and the lower corners.
-    float side = 1.0 - smoothstep(-uHalf.y * 0.2, uHalf.y * 0.6, p.y);
-    for (int j = 1; j <= 2; j++) {
-      float k = float(j);
-      float offset = k * 4.0 + uDepth * k * 1.5 + crest * (3.0 + k * 2.5) + uWave * sin(x * 9.0 - uTravel * 12.0 + k);
-      float contour = line(host - offset, 0.5) * side * uDepth * (0.5 / k + crest * 0.5);
-      alpha = max(alpha, contour);
-    }
+    float activeAmp = (1.0 - uDisabled) * (0.25 + 0.75 * uDepth);
+    float edge = 0.65 + uDepth * 2.1 + harmonic * (0.65 + uWave * 2.1 + uPulse * 1.35) * activeAmp + growthLift;
+    edge = clamp(edge, 0.2, max(1.0, uBleed - 5.5));
 
-    float fade = 1.0 - smoothstep(uBleed - 5.0, uBleed - 0.5, host);
-    gl_FragColor = vec4(uColor, clamp(alpha, 0.0, 1.0) * outside * fade);
+    // Single razor-crisp anti-aliased elastic contour + soft exponential aura.
+    float distToEdge = abs(d - edge);
+    float stroke = smoothstep(1.35, 0.25, distToEdge);
+    float strokeStrength = mix(0.24, 0.76, uDepth) + 0.16 * uWave + 0.14 * uPulse;
+    float contour = stroke * strokeStrength * mix(1.0, 0.42, uDisabled);
+    float aura = exp(-distToEdge / 3.2) * (0.04 + 0.14 * uDepth + 0.11 * uWave + 0.08 * uPulse) * (1.0 - uDisabled);
+
+    // Smooth exponential bleed mask reaching 0.0 well before uBleed so zero hard clipping occurs.
+    float bleedFade = 1.0 - smoothstep(uBleed - 6.0, uBleed - 1.5, max(d, 0.0));
+    float outerLayer = (contour + aura) * bleedFade;
+
+    // Flowing interior topographic contour waves strictly inside the textarea silhouette.
+    float inside = 1.0 - smoothstep(-0.7, 0.4, d);
+    vec2 uv = norm * 0.5 + 0.5;
+    float field =
+      sin(uv.x * 4.2 + uPhase * 0.65 + sin(uv.y * 3.4 - uPhase * 0.45) * 1.2) +
+      0.55 * cos(uv.y * 5.2 - uPhase * 0.8 + uv.x * 2.6);
+    // Fine anti-aliased topographic iso-lines flowing softly across the interior.
+    float topo = smoothstep(0.82, 0.98, abs(sin(field * 3.2 - uTravel * 3.14159)));
+    float diag = uv.x * 0.45 + (1.0 - uv.y) * 0.75;
+    float front = mix(-0.25, 1.35, uTravel);
+    float sweep = (uWave + uPulse * 0.7) * exp(-pow((diag - front) / 0.30, 2.0)) * 0.11;
+    float interior = inside * (1.0 - uDisabled) * clamp(
+      topo * (0.02 + 0.055 * uDepth + 0.05 * uWave + 0.04 * uPulse) + sweep,
+      0.0,
+      0.15
+    );
+
+    float alpha = clamp(outerLayer + interior, 0.0, 0.92) * uTone;
+    gl_FragColor = vec4(uColor, alpha);
   }
 `;
 
@@ -80,7 +95,7 @@ const approach = (from: number, to: number, dt: number, tau: number): number => 
   return Math.abs(to - next) < 0.002 ? to : next;
 };
 
-/** One effect instance on the shared stage. Frames are requested only while the sheets are moving. */
+/** One effect instance on the shared stage. Gently flows on focus/resize/typing and settles when idle. */
 export function createExpandingCanvasView(
   canvas: HTMLCanvasElement,
   timing: { panel: number; reveal: number },
@@ -93,11 +108,15 @@ export function createExpandingCanvasView(
   const uniforms = {
     uHalf: { value: new THREE.Vector2(1, 1) },
     uCenter: { value: new THREE.Vector2(0, 0) },
-    uRadius: { value: 1 },
-    uBleed: { value: 24 },
-    uDepth: { value: 0.35 },
+    uRadius: { value: 10 },
+    uBleed: { value: 14 },
+    uDepth: { value: 0.25 },
     uWave: { value: 0 },
     uTravel: { value: 0 },
+    uPhase: { value: 0.5 },
+    uPulse: { value: 0 },
+    uDisabled: { value: 0 },
+    uTone: { value: 1 },
     uColor: { value: new THREE.Vector3() },
   };
   const surface = new THREE.Mesh(
@@ -114,22 +133,23 @@ export function createExpandingCanvasView(
   scene.add(surface);
 
   let input: CanvasInput = { focused: false, disabled: false, readOnly: false };
-  let bleed = 24;
-  let radius = 12;
+  let bleed = 14;
+  let radius = 10;
   let width = 0;
   let height = 0;
   let target = 0;
-  // The drawn height trails the field, so the sheets ease into a new size.
   let shown = 0;
   let wave = 1;
+  let pulse = 0;
+  let phase = 0.5;
 
   const layout = (): void => {
     const hx = Math.max(1, width / 2 - bleed);
-    const hy = Math.max(1, (shown || height - bleed * 2) / 2);
+    const hostHeight = shown || Math.max(2, height - bleed * 2);
+    const hy = Math.max(1, hostHeight / 2);
     uniforms.uHalf.value.set(hx, hy);
-    // The field's top edge is fixed; it grows downward.
     uniforms.uCenter.value.set(0, height / 2 - bleed - hy);
-    uniforms.uBleed.value = Math.max(8, bleed);
+    uniforms.uBleed.value = Math.max(6, bleed);
     uniforms.uRadius.value = Math.max(0, Math.min(radius, hx, hy));
     surface.scale.set(width, height, 1);
     camera.left = -width / 2;
@@ -141,19 +161,29 @@ export function createExpandingCanvasView(
 
   const update = (_time: number, rawDt: number): boolean => {
     const dt = Math.min(48, rawDt || 16);
-    // Taller fields sit on a deeper stack.
+    const active = input.focused && !input.disabled && !input.readOnly;
     const size = Math.max(0, Math.min(1, (target - 80) / 160));
-    const depthTo = input.disabled ? 0 : input.focused && !input.readOnly ? 0.75 + size * 0.25 : 0.3 + size * 0.3;
+    const depthTo = input.disabled ? 0 : active ? 0.78 + size * 0.22 : 0.22 + size * 0.24;
+
     uniforms.uDepth.value = approach(uniforms.uDepth.value, depthTo, dt, timing.panel);
+    uniforms.uDisabled.value = input.disabled ? 1 : 0;
     shown = Math.abs(target - shown) < 0.5 ? target : approach(shown, target, dt, timing.panel * 0.6);
-    wave = Math.min(1, wave + dt / (timing.reveal * 2.4));
-    uniforms.uWave.value = wave < 1 ? Math.sin(Math.PI * wave) : 0;
+    wave = Math.min(1, wave + dt / (timing.reveal * 2.2));
+    pulse = approach(pulse, 0, dt, timing.panel * 1.2);
+
+    const waveAmp = wave < 1 ? Math.sin(Math.PI * wave) : 0;
+    if (active || wave < 1 || pulse > 0.01) {
+      phase += dt * (0.0018 + waveAmp * 0.0045 + pulse * 0.004);
+    }
+    uniforms.uWave.value = waveAmp;
     uniforms.uTravel.value = wave;
+    uniforms.uPhase.value = phase;
+    uniforms.uPulse.value = pulse;
     layout();
-    return uniforms.uDepth.value !== depthTo || shown !== target || wave < 1;
+
+    return active || uniforms.uDepth.value !== depthTo || shown !== target || wave < 1 || pulse !== 0;
   };
 
-  // createStageView reports the first status before it returns, so nothing here depends on `view`.
   const view = createStageView(canvas, {
     scene,
     camera,
@@ -172,17 +202,28 @@ export function createExpandingCanvasView(
       input = next;
       view.invalidate();
     },
+    pulse() {
+      if (input.disabled || input.readOnly) return;
+      pulse = Math.min(1, pulse + 0.65);
+      if (wave >= 1) wave = 0.35;
+      view.invalidate();
+    },
     shape(nextHeight, nextBleed, nextRadius) {
-      // A size change while focused sends a shorter wave along the new edge.
-      if (input.focused && nextHeight !== target && wave >= 1) wave = 0.25;
+      if (input.focused && nextHeight !== target && wave >= 1) wave = 0.2;
       if (!shown) shown = nextHeight;
       target = nextHeight;
       bleed = nextBleed;
       radius = nextRadius;
+      layout();
       view.invalidate();
     },
     color(rgb) {
-      uniforms.uColor.value.set(rgb[0] ?? 0, rgb[1] ?? 0, rgb[2] ?? 0);
+      const r = rgb[0] ?? 0;
+      const g = rgb[1] ?? 0;
+      const b = rgb[2] ?? 0;
+      uniforms.uColor.value.set(r, g, b);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      uniforms.uTone.value = luma < 0.45 ? 0.74 : 1;
       view.invalidate();
     },
     dispose() {

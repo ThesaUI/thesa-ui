@@ -1,0 +1,291 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-scroll-well {
+    --sw-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --sw-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --sw-radius: var(--radius-card-well, 14px);
+    --sw-thumb-bg: hsl(220 14% 96% / 0.28);
+    --sw-thumb-hover: hsl(220 14% 96% / 0.48);
+    --sw-thumb-active: hsl(220 16% 96% / 0.72);
+    --sw-fade-size: 28px;
+    --sw-focus-ring: 0 0 0 2px var(--background, hsl(220 8% 6.5%)),
+      0 0 0 4px var(--shell-border-strong, hsl(220 14% 96% / 0.28));
+
+    position: relative;
+    display: flex;
+    width: 100%;
+    border-radius: var(--sw-radius);
+    background: var(--sw-bg);
+    border: 1px solid var(--sw-border);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, hsl(220 10% 94%));
+    isolation: isolate;
+  }
+
+  .thesa-scroll-well__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-scroll-well__viewport {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    outline: none;
+    border-radius: inherit;
+    padding: 12px 18px 12px 14px;
+  }
+
+  .thesa-scroll-well__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .thesa-scroll-well__viewport:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--shell-border-strong, hsl(220 14% 96% / 0.3));
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 12px 14px 18px 14px;
+  }
+
+  .thesa-scroll-well__content {
+    display: block;
+    min-width: 100%;
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__content {
+    display: inline-flex;
+    align-items: stretch;
+    min-width: max-content;
+  }
+
+  /* Dynamic Vertical Edge Fade Masks */
+  .thesa-scroll-well[data-orientation="vertical"][data-fade-start="true"][data-fade-end="true"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+  }
+
+  .thesa-scroll-well[data-orientation="vertical"][data-fade-start="true"][data-fade-end="false"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) 100%
+    );
+  }
+
+  .thesa-scroll-well[data-orientation="vertical"][data-fade-start="false"][data-fade-end="true"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      180deg,
+      hsl(0 0% 0%) 0%,
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      hsl(0 0% 0%) 0%,
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+  }
+
+  /* Dynamic Horizontal Edge Fade Masks */
+  .thesa-scroll-well[data-orientation="horizontal"][data-fade-start="true"][data-fade-end="true"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"][data-fade-start="true"][data-fade-end="false"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      hsl(0 0% 0%) var(--sw-fade-size),
+      hsl(0 0% 0%) 100%
+    );
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"][data-fade-start="false"][data-fade-end="true"]
+    .thesa-scroll-well__viewport {
+    mask-image: linear-gradient(
+      90deg,
+      hsl(0 0% 0%) 0%,
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      hsl(0 0% 0%) 0%,
+      hsl(0 0% 0%) calc(100% - var(--sw-fade-size)),
+      transparent 100%
+    );
+  }
+
+  /* Floating Sculpted Capsule Scrollbar Track & Thumb */
+  .thesa-scroll-well__track {
+    position: absolute;
+    z-index: 2;
+    top: 6px;
+    bottom: 6px;
+    right: 5px;
+    width: 10px;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__track {
+    top: auto;
+    bottom: 5px;
+    left: 6px;
+    right: 6px;
+    width: auto;
+    height: 10px;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .thesa-scroll-well[data-overflow="false"] .thesa-scroll-well__track {
+    pointer-events: none;
+  }
+
+  .thesa-scroll-well__thumb {
+    position: absolute;
+    top: 0;
+    width: 5px;
+    min-height: 28px;
+    border-radius: 9999px;
+    background: var(--sw-thumb-bg);
+    box-shadow:
+      0 1px 4px hsl(220 24% 2% / 0.35),
+      inset 0 1px 0 hsl(0 0% 100% / 0.18);
+    opacity: 0;
+    cursor: grab;
+    touch-action: none;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      width var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      height var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__thumb {
+    left: 0;
+    top: auto;
+    height: 5px;
+    min-height: 0;
+    min-width: 28px;
+  }
+
+  .thesa-scroll-well__thumb:hover {
+    background: var(--sw-thumb-hover);
+  }
+
+  .thesa-scroll-well[data-orientation="vertical"] .thesa-scroll-well__thumb:hover,
+  .thesa-scroll-well[data-orientation="vertical"] .thesa-scroll-well__thumb[data-dragging="true"] {
+    width: 7px;
+  }
+
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__thumb:hover,
+  .thesa-scroll-well[data-orientation="horizontal"] .thesa-scroll-well__thumb[data-dragging="true"] {
+    height: 7px;
+  }
+
+  .thesa-scroll-well__thumb[data-dragging="true"] {
+    background: var(--sw-thumb-active);
+    cursor: grabbing;
+  }
+
+  /* Porcelain Daylight Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-scroll-well {
+    --sw-bg: hsl(220 18% 94.5%);
+    --sw-border: hsl(220 18% 18% / 0.085);
+    --sw-thumb-bg: hsl(220 18% 24% / 0.24);
+    --sw-thumb-hover: hsl(220 20% 20% / 0.42);
+    --sw-thumb-active: hsl(222 22% 16% / 0.64);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 22% 18% / 0.055),
+      inset 0 0 0 1px hsl(220 18% 18% / 0.045)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-scroll-well__viewport:focus-visible {
+    box-shadow: inset 0 0 0 2px hsl(220 26% 48% / 0.18);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-scroll-well__thumb {
+    box-shadow:
+      0 1px 3px hsl(220 24% 18% / 0.12),
+      inset 0 1px 0 hsl(0 0% 100% / 0.55);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-scroll-well__thumb {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-scroll-well__thumb {
+    transition: none;
+  }
+}

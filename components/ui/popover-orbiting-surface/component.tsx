@@ -12,6 +12,8 @@ export interface OrbitingSurfaceProps {
 
 type Status = "pending" | "ready" | "lost" | "fallback";
 
+const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
+
 /**
  * Orbiting Surface: a shallow back plate gives the popover depth, a marker laps a faint orbit and comes
  * to rest facing the trigger, and a tether ties the two. It reads the host through the DOM only: the
@@ -25,11 +27,21 @@ export function OrbitingSurface({ className }: OrbitingSurfaceProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -82,7 +94,7 @@ export function OrbitingSurface({ className }: OrbitingSurfaceProps) {
           paint();
           if (host.offsetWidth) {
             view.shape({
-              bleed: (root.offsetWidth - host.offsetWidth) / 2,
+              bleed: Math.max(0, (root.offsetWidth - host.offsetWidth) / 2),
               radius: parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0,
               side: host.dataset.side ?? "bottom",
               arrow: parseFloat(host.style.getPropertyValue("--popover-arrow")) || host.offsetWidth / 2,
@@ -91,6 +103,18 @@ export function OrbitingSurface({ className }: OrbitingSurfaceProps) {
           }
           view.open(host.dataset.state === "open");
         };
+
+        const aim = (event: PointerEvent): void => {
+          const box = host.getBoundingClientRect();
+          if (!box.width || !box.height) return;
+          view.point(
+            clamp(((event.clientX - box.left) / box.width) * 2 - 1),
+            clamp(1 - ((event.clientY - box.top) / box.height) * 2),
+          );
+        };
+        const rest = (): void => view.point(0, 0);
+        host.addEventListener("pointermove", aim);
+        host.addEventListener("pointerleave", rest);
 
         // The host places itself in an effect that runs after its attributes change.
         const later = (): void => void requestAnimationFrame(() => !disposed && sync());
@@ -108,6 +132,8 @@ export function OrbitingSurface({ className }: OrbitingSurfaceProps) {
         window.addEventListener("resize", later);
 
         cleanup = () => {
+          host.removeEventListener("pointermove", aim);
+          host.removeEventListener("pointerleave", rest);
           attributes.disconnect();
           themes.disconnect();
           scheme.removeEventListener("change", paint);

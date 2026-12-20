@@ -1,0 +1,349 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-modal-sheet {
+    --modal-sheet-bg: var(--card, hsl(220 7% 10.5%));
+    --modal-sheet-fg: var(--foreground, hsl(220 10% 94%));
+    --modal-sheet-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --modal-sheet-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --modal-sheet-rim: hsl(0 0% 100% / 0.34);
+    --modal-sheet-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --modal-sheet-backdrop: color-mix(
+      in srgb,
+      var(--background, hsl(220 8% 6.5%)) 72%,
+      transparent
+    );
+    --modal-sheet-radius: var(--radius-dialog, 22px);
+    --modal-sheet-footer-radius: var(--radius-4, 10px);
+    --modal-sheet-shadow: var(
+      --shadow-lg,
+      0 24px 56px -12px hsl(220 26% 1% / 0.78),
+      0 4px 14px hsl(220 20% 2% / 0.45)
+    );
+
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--modal-sheet-fg);
+    width: 100vw;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .thesa-modal-sheet[open] {
+    display: grid;
+    place-items: center;
+    padding: var(--space-5, 16px);
+  }
+
+  .thesa-modal-sheet::backdrop {
+    background: transparent;
+  }
+
+  .thesa-modal-sheet--inline {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 248px;
+    padding: var(--space-5, 16px);
+    border-radius: var(--radius-card, 20px);
+    background: var(--modal-sheet-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-modal-sheet__backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--modal-sheet-backdrop);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    will-change: opacity;
+    z-index: 0;
+  }
+
+  .thesa-modal-sheet--inline .thesa-modal-sheet__backdrop {
+    position: absolute;
+    backdrop-filter: blur(3px);
+    pointer-events: none;
+  }
+
+  .thesa-modal-sheet__surface {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(100dvh - 32px);
+    border-radius: var(--modal-sheet-radius);
+    border: 1px solid var(--modal-sheet-border);
+    background: var(--modal-sheet-bg);
+    color: var(--modal-sheet-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    box-shadow:
+      var(--modal-sheet-shadow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.14);
+    isolation: isolate;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  /* Subtle luminous top inner highlight across the dialog sheet crown */
+  .thesa-modal-sheet__rim {
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--modal-sheet-rim) 50%,
+      transparent 100%
+    );
+    box-shadow: 0 1px 12px 1px color-mix(in srgb, var(--modal-sheet-fg) 22%, transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .thesa-modal-sheet__grabber {
+    display: none;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto -6px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--modal-sheet-fg) 22%, transparent);
+    flex-shrink: 0;
+  }
+
+  .thesa-modal-sheet__surface--sm {
+    max-width: 380px;
+  }
+
+  .thesa-modal-sheet__surface--md {
+    max-width: 480px;
+  }
+
+  .thesa-modal-sheet__surface--lg {
+    max-width: 640px;
+  }
+
+  /* Mobile viewport (<= 640px): dock sheet to bottom for spring slide-up */
+  @media (max-width: 640px) {
+    dialog.thesa-modal-sheet[open] {
+      align-items: end;
+      justify-items: center;
+      padding: 12px 8px 8px;
+    }
+
+    dialog.thesa-modal-sheet .thesa-modal-sheet__surface {
+      max-width: 100%;
+      max-height: calc(100dvh - 20px);
+      border-radius: var(--modal-sheet-radius) var(--modal-sheet-radius) var(--radius-6, 16px)
+        var(--radius-6, 16px);
+    }
+
+    dialog.thesa-modal-sheet .thesa-modal-sheet__grabber {
+      display: block;
+    }
+  }
+
+  .thesa-modal-sheet__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  .thesa-modal-sheet__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+    padding: 20px 20px 0;
+  }
+
+  .thesa-modal-sheet__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .thesa-modal-sheet__title {
+    margin: 0;
+    font-size: var(--text-h3, 1.0625rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--modal-sheet-fg);
+  }
+
+  .thesa-modal-sheet__description {
+    margin: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.48;
+    color: var(--modal-sheet-muted);
+  }
+
+  .thesa-modal-sheet__close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--modal-sheet-muted);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    cursor: pointer;
+    will-change: transform;
+    transition:
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-modal-sheet__close:hover {
+    color: var(--modal-sheet-fg);
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    box-shadow:
+      var(
+        --shadow-sm,
+        0 1px 2px hsl(220 20% 2% / 0.45),
+        inset 0 1px 0 hsl(220 16% 100% / 0.07)
+      ),
+      0 0 10px -3px color-mix(in srgb, var(--modal-sheet-fg) 26%, transparent);
+  }
+
+  .thesa-modal-sheet__close:focus-visible {
+    outline: 2px solid var(--foreground, currentColor);
+    outline-offset: 2px;
+  }
+
+  .thesa-modal-sheet__close-icon {
+    display: block;
+    transform-origin: center;
+    will-change: transform;
+  }
+
+  .thesa-modal-sheet__body {
+    position: relative;
+    z-index: 1;
+    padding: 14px 20px 18px;
+    overflow-y: auto;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    color: var(--modal-sheet-fg);
+  }
+
+  .thesa-modal-sheet__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2, 8px);
+    margin: 0 12px 12px;
+    padding: 10px 12px;
+    border-radius: var(--modal-sheet-footer-radius);
+    background: var(--modal-sheet-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  /* Crisp Porcelain Light Theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet {
+    --modal-sheet-bg: hsl(0 0% 100%);
+    --modal-sheet-border: hsl(0 0% 100% / 0.92);
+    --modal-sheet-rim: hsl(0 0% 100% / 0.95);
+    --modal-sheet-well: hsl(220 18% 95.5%);
+    --modal-sheet-backdrop: hsl(220 20% 97% / 0.56);
+    --modal-sheet-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet--inline {
+    background: hsl(220 18% 95.5%);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__surface {
+    background: var(--modal-sheet-bg);
+    border-color: var(--modal-sheet-border);
+    box-shadow: var(--modal-sheet-shadow);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__rim {
+    box-shadow: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__grabber {
+    background: hsl(220 16% 78%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__close {
+    background: hsl(220 18% 95%);
+    color: var(--modal-sheet-muted);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__close:hover {
+    color: var(--modal-sheet-fg);
+    background: hsl(220 18% 91.5%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-modal-sheet__footer {
+    background: var(--modal-sheet-well);
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.055);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-modal-sheet__close {
+      transition: none;
+    }
+
+    .thesa-modal-sheet__backdrop,
+    .thesa-modal-sheet__close,
+    .thesa-modal-sheet__close-icon {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-modal-sheet__close {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-modal-sheet__backdrop,
+  [data-reduced-motion="true"] .thesa-modal-sheet__close,
+  [data-reduced-motion="true"] .thesa-modal-sheet__close-icon {
+    will-change: auto;
+  }
+}

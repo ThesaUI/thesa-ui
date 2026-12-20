@@ -1,0 +1,440 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-password-field {
+    --pf-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --pf-well-hover: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 7%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --pf-elevated: var(--card, hsl(220 7% 10.5%));
+    --pf-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --pf-border-focus: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 36%,
+      var(--shell-border-strong, hsl(220 14% 96% / 0.17))
+    );
+    --pf-ring-core: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 48%, transparent);
+    --pf-ring-aura: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 14%, transparent);
+    --pf-ring-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 22%, transparent);
+    --pf-fg: var(--foreground, hsl(220 10% 94%));
+    --pf-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --pf-error: var(--destructive, hsl(0 72% 58%));
+    --pf-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --pf-strength-fill: var(--muted-foreground, hsl(220 7% 61%));
+    --pf-strength-text: var(--muted-foreground, hsl(220 7% 61%));
+    --pf-radius: var(--radius-4, 10px);
+    --pf-height: 42px;
+    --pf-spark-emerald: hsl(156 76% 58%);
+    --pf-spark-gold: hsl(40 88% 64%);
+    --pf-spark-slate: hsl(218 28% 82%);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--pf-fg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field {
+    --pf-well: hsl(220 18% 94.5%);
+    --pf-well-hover: hsl(220 18% 96.5%);
+    --pf-elevated: hsl(0 0% 100%);
+    --pf-border: hsl(220 16% 86%);
+    --pf-border-focus: hsl(222 22% 18% / 0.3);
+    --pf-ring-core: hsl(222 22% 18% / 0.3);
+    --pf-ring-aura: hsl(220 26% 48% / 0.14);
+    --pf-ring-glow: hsl(220 22% 18% / 0.05);
+    --pf-spark-emerald: hsl(156 70% 34%);
+    --pf-spark-gold: hsl(36 86% 42%);
+    --pf-spark-slate: hsl(222 28% 36%);
+  }
+
+  .thesa-password-field[data-strength="weak"] {
+    --pf-strength-fill: var(--destructive, hsl(0 72% 58%));
+    --pf-strength-text: var(--destructive-text, hsl(0 84% 76%));
+  }
+
+  .thesa-password-field[data-strength="fair"] {
+    --pf-strength-fill: var(--gold, hsl(38 72% 60%));
+    --pf-strength-text: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-password-field[data-strength="strong"] {
+    --pf-strength-fill: var(--success, hsl(152 56% 46%));
+    --pf-strength-text: var(--success-text, hsl(152 68% 70%));
+  }
+
+  .thesa-password-field[data-strength="fortified"] {
+    --pf-strength-fill: hsl(158 66% 48%);
+    --pf-strength-text: hsl(156 76% 68%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-strength="fortified"] {
+    --pf-strength-fill: hsl(158 68% 35%);
+    --pf-strength-text: hsl(158 70% 27%);
+  }
+
+  .thesa-password-field__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.005em;
+    color: var(--pf-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-password-field[data-focused="true"] .thesa-password-field__label {
+    color: var(--pf-fg);
+  }
+
+  .thesa-password-field[data-invalid="true"] .thesa-password-field__label {
+    color: var(--pf-error-text);
+  }
+
+  .thesa-password-field__required {
+    color: var(--pf-error);
+    font-weight: 600;
+  }
+
+  .thesa-password-field__control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--pf-height);
+    padding: 0 8px 0 12px;
+    background: var(--pf-well);
+    border: 1px solid var(--pf-border);
+    border-radius: var(--pf-radius);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: visible;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field__control {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.045);
+  }
+
+  .thesa-password-field__ring {
+    position: absolute;
+    inset: -1px;
+    border-radius: calc(var(--pf-radius) + 1px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transform: scale(0.985);
+    box-shadow:
+      0 0 0 1.5px var(--pf-ring-core),
+      0 0 0 4.5px var(--pf-ring-aura),
+      0 0 20px -3px var(--pf-ring-glow),
+      inset 0 1px 0 hsl(0 0% 100% / 0.2);
+  }
+
+  .thesa-password-field[data-invalid="true"] .thesa-password-field__ring {
+    box-shadow:
+      0 0 0 1.5px color-mix(in srgb, var(--pf-error) 78%, transparent),
+      0 0 0 4.5px color-mix(in srgb, var(--pf-error) 18%, transparent),
+      0 0 18px -3px color-mix(in srgb, var(--pf-error) 34%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field__ring {
+    box-shadow:
+      inset 0 0 0 1px hsl(222 22% 18% / 0.28),
+      0 0 0 3.5px hsl(220 26% 48% / 0.14),
+      0 2px 6px hsl(220 22% 18% / 0.045);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-invalid="true"] .thesa-password-field__ring {
+    box-shadow:
+      inset 0 0 0 1px var(--pf-error),
+      0 0 0 3.5px hsl(0 72% 50% / 0.14),
+      0 2px 6px hsl(0 72% 50% / 0.05);
+  }
+
+  .thesa-password-field[data-disabled="false"]:hover .thesa-password-field__control {
+    background: var(--pf-well-hover);
+    border-color: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-disabled="false"]:hover .thesa-password-field__control {
+    border-color: hsl(220 16% 78%);
+  }
+
+  .thesa-password-field[data-focused="true"] .thesa-password-field__control,
+  .thesa-password-field[data-focused="true"]:hover .thesa-password-field__control {
+    background: var(--pf-elevated);
+    border-color: var(--pf-border-focus);
+    box-shadow:
+      var(--shadow-sm),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-focused="true"] .thesa-password-field__control,
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-focused="true"]:hover .thesa-password-field__control {
+    background: var(--pf-elevated);
+    border-color: hsl(222 22% 18% / 0.24);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .thesa-password-field[data-invalid="true"] .thesa-password-field__control {
+    background: color-mix(in srgb, var(--pf-error) 6%, var(--pf-elevated));
+    border-color: color-mix(in srgb, var(--pf-error) 62%, var(--pf-border));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field[data-invalid="true"] .thesa-password-field__control {
+    background: hsl(0 80% 99%);
+    border-color: var(--pf-error);
+    box-shadow: none;
+  }
+
+  .thesa-password-field[data-disabled="true"] .thesa-password-field__control {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .thesa-password-field__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-password-field__input {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--pf-fg);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-body-s, 0.8125rem);
+    letter-spacing: 0.02em;
+  }
+
+  .thesa-password-field__input::placeholder {
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    letter-spacing: -0.005em;
+    color: var(--pf-muted);
+    opacity: 0.78;
+  }
+
+  .thesa-password-field__toggle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--pf-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-press, 75ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-password-field__toggle:hover:not(:disabled) {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    color: var(--pf-fg);
+    border-color: var(--pf-border);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field__toggle:hover:not(:disabled) {
+    background: hsl(220 18% 93%);
+    border-color: hsl(220 16% 84%);
+  }
+
+  .thesa-password-field__toggle:focus-visible {
+    outline: 2px solid var(--pf-ring-core);
+    outline-offset: 1px;
+  }
+
+  .thesa-password-field__toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .thesa-password-field__eye {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .thesa-password-field__strength {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .thesa-password-field__segments {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .thesa-password-field__segment-track {
+    position: relative;
+    display: block;
+    height: 6px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--pf-well);
+    box-shadow: var(--shadow-inset);
+    overflow: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-password-field__segment-track {
+    background: hsl(220 18% 92%);
+    box-shadow: inset 0 1px 1px hsl(220 20% 20% / 0.06);
+  }
+
+  .thesa-password-field__segment-fill {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pf-strength-fill);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.28);
+    overflow: hidden;
+    transform: translate3d(-105%, 0px, 0px);
+    opacity: 0;
+    transition: background var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-password-field__segment-sheen {
+    position: absolute;
+    inset: 0;
+    width: 60%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.65) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-password-field__strength-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.3;
+  }
+
+  .thesa-password-field__strength-label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font-weight: var(--thesa-ui-weight, 500);
+    color: var(--pf-strength-text);
+    transition: color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-password-field__strength-score {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--pf-muted);
+  }
+
+  .thesa-password-field__sparks {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    margin-left: 6px;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .thesa-password-field__spark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -4px;
+    margin-top: -4px;
+    opacity: 0;
+  }
+
+  .thesa-password-field__spark--emerald {
+    color: var(--pf-spark-emerald);
+  }
+
+  .thesa-password-field__spark--gold {
+    color: var(--pf-spark-gold);
+  }
+
+  .thesa-password-field__spark--slate {
+    color: var(--pf-spark-slate);
+  }
+
+  .thesa-password-field__spark-dot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+
+  .thesa-password-field__message {
+    margin: 0;
+    font-size: var(--text-caption, 0.75rem);
+    line-height: 1.4;
+    color: var(--pf-muted);
+  }
+
+  .thesa-password-field__message--error {
+    color: var(--pf-error-text);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-password-field__control,
+    .thesa-password-field__label,
+    .thesa-password-field__toggle,
+    .thesa-password-field__segment-fill,
+    .thesa-password-field__strength-label {
+      transition: none;
+    }
+  }
+}

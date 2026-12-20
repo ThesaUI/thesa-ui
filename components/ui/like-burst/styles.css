@@ -1,0 +1,243 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-like-burst {
+    --lb-bg: var(--card, hsl(220 7% 10.5%));
+    --lb-fg: var(--foreground, hsl(220 10% 94%));
+    --lb-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --lb-hover-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 7%, var(--card, hsl(220 7% 10.5%)));
+    --lb-accent: hsl(348 82% 66%);
+    --lb-accent-alt: hsl(38 88% 64%);
+    --lb-liked-bg: color-mix(in srgb, hsl(348 82% 66%) 14%, var(--card, hsl(220 7% 10.5%)));
+    --lb-liked-border: color-mix(in srgb, hsl(348 82% 66%) 42%, transparent);
+    --lb-bloom: color-mix(in srgb, var(--lb-accent) 20%, transparent);
+    --lb-radius: var(--thesa-btn-radius, 9999px);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--lb-border);
+    border-radius: var(--lb-radius);
+    background: var(--lb-bg);
+    color: var(--lb-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-like-burst[data-icon="star"] {
+    --lb-accent: var(--gold, hsl(38 78% 60%));
+    --lb-accent-alt: hsl(18 86% 64%);
+    --lb-liked-bg: color-mix(in srgb, var(--gold, hsl(38 78% 60%)) 15%, var(--card, hsl(220 7% 10.5%)));
+    --lb-liked-border: color-mix(in srgb, var(--gold, hsl(38 78% 60%)) 42%, transparent);
+    --lb-bloom: color-mix(in srgb, var(--gold, hsl(38 78% 60%)) 22%, transparent);
+  }
+
+  .thesa-like-burst:hover:not(:disabled) {
+    background: var(--lb-hover-bg);
+  }
+
+  .thesa-like-burst:hover:not(:disabled) .thesa-like-burst__bloom {
+    opacity: 1;
+  }
+
+  .thesa-like-burst[data-liked="true"] {
+    background: var(--lb-liked-bg);
+    border-color: var(--lb-liked-border);
+    box-shadow:
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45)),
+      0 0 14px color-mix(in srgb, var(--lb-accent) 22%, transparent);
+  }
+
+  .thesa-like-burst[data-liked="true"] .thesa-like-burst__icon-wrap {
+    color: var(--lb-accent);
+  }
+
+  .thesa-like-burst:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-like-burst:disabled {
+    cursor: not-allowed;
+    opacity: 0.46;
+  }
+
+  .thesa-like-burst__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-like-burst__bloom {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at 24% 50%, var(--lb-bloom) 0%, transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-like-burst__content {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .thesa-like-burst__icon-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .thesa-like-burst__icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted-foreground, hsl(220 7% 61%));
+    transition: color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-like-burst:hover:not(:disabled) .thesa-like-burst__icon-wrap {
+    color: var(--lb-accent);
+  }
+
+  .thesa-like-burst__svg {
+    display: block;
+  }
+
+  .thesa-like-burst__ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    border: 1.5px solid var(--lb-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-like-burst__particles {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .thesa-like-burst__particle {
+    position: absolute;
+    color: var(--lb-accent);
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0px) scale(0.35);
+  }
+
+  .thesa-like-burst__particle--dot {
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  .thesa-like-burst__particle--alt {
+    color: var(--lb-accent-alt);
+  }
+
+  .thesa-like-burst__label {
+    letter-spacing: -0.01em;
+  }
+
+  /* Vertical odometer counter roll */
+  .thesa-like-burst__odometer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    overflow: hidden;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+  }
+
+  .thesa-like-burst__odometer-sizer {
+    visibility: hidden;
+    padding: 0 1px;
+  }
+
+  .thesa-like-burst__odometer-slot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thesa-like-burst__odometer-slot--out {
+    opacity: 0;
+  }
+
+  /* Dedicated Light Theme — Porcelain Capsule & Vivid Jewel Sparks on White */
+  :is(.light, :where(:root:not(.dark))) .thesa-like-burst {
+    --lb-bg: hsl(0 0% 100%);
+    --lb-border: hsl(220 16% 85%);
+    --lb-hover-bg: hsl(220 22% 98.5%);
+    --lb-accent: hsl(346 80% 48%);
+    --lb-accent-alt: hsl(34 88% 44%);
+    --lb-liked-bg: color-mix(in srgb, hsl(346 80% 48%) 8%, hsl(0 0% 100%));
+    --lb-liked-border: color-mix(in srgb, hsl(346 80% 48%) 28%, transparent);
+    --lb-bloom: color-mix(in srgb, hsl(346 80% 48%) 14%, transparent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-like-burst[data-icon="star"] {
+    --lb-accent: hsl(36 88% 42%);
+    --lb-accent-alt: hsl(14 84% 48%);
+    --lb-liked-bg: color-mix(in srgb, hsl(36 88% 42%) 10%, hsl(0 0% 100%));
+    --lb-liked-border: color-mix(in srgb, hsl(36 88% 42%) 30%, transparent);
+    --lb-bloom: color-mix(in srgb, hsl(36 88% 42%) 14%, transparent);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-like-burst[data-liked="true"] {
+    box-shadow:
+      var(--shadow-sm),
+      0 0 0 3px color-mix(in srgb, var(--lb-accent) 12%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-like-burst,
+    .thesa-like-burst__bloom,
+    .thesa-like-burst__icon-wrap {
+      transition: none;
+    }
+  }
+}

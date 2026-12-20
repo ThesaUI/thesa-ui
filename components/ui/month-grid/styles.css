@@ -1,0 +1,244 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-month-grid {
+    --mg-card: var(--card, hsl(220 7% 10.5%));
+    --mg-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --mg-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --mg-border-strong: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --mg-fg: var(--foreground, hsl(220 10% 94%));
+    --mg-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --mg-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 9%, transparent);
+    --mg-range-bg: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 10%, transparent);
+    --mg-active-bg: var(--foreground, hsl(220 10% 94%));
+    --mg-active-fg: var(--background, hsl(220 8% 6.5%));
+    --mg-radius: var(--radius-card, 20px);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    padding: 16px;
+    border-radius: var(--mg-radius);
+    background: var(--mg-card);
+    border: 1px solid var(--mg-border);
+    box-shadow: var(--shadow-md, 0 10px 28px -6px hsl(220 24% 2% / 0.62));
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--mg-fg);
+    user-select: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-month-grid {
+    --mg-card: hsl(0 0% 100%);
+    --mg-well: hsl(220 18% 94.5%);
+    --mg-border: hsl(220 16% 87%);
+    --mg-border-strong: hsl(220 16% 79%);
+    --mg-hover: hsl(220 22% 94.5%);
+    --mg-range-bg: hsl(220 26% 93%);
+    --mg-active-bg: hsl(222 18% 12%);
+    --mg-active-fg: hsl(0 0% 100%);
+    box-shadow:
+      0 8px 24px -6px hsl(220 24% 18% / 0.08),
+      0 1px 3px hsl(220 22% 18% / 0.04);
+  }
+
+  .thesa-month-grid[data-disabled="true"] {
+    opacity: 0.56;
+  }
+
+  .thesa-month-grid__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-month-grid__header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .thesa-month-grid__title-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .thesa-month-grid__month {
+    font-size: var(--text-body, 0.9375rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.015em;
+    color: var(--mg-fg);
+  }
+
+  .thesa-month-grid__year {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--mg-muted);
+  }
+
+  .thesa-month-grid__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .thesa-month-grid__today-pill {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 9999px;
+    border: 1px solid var(--mg-border);
+    background: var(--mg-well);
+    color: var(--mg-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-month-grid__today-pill:hover:not(:disabled) {
+    color: var(--mg-fg);
+    border-color: var(--mg-border-strong);
+  }
+
+  .thesa-month-grid__today-pill:focus-visible,
+  .thesa-month-grid__nav-btn:focus-visible,
+  .thesa-month-grid__day:focus-visible {
+    outline: 2px solid var(--mg-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-month-grid__nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-3, 8px);
+    border: 1px solid var(--mg-border);
+    background: var(--mg-well);
+    color: var(--mg-muted);
+    cursor: pointer;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-month-grid__nav-btn:hover:not(:disabled) {
+    color: var(--mg-fg);
+    border-color: var(--mg-border-strong);
+  }
+
+  .thesa-month-grid__weekdays {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+
+  .thesa-month-grid__weekday {
+    text-align: center;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    color: var(--mg-muted);
+    padding: 2px 0;
+  }
+
+  .thesa-month-grid__days {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+
+  .thesa-month-grid__active-tile {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: var(--radius-3, 8px);
+    background: var(--mg-active-bg);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    pointer-events: none;
+    opacity: 0;
+    z-index: 1;
+  }
+
+  .thesa-month-grid__day {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    color: var(--mg-fg);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-month-grid__day:hover:not(:disabled):not([data-selected="true"]) {
+    background: var(--mg-hover);
+  }
+
+  .thesa-month-grid__day[data-outside="true"] {
+    color: color-mix(in srgb, var(--mg-muted) 52%, transparent);
+  }
+
+  .thesa-month-grid__day[data-today="true"]:not([data-selected="true"]) {
+    box-shadow: inset 0 0 0 1px var(--mg-border-strong);
+  }
+
+  .thesa-month-grid__day[data-in-range="true"] {
+    background: var(--mg-range-bg);
+    border-radius: var(--radius-2, 6px);
+  }
+
+  .thesa-month-grid__day[data-selected="true"]:not([data-glider="true"]) {
+    background: var(--mg-active-bg);
+    color: var(--mg-active-fg);
+  }
+
+  .thesa-month-grid__day[data-glider="true"] {
+    color: var(--mg-active-fg);
+  }
+
+  .thesa-month-grid__day-num {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-month-grid__today-pill,
+    .thesa-month-grid__nav-btn,
+    .thesa-month-grid__day {
+      transition: none;
+    }
+  }
+}

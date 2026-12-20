@@ -1,0 +1,257 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-fab-cluster {
+    --fab-main-bg: var(--foreground, hsl(220 10% 94%));
+    --fab-main-fg: var(--background, hsl(220 8% 6.5%));
+    --fab-main-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 90%, var(--background, hsl(220 8% 6.5%)));
+    --fab-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 26%, transparent);
+    --fab-pill-bg: var(--card, hsl(220 7% 10.5%));
+    --fab-pill-fg: var(--foreground, hsl(220 10% 94%));
+    --fab-pill-border: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --fab-pill-hover: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, var(--card, hsl(220 7% 10.5%)));
+    --fab-icon-well: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 9%, transparent);
+    --fab-sheen: hsl(0 0% 100% / 0.24);
+    --fab-size: 44px;
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    color: var(--fab-pill-fg);
+  }
+
+  .thesa-fab-cluster__trigger {
+    position: relative;
+    z-index: 2;
+    display: inline-grid;
+    place-items: center;
+    width: var(--fab-size);
+    height: var(--fab-size);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-sizing: border-box;
+    background: var(--fab-main-bg);
+    color: var(--fab-main-fg);
+    box-shadow:
+      var(
+        --shadow-md,
+        0 10px 28px -6px hsl(220 24% 2% / 0.62),
+        0 2px 6px hsl(220 20% 2% / 0.4),
+        inset 0 1px 0 hsl(220 16% 100% / 0.18)
+      ),
+      0 0 0 1px color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 18%, transparent);
+    cursor: pointer;
+    user-select: none;
+    overflow: visible;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fab-cluster__trigger:focus {
+    outline: none;
+  }
+
+  .thesa-fab-cluster__trigger:hover {
+    background: var(--fab-main-hover);
+    box-shadow:
+      var(
+        --shadow-lg,
+        0 20px 44px -10px hsl(220 26% 1% / 0.72),
+        0 4px 12px hsl(220 20% 2% / 0.45)
+      ),
+      0 0 18px var(--fab-glow);
+  }
+
+  .thesa-fab-cluster__trigger:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 3px;
+  }
+
+  .thesa-fab-cluster__effect {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-fab-cluster__glow {
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+    background: radial-gradient(circle, var(--fab-glow) 0%, transparent 70%);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: -1;
+    transition: opacity var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fab-cluster[data-open="true"] .thesa-fab-cluster__glow {
+    opacity: 0.9;
+  }
+
+  .thesa-fab-cluster__plus {
+    position: relative;
+    z-index: 1;
+    display: block;
+  }
+
+  /* Directional fanned action container */
+  .thesa-fab-cluster__list {
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+  }
+
+  .thesa-fab-cluster__list--up {
+    bottom: calc(100% + 10px);
+    right: 0;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+
+  .thesa-fab-cluster__list--left {
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+
+  .thesa-fab-cluster__action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 13px 0 6px;
+    box-sizing: border-box;
+    border: 1px solid var(--fab-pill-border);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--fab-pill-bg);
+    color: var(--fab-pill-fg);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+    font-family: inherit;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    opacity: 0;
+    transform-origin: center center;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-fab-cluster__action:hover {
+    background: var(--fab-pill-hover);
+  }
+
+  .thesa-fab-cluster__action:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-fab-cluster__sheen-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-fab-cluster__sheen {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 44%;
+    background: linear-gradient(
+      110deg,
+      transparent 0%,
+      var(--fab-sheen) 50%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translate3d(-135%, 0, 0);
+  }
+
+  .thesa-fab-cluster__action-icon {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: 50%;
+    background: var(--fab-icon-well);
+  }
+
+  .thesa-fab-cluster__action-icon svg {
+    display: block;
+  }
+
+  .thesa-fab-cluster__action-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Dedicated Light Theme — Porcelain Floating Pills & Crisp Slate Medallion */
+  :is(.light, :where(:root:not(.dark))) .thesa-fab-cluster {
+    --fab-main-bg: var(--foreground, hsl(222 18% 12%));
+    --fab-main-fg: hsl(0 0% 100%);
+    --fab-main-hover: hsl(222 18% 20%);
+    --fab-glow: hsl(220 26% 48% / 0.14);
+    --fab-pill-bg: hsl(0 0% 100%);
+    --fab-pill-fg: var(--foreground, hsl(222 18% 12%));
+    --fab-pill-border: hsl(220 16% 86%);
+    --fab-pill-hover: hsl(220 22% 98.5%);
+    --fab-icon-well: hsl(220 18% 94.5%);
+    --fab-sheen: hsl(220 26% 48% / 0.14);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fab-cluster__trigger {
+    box-shadow:
+      var(--shadow-md),
+      0 0 0 1px hsl(220 18% 18% / 0.1);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fab-cluster__trigger:hover {
+    box-shadow:
+      var(--shadow-lg),
+      0 6px 16px -4px hsl(220 24% 18% / 0.22);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-fab-cluster__action {
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-fab-cluster__trigger,
+    .thesa-fab-cluster__glow,
+    .thesa-fab-cluster__action {
+      transition: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-fab-cluster__trigger,
+  [data-reduced-motion="true"] .thesa-fab-cluster__glow,
+  [data-reduced-motion="true"] .thesa-fab-cluster__action {
+    transition: none;
+  }
+}

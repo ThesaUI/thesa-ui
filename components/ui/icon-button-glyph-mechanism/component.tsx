@@ -13,10 +13,10 @@ export interface GlyphMechanismProps {
 type Status = "pending" | "ready" | "lost" | "fallback";
 
 /**
- * Glyph Mechanism: an extruded gear and a layered bracket ring around the outside of an icon button.
- * The gear ratchets on hover and toggle, sinks on press and throws a few sparks on activation. It reads
- * the host through the DOM only: the closest ancestor with `data-state`, its `data-pressed`, `disabled`
- * and its pointer and focus events. Without WebGL, and under reduced motion, a static CSS ring shows.
+ * Glyph Mechanism: a precision machined 3D vernier and escapement dial around an icon button.
+ * Delicate micro-ticks and counter-rotating balance arcs ratchet smoothly on hover, click and
+ * toggle with metallic specular glints and an expanding click pulse. Reads the host through the
+ * DOM only. Without WebGL, and under reduced motion, a clean static specular tint shows instead.
  */
 export function GlyphMechanism({ className }: GlyphMechanismProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
@@ -25,11 +25,21 @@ export function GlyphMechanism({ className }: GlyphMechanismProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -73,6 +83,10 @@ export function GlyphMechanism({ className }: GlyphMechanismProps) {
           });
         };
         const paint = (): void => view.color(readTokenColor(root, "--foreground"));
+        const shape = (): void => {
+          const bleed = Math.max(0, (root.offsetWidth - host.offsetWidth) / 2);
+          view.shape(bleed);
+        };
         const onEnter = (event: PointerEvent): void => {
           hovered = event.pointerType !== "touch";
           apply();
@@ -103,6 +117,8 @@ export function GlyphMechanism({ className }: GlyphMechanismProps) {
         themes.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme"] });
         const scheme = window.matchMedia("(prefers-color-scheme: dark)");
         scheme.addEventListener("change", paint);
+        const resize = new ResizeObserver(shape);
+        resize.observe(host);
 
         cleanup = () => {
           host.removeEventListener("pointerenter", onEnter);
@@ -113,10 +129,12 @@ export function GlyphMechanism({ className }: GlyphMechanismProps) {
           themes.disconnect();
           hostStyle.disconnect();
           scheme.removeEventListener("change", paint);
+          resize.disconnect();
           view.dispose();
         };
 
         paint();
+        shape();
         apply();
       })
       .catch((error: unknown) => {

@@ -54,7 +54,10 @@ const OPPOSITE: Record<PopoverSide, PopoverSide> = { top: "bottom", bottom: "top
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    document.documentElement.dataset.reducedMotion === "true");
 
 /** Durations and easing come from the THESA motion tokens on the element. */
 function motionTokens(el: Element) {
@@ -119,11 +122,11 @@ function place(anchor: HTMLElement, panel: HTMLElement, preferred: PopoverSide, 
   panel.dataset.side = side;
 }
 
-/** The folded pose: tipped toward the anchor on the facing edge. */
+/** The folded pose: tipped subtly toward the anchor on the facing edge. */
 function folded(side: string): { rotateX: number; rotateY: number } {
   return {
-    rotateX: side === "bottom" ? -24 : side === "top" ? 24 : 0,
-    rotateY: side === "right" ? 24 : side === "left" ? -24 : 0,
+    rotateX: side === "bottom" ? -10 : side === "top" ? 10 : 0,
+    rotateY: side === "right" ? 10 : side === "left" ? -10 : 0,
   };
 }
 
@@ -199,9 +202,9 @@ export function Popover({
           perspective: [700, 700],
           rotateX: [from.rotateX, 0],
           rotateY: [from.rotateY, 0],
-          scale: [0.55, 1],
+          scale: [0.92, 1],
           opacity: [0, 1],
-          duration: t.panel * 1.6,
+          duration: t.panel * 1.35,
           ease: t.easeOut,
         }),
         ...blocks(body).map((part, index) =>
@@ -209,7 +212,7 @@ export function Popover({
             opacity: [0, 1],
             translateY: [6, 0],
             duration: t.panel,
-            delay: t.quick + index * (t.quick / 2),
+            delay: t.quick * 0.6 + index * (t.quick / 2),
             ease: t.easeOut,
           }),
         ),
@@ -227,9 +230,9 @@ export function Popover({
         perspective: [700, 700],
         rotateX: to.rotateX,
         rotateY: to.rotateY,
-        scale: 0.55,
+        scale: 0.94,
         opacity: 0,
-        duration: t.panel,
+        duration: t.panel * 0.85,
         ease: t.easeOut,
         onComplete: () => panel.hidePopover(),
       }),

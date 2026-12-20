@@ -8,13 +8,15 @@
     --tooltip-gap: 24px;
   }
 
-  /* Signal Lens. All colors derive from the tooltip's own background, so the effect needs no palette. */
+  /* Signal Lens. 3D optical signal focus pulse + anisotropic prism rim with 10px bleed. */
 
   .thesa-signal-lens {
-    --signal-lens-bleed: 32px;
+    --signal-lens-bleed: 10px;
     position: absolute;
     inset: calc(var(--signal-lens-bleed) * -1);
     display: block;
+    border-radius: inherit;
+    overflow: visible;
     pointer-events: none;
   }
 
@@ -32,52 +34,32 @@
     opacity: 1;
   }
 
-  /* Static layer for no WebGL, a lost context and reduced motion: rim, lens and its centre. */
+  /* Clean interior radial specular tint for no WebGL, a lost context and reduced motion. */
   .thesa-signal-lens__fallback {
     --signal-lens-ink: var(--signal-lens-shell, var(--foreground));
     position: absolute;
     inset: var(--signal-lens-bleed);
-    border-radius: var(--radius-3);
-  }
-
-  .thesa-signal-lens__fallback::before {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border: 1px solid color-mix(in srgb, var(--signal-lens-ink) 40%, transparent);
-    border-radius: var(--radius-5);
-  }
-
-  .thesa-signal-lens__fallback::after {
-    content: "";
-    position: absolute;
-    top: calc(100% + var(--tooltip-gap, 24px) - 19px);
-    left: calc(var(--tooltip-arrow, 50%) - 8px);
-    box-sizing: border-box;
-    width: 16px;
-    height: 16px;
-    border: 2px solid var(--signal-lens-ink);
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--signal-lens-ink) 2px, transparent 3px);
-  }
-
-  .thesa-signal-lens[data-side="bottom"] .thesa-signal-lens__fallback::after {
-    top: auto;
-    bottom: calc(100% + var(--tooltip-gap, 24px) - 19px);
-  }
-
-  .thesa-signal-lens[data-side="left"] .thesa-signal-lens__fallback::after {
-    top: calc(var(--tooltip-arrow, 50%) - 8px);
-    left: calc(100% + var(--tooltip-gap, 24px) - 19px);
-  }
-
-  .thesa-signal-lens[data-side="right"] .thesa-signal-lens__fallback::after {
-    top: calc(var(--tooltip-arrow, 50%) - 8px);
-    right: calc(100% + var(--tooltip-gap, 24px) - 19px);
-    left: auto;
+    border-radius: inherit;
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--signal-lens-ink) 11%, transparent),
+      transparent 74%
+    );
   }
 
   .thesa-signal-lens[data-status="ready"] .thesa-signal-lens__fallback {
     visibility: hidden;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-signal-lens[data-status="ready"] .thesa-signal-lens__canvas {
+    opacity: 0.84;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-signal-lens__fallback {
+    background: radial-gradient(
+      85% 95% at 50% 0%,
+      color-mix(in srgb, var(--signal-lens-ink) 7%, transparent),
+      transparent 74%
+    );
   }
 }

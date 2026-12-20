@@ -1,0 +1,357 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-data-list {
+    --data-list-bg: var(--card, hsl(220 7% 10.5%));
+    --data-list-fg: var(--foreground, hsl(220 10% 94%));
+    --data-list-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --data-list-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --data-list-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --data-list-hover-pill: var(--surface-ghost, hsl(220 14% 96% / 0.055));
+    --data-list-selected-bg: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+    --data-list-selected-ring: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --data-list-radius: var(--radius-card, 20px);
+    --data-list-cols: 1fr;
+
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--data-list-border);
+    border-radius: var(--data-list-radius);
+    background: var(--data-list-bg);
+    color: var(--data-list-fg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    padding: 10px;
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    isolation: isolate;
+  }
+
+  .thesa-data-list__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-data-list__table {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .thesa-data-list__head {
+    border-radius: var(--radius-4, 10px);
+    background: var(--data-list-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    padding: 4px 6px;
+  }
+
+  .thesa-data-list__header-row {
+    display: grid;
+    grid-template-columns: var(--data-list-cols);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .thesa-data-list__header-cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 4px 6px;
+  }
+
+  .thesa-data-list__header-cell[data-align="right"] {
+    justify-content: flex-end;
+  }
+
+  .thesa-data-list__header-cell--check {
+    justify-content: center;
+    padding: 4px 0;
+  }
+
+  .thesa-data-list__header-label {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--data-list-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-data-list__sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 3px 8px;
+    margin: -3px -8px;
+    border: 0;
+    border-radius: var(--radius-2, 6px);
+    background: transparent;
+    color: var(--data-list-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-ui-weight, 500);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-data-list__sort-btn:hover,
+  .thesa-data-list__sort-btn[data-active="true"] {
+    color: var(--data-list-fg);
+    background: var(--data-list-hover-pill);
+  }
+
+  .thesa-data-list__sort-btn:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 1px;
+  }
+
+  .thesa-data-list__sort-label {
+    white-space: nowrap;
+  }
+
+  .thesa-data-list__chevron {
+    display: block;
+    flex-shrink: 0;
+    opacity: 0.55;
+    transition: opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-data-list__sort-btn[data-active="true"] .thesa-data-list__chevron,
+  .thesa-data-list__sort-btn:hover .thesa-data-list__chevron {
+    opacity: 1;
+  }
+
+  .thesa-data-list__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Smooth gliding tonal row highlight pill behind row capsules */
+  .thesa-data-list__highlight {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--data-list-hover-pill);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Rounded capsule rows with ZERO horizontal divider borders */
+  .thesa-data-list__row {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--data-list-cols);
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px;
+    border-radius: var(--radius-3, 8px);
+    background: transparent;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-data-list[data-selectable="true"] .thesa-data-list__row {
+    cursor: pointer;
+  }
+
+  .thesa-data-list__row[data-selected="true"] {
+    background: var(--data-list-selected-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--data-list-selected-ring),
+      var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-data-list__cell {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 2px 6px;
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--data-list-muted);
+  }
+
+  .thesa-data-list__cell[data-align="right"] {
+    justify-content: flex-end;
+    text-align: right;
+  }
+
+  .thesa-data-list__cell--primary {
+    color: var(--data-list-fg);
+    font-weight: var(--thesa-ui-weight, 500);
+  }
+
+  .thesa-data-list__cell--numeric {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--data-list-fg);
+  }
+
+  .thesa-data-list__cell--check {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .thesa-data-list__cell-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sculpted native checkbox wrapper */
+  .thesa-data-list__check-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+  }
+
+  .thesa-data-list__check-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .thesa-data-list__check-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-2, 6px);
+    background: var(--data-list-well);
+    box-shadow:
+      inset 0 0 0 1px var(--shell-border-strong, hsl(220 14% 96% / 0.17)),
+      var(--shadow-inset, inset 0 1px 2px hsl(220 24% 1% / 0.55));
+    color: var(--background, hsl(220 8% 6.5%));
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-data-list__check-box[data-checked="true"],
+  .thesa-data-list__check-box[data-indeterminate="true"] {
+    background: var(--foreground, hsl(220 10% 94%));
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+  }
+
+  .thesa-data-list__check-input:focus-visible + .thesa-data-list__check-box {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-data-list__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
+    border-radius: var(--radius-3, 8px);
+    background: var(--data-list-well);
+  }
+
+  .thesa-data-list__empty-cell {
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--data-list-muted);
+  }
+
+  /* Porcelain Daylight Light Mode Tuning */
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list {
+    --data-list-bg: hsl(0 0% 100%);
+    --data-list-border: hsl(220 18% 18% / 0.06);
+    --data-list-well: hsl(220 18% 95%);
+    --data-list-hover-pill: hsl(220 22% 94.5%);
+    --data-list-selected-bg: hsl(0 0% 100%);
+    --data-list-selected-ring: hsl(220 26% 48% / 0.18);
+    background: var(--data-list-bg);
+    border-color: var(--data-list-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__head {
+    background: var(--data-list-well);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.08);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__sort-btn:hover,
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__sort-btn[data-active="true"] {
+    background: hsl(0 0% 100%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__row[data-selected="true"] {
+    background: hsl(0 0% 100%);
+    box-shadow:
+      inset 0 0 0 1px var(--data-list-selected-ring),
+      var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__check-box {
+    background: hsl(220 18% 95%);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.22);
+    color: hsl(0 0% 100%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__check-box[data-checked="true"],
+  :is(.light, :where(:root:not(.dark))) .thesa-data-list__check-box[data-indeterminate="true"] {
+    background: hsl(222 20% 16%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-data-list__sort-btn,
+    .thesa-data-list__chevron,
+    .thesa-data-list__highlight,
+    .thesa-data-list__row,
+    .thesa-data-list__check-box {
+      transition: none;
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-data-list__sort-btn,
+  [data-reduced-motion="true"] .thesa-data-list__chevron,
+  [data-reduced-motion="true"] .thesa-data-list__highlight,
+  [data-reduced-motion="true"] .thesa-data-list__row,
+  [data-reduced-motion="true"] .thesa-data-list__check-box {
+    transition: none;
+    will-change: auto;
+  }
+}

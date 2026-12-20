@@ -1,0 +1,494 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-step-wizard {
+    --wizard-card-bg: var(--card, hsl(220 7% 10.5%));
+    --wizard-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --wizard-fg: var(--foreground, hsl(220 10% 94%));
+    --wizard-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --wizard-tray-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4.5%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --wizard-connector-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 8%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --wizard-connector-fill: linear-gradient(
+      90deg,
+      hsl(152 62% 48%) 0%,
+      hsl(172 68% 54%) 55%,
+      hsl(152 72% 62%) 100%
+    );
+    --wizard-stage-bg: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 3.2%,
+      transparent
+    );
+    --wizard-success: var(--success, hsl(152 56% 46%));
+    --wizard-gold: var(--gold, hsl(38 72% 60%));
+    --wizard-primary-bg: var(--foreground, hsl(220 10% 94%));
+    --wizard-primary-fg: var(--background, hsl(220 8% 6.5%));
+    --wizard-radius: var(--radius-card, 20px);
+
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--wizard-fg);
+    isolation: isolate;
+  }
+
+  .thesa-step-wizard__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-step-wizard__card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: var(--wizard-card-bg);
+    border: 1px solid var(--wizard-border);
+    border-radius: var(--wizard-radius);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4),
+      inset 0 1px 0 hsl(220 16% 100% / 0.08)
+    );
+  }
+
+  /* Recessed stepper header with capsule connectors */
+  .thesa-step-wizard__stepper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--wizard-tray-bg);
+    border: 1px solid var(--wizard-border);
+    border-radius: var(--radius-5, 12px);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+  }
+
+  .thesa-step-wizard__tab {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 2px 8px 2px 4px;
+    border: 0;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: transparent;
+    color: var(--wizard-muted);
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-step-wizard__tab:hover:not([data-active="true"]) {
+    color: var(--wizard-fg);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+  }
+
+  .thesa-step-wizard__tab[data-active="true"] {
+    color: var(--wizard-fg);
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-step-wizard__tab:focus-visible {
+    outline: 2px solid var(--wizard-fg);
+    outline-offset: 2px;
+  }
+
+  .thesa-step-wizard__medallion-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .thesa-step-wizard__medallion-sparks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .thesa-step-wizard__medallion {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 10%, transparent);
+    color: var(--wizard-muted);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    font-weight: var(--thesa-heading-weight, 600);
+    flex-shrink: 0;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-step-wizard__medallion[data-active="true"]:not([data-done="true"]) {
+    background: var(--wizard-fg);
+    color: var(--wizard-primary-fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wizard-fg) 16%, transparent);
+  }
+
+  .thesa-step-wizard__medallion[data-done="true"] {
+    background: color-mix(in srgb, var(--wizard-success) 22%, transparent);
+    color: var(--success-text, hsl(152 68% 70%));
+    box-shadow: 0 0 10px color-mix(in srgb, var(--wizard-success) 28%, transparent);
+  }
+
+  .thesa-step-wizard__tab-title {
+    white-space: nowrap;
+  }
+
+  /* Recessed capsule connector with flowing luminous shimmer sheen */
+  .thesa-step-wizard__connector {
+    position: relative;
+    flex: 1 1 20px;
+    min-width: 16px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--wizard-connector-bg);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-step-wizard__connector-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--wizard-connector-fill);
+    transform: translate3d(-100%, 0, 0);
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  .thesa-step-wizard__connector-sheen {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 55%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.72) 50%,
+      transparent 100%
+    );
+    will-change: transform, opacity;
+  }
+
+  .thesa-step-wizard__stage-shell {
+    overflow: hidden;
+    border-radius: var(--radius-card-well, 14px);
+    background: var(--wizard-stage-bg);
+    padding: 16px;
+  }
+
+  .thesa-step-wizard__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .thesa-step-wizard__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .thesa-step-wizard__step-meta {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--wizard-muted);
+  }
+
+  .thesa-step-wizard__title {
+    margin: 0;
+    font-size: var(--text-h3, 1.0625rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.3;
+    color: var(--wizard-fg);
+  }
+
+  .thesa-step-wizard__subtitle {
+    margin: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--wizard-muted);
+    line-height: 1.45;
+  }
+
+  .thesa-step-wizard__content {
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--wizard-fg);
+  }
+
+  .thesa-step-wizard__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .thesa-step-wizard__primary-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thesa-step-wizard__sparks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* 4-point jewel starlight particles (shared for medallion bursts & completion celebration) */
+  .thesa-step-wizard__star {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .thesa-step-wizard__star[data-tone="0"] {
+    color: hsl(40 94% 64%);
+    filter: drop-shadow(0 0 5px hsl(40 94% 64% / 0.65));
+  }
+
+  .thesa-step-wizard__star[data-tone="1"] {
+    color: hsl(156 76% 56%);
+    filter: drop-shadow(0 0 5px hsl(156 76% 56% / 0.65));
+  }
+
+  .thesa-step-wizard__star[data-tone="2"] {
+    color: hsl(212 94% 68%);
+    filter: drop-shadow(0 0 5px hsl(212 94% 68% / 0.65));
+  }
+
+  .thesa-step-wizard__star[data-tone="3"] {
+    color: hsl(278 88% 72%);
+    filter: drop-shadow(0 0 5px hsl(278 88% 72% / 0.6));
+  }
+
+  .thesa-step-wizard__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-step-wizard__btn--ghost {
+    border: 1px solid var(--wizard-border);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    color: var(--wizard-fg);
+  }
+
+  .thesa-step-wizard__btn--ghost:hover:not(:disabled) {
+    background: var(--surface-ghost-hover, hsl(220 14% 96% / 0.095));
+  }
+
+  .thesa-step-wizard__btn--primary {
+    border: 0;
+    background: var(--wizard-primary-bg);
+    color: var(--wizard-primary-fg);
+    box-shadow:
+      0 3px 10px -2px hsl(220 26% 2% / 0.48),
+      inset 0 1px 0 hsl(0 0% 100% / 0.25);
+  }
+
+  .thesa-step-wizard__btn--primary:hover {
+    box-shadow:
+      0 6px 16px -4px hsl(220 26% 2% / 0.62),
+      inset 0 1px 0 hsl(0 0% 100% / 0.34);
+  }
+
+  .thesa-step-wizard__btn-sheen-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .thesa-step-wizard__btn-sheen {
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 48%;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      hsl(0 0% 100% / 0.48) 50%,
+      transparent 100%
+    );
+  }
+
+  .thesa-step-wizard__btn-label,
+  .thesa-step-wizard__btn-arrow {
+    position: relative;
+    z-index: 1;
+  }
+
+  .thesa-step-wizard__btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .thesa-step-wizard__btn:focus-visible {
+    outline: 2px solid var(--wizard-fg);
+    outline-offset: 2px;
+  }
+
+  /* Porcelain daylight light theme */
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard {
+    --wizard-card-bg: hsl(0 0% 100%);
+    --wizard-border: hsl(220 16% 87%);
+    --wizard-fg: hsl(222 18% 12%);
+    --wizard-muted: hsl(220 10% 44%);
+    --wizard-tray-bg: hsl(220 18% 95%);
+    --wizard-connector-bg: hsl(220 18% 88%);
+    --wizard-connector-fill: linear-gradient(
+      90deg,
+      hsl(152 62% 38%) 0%,
+      hsl(168 68% 42%) 55%,
+      hsl(152 66% 46%) 100%
+    );
+    --wizard-stage-bg: hsl(220 18% 96.5%);
+    --wizard-success: hsl(152 60% 36%);
+    --wizard-gold: hsl(36 88% 46%);
+    --wizard-primary-bg: hsl(222 18% 12%);
+    --wizard-primary-fg: hsl(0 0% 100%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__card {
+    box-shadow: var(
+      --shadow-md,
+      0 6px 18px -4px hsl(220 24% 18% / 0.075),
+      0 1px 3px hsl(220 22% 18% / 0.04),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__stepper {
+    box-shadow: inset 0 1px 2px hsl(220 22% 18% / 0.055);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__medallion {
+    background: hsl(220 18% 18% / 0.08);
+    color: hsl(220 10% 40%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__medallion[data-done="true"] {
+    background: hsl(152 62% 90%);
+    color: hsl(152 64% 28%);
+    box-shadow: 0 0 0 1px hsl(152 46% 42% / 0.22);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__star[data-tone="0"] {
+    color: hsl(34 92% 46%);
+    filter: drop-shadow(0 0 4px hsl(34 92% 46% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__star[data-tone="1"] {
+    color: hsl(154 70% 36%);
+    filter: drop-shadow(0 0 4px hsl(154 70% 36% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__star[data-tone="2"] {
+    color: hsl(216 86% 50%);
+    filter: drop-shadow(0 0 4px hsl(216 86% 50% / 0.45));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-step-wizard__star[data-tone="3"] {
+    color: hsl(274 78% 54%);
+    filter: drop-shadow(0 0 4px hsl(274 78% 54% / 0.45));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-step-wizard__tab,
+    .thesa-step-wizard__medallion,
+    .thesa-step-wizard__btn {
+      transition: none;
+    }
+
+    .thesa-step-wizard__connector-sheen,
+    .thesa-step-wizard__btn-sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-step-wizard__tab,
+  [data-reduced-motion="true"] .thesa-step-wizard__medallion,
+  [data-reduced-motion="true"] .thesa-step-wizard__btn {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-step-wizard__connector-sheen,
+  [data-reduced-motion="true"] .thesa-step-wizard__btn-sheen {
+    display: none;
+  }
+}

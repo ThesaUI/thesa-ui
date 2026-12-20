@@ -26,11 +26,21 @@ export function FluidField({ className }: FluidFieldProps) {
   const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = (): void => setReduced(query.matches);
+    const sync = (): void =>
+      setReduced(query.matches || document.documentElement.dataset.reducedMotion === "true");
     sync();
     query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => {
+      query.removeEventListener("change", sync);
+      observer.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -85,7 +95,7 @@ export function FluidField({ className }: FluidFieldProps) {
           });
         };
         const shape = (): void => {
-          const bleed = (root.offsetWidth - host.offsetWidth) / 2;
+          const bleed = parseFloat(getComputedStyle(root).getPropertyValue("--fluid-field-bleed")) || 14;
           view.shape(bleed, parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
         };
         // Only the length is read, to place the pulse near the caret.
@@ -93,14 +103,16 @@ export function FluidField({ className }: FluidFieldProps) {
           const length = (event.target as HTMLInputElement).value.length;
           view.pulse(Math.min(0.95, (16 + length * 8) / Math.max(1, host.offsetWidth)));
         };
-        // Pointer focus aims the light where the field was touched.
+        // Pointer focus and hover aim the fluid contour softly toward the cursor.
         const onPointer = (event: PointerEvent): void => {
+          if (event.type === "pointermove" && event.pointerType === "touch") return;
           const box = host.getBoundingClientRect();
           if (box.width) view.aim((event.clientX - box.left) / box.width);
         };
 
         host.addEventListener("input", onInput);
         host.addEventListener("pointerdown", onPointer);
+        host.addEventListener("pointermove", onPointer);
         const attributeObserver = new MutationObserver(apply);
         attributeObserver.observe(host, { attributes: true, attributeFilter: attributes });
         const themes = new MutationObserver(paint);
@@ -113,6 +125,7 @@ export function FluidField({ className }: FluidFieldProps) {
         cleanup = () => {
           host.removeEventListener("input", onInput);
           host.removeEventListener("pointerdown", onPointer);
+          host.removeEventListener("pointermove", onPointer);
           attributeObserver.disconnect();
           themes.disconnect();
           scheme.removeEventListener("change", paint);

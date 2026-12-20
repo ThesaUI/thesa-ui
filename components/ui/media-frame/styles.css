@@ -1,0 +1,359 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-media-frame {
+    --media-frame-bg: var(--card, hsl(220 7% 10.5%));
+    --media-frame-well: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 4%,
+      var(--background, hsl(220 8% 6.5%))
+    );
+    --media-frame-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --media-frame-border-active: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --media-frame-spotlight: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 11%,
+      transparent
+    );
+    --media-frame-border-glow: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 52%,
+      transparent
+    );
+    --media-frame-border-glow-soft: color-mix(
+      in srgb,
+      var(--foreground, hsl(220 10% 94%)) 18%,
+      transparent
+    );
+    --media-frame-radius: var(--radius-card-well, 14px);
+    --media-frame-inner-radius: var(--radius-frame, 10px);
+    --media-frame-caption-bg: hsl(220 12% 9% / 0.74);
+    --media-frame-caption-fg: var(--foreground, hsl(220 10% 94%));
+    --media-frame-caption-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --media-frame-caption-border: hsl(220 14% 96% / 0.16);
+    --media-frame-sheen: linear-gradient(
+      115deg,
+      transparent 16%,
+      hsl(220 30% 98% / 0.08) 36%,
+      hsl(220 36% 100% / 0.26) 50%,
+      hsl(220 30% 98% / 0.08) 64%,
+      transparent 84%
+    );
+    --media-frame-shimmer: linear-gradient(
+      105deg,
+      transparent 12%,
+      hsl(220 20% 96% / 0.06) 38%,
+      hsl(220 28% 98% / 0.18) 50%,
+      hsl(220 20% 96% / 0.06) 62%,
+      transparent 88%
+    );
+    --glaze-x: 50%;
+    --glaze-y: 24%;
+
+    position: relative;
+    margin: 0;
+    padding: 6px;
+    width: 100%;
+    border: 1px solid var(--media-frame-border);
+    border-radius: var(--media-frame-radius);
+    background: var(--media-frame-bg);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    isolation: isolate;
+    transition:
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform;
+  }
+
+  .thesa-media-frame[data-interactive="true"][data-loading="false"] {
+    cursor: pointer;
+  }
+
+  .thesa-media-frame[data-state="active"] {
+    border-color: var(--media-frame-border-active);
+    box-shadow: var(
+      --shadow-md,
+      0 10px 28px -6px hsl(220 24% 2% / 0.62),
+      0 2px 6px hsl(220 20% 2% / 0.4)
+    );
+  }
+
+  .thesa-media-frame:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-media-frame__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+
+  /* Cursor-tracking radial spotlight glaze across bezel & viewport */
+  .thesa-media-frame__glaze {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      280px circle at var(--glaze-x) var(--glaze-y),
+      var(--media-frame-spotlight) 0%,
+      color-mix(in srgb, var(--media-frame-spotlight) 42%, transparent) 38%,
+      transparent 74%
+    );
+    will-change: opacity;
+  }
+
+  /* Cursor-tracking luminous perimeter border shimmer via mask-composite */
+  .thesa-media-frame__border-shimmer {
+    position: absolute;
+    inset: 0;
+    padding: 1.25px;
+    pointer-events: none;
+    z-index: 4;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(
+      220px circle at var(--glaze-x) var(--glaze-y),
+      var(--media-frame-border-glow) 0%,
+      var(--media-frame-border-glow-soft) 44%,
+      transparent 74%
+    );
+    -webkit-mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(hsl(0 0% 100%) 0 0) content-box,
+      linear-gradient(hsl(0 0% 100%) 0 0);
+    mask-composite: exclude;
+    will-change: opacity;
+  }
+
+  .thesa-media-frame__viewport {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--media-frame-inner-radius);
+    background: var(--media-frame-well);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    overflow: hidden;
+  }
+
+  .thesa-media-frame[data-ratio="4:3"] .thesa-media-frame__viewport {
+    aspect-ratio: 4 / 3;
+  }
+
+  .thesa-media-frame[data-ratio="1:1"] .thesa-media-frame__viewport {
+    aspect-ratio: 1 / 1;
+  }
+
+  .thesa-media-frame__visual {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .thesa-media-frame__visual > img,
+  .thesa-media-frame__visual > video,
+  .thesa-media-frame__visual > picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thesa-media-frame__sheen {
+    position: absolute;
+    inset: -20% -35%;
+    z-index: 2;
+    pointer-events: none;
+    background: var(--media-frame-sheen);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-media-frame__caption {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    right: auto;
+    max-width: calc(100% - 24px);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--media-frame-caption-border);
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--media-frame-caption-bg);
+    color: var(--media-frame-caption-fg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-sm, 0 1px 2px hsl(220 20% 2% / 0.45));
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    opacity: 0.9;
+    transform-origin: left bottom;
+    will-change: transform, opacity;
+  }
+
+  .thesa-media-frame__caption-title {
+    font-size: var(--text-caption, 0.75rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .thesa-media-frame__caption-meta {
+    padding: 2px 7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.08));
+    color: var(--media-frame-caption-muted);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Pearlescent loading skeleton */
+  .thesa-media-frame__skeleton {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 4%, var(--background, hsl(220 8% 6.5%))),
+      color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, var(--background, hsl(220 8% 6.5%)))
+    );
+  }
+
+  .thesa-media-frame__shimmer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--media-frame-shimmer);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .thesa-media-frame__skeleton-pill {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    width: 112px;
+    height: 26px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 8%, transparent);
+  }
+
+  /* Porcelain Daylight Light Mode with Visible Slate-Pearl Glaze & Border Shimmer */
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame {
+    --media-frame-bg: hsl(0 0% 100%);
+    --media-frame-well: hsl(220 18% 94.5%);
+    --media-frame-border: hsl(220 26% 48% / 0.14);
+    --media-frame-border-active: hsl(220 26% 48% / 0.26);
+    --media-frame-spotlight: hsl(220 34% 58% / 0.13);
+    --media-frame-border-glow: hsl(222 42% 46% / 0.42);
+    --media-frame-border-glow-soft: hsl(220 34% 54% / 0.16);
+    --media-frame-caption-bg: hsl(0 0% 100% / 0.88);
+    --media-frame-caption-fg: var(--foreground, hsl(222 18% 12%));
+    --media-frame-caption-muted: var(--muted-foreground, hsl(220 10% 44%));
+    --media-frame-caption-border: hsl(220 26% 48% / 0.14);
+    --media-frame-sheen: linear-gradient(
+      115deg,
+      transparent 16%,
+      hsl(0 0% 100% / 0.26) 38%,
+      hsl(0 0% 100% / 0.72) 50%,
+      hsl(220 34% 96% / 0.26) 62%,
+      transparent 84%
+    );
+    --media-frame-shimmer: linear-gradient(
+      105deg,
+      transparent 14%,
+      hsl(0 0% 100% / 0.35) 40%,
+      hsl(0 0% 100% / 0.9) 50%,
+      hsl(220 30% 98% / 0.35) 60%,
+      transparent 86%
+    );
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame[data-state="active"] {
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame__viewport {
+    box-shadow: var(--shadow-inset);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame__caption {
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame__caption-meta {
+    background: hsl(220 18% 94.5%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame__skeleton {
+    background: linear-gradient(145deg, hsl(220 18% 93.5%), hsl(220 20% 96.5%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-media-frame__skeleton-pill {
+    background: hsl(0 0% 100% / 0.72);
+    box-shadow: inset 0 0 0 1px hsl(220 26% 48% / 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-media-frame {
+      transition: none;
+    }
+
+    .thesa-media-frame,
+    .thesa-media-frame__glaze,
+    .thesa-media-frame__border-shimmer,
+    .thesa-media-frame__visual,
+    .thesa-media-frame__sheen,
+    .thesa-media-frame__caption,
+    .thesa-media-frame__shimmer {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-media-frame {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-media-frame,
+  [data-reduced-motion="true"] .thesa-media-frame__glaze,
+  [data-reduced-motion="true"] .thesa-media-frame__border-shimmer,
+  [data-reduced-motion="true"] .thesa-media-frame__visual,
+  [data-reduced-motion="true"] .thesa-media-frame__sheen,
+  [data-reduced-motion="true"] .thesa-media-frame__caption,
+  [data-reduced-motion="true"] .thesa-media-frame__shimmer {
+    will-change: auto;
+  }
+}

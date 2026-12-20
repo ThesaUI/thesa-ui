@@ -1,0 +1,287 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-callout-box {
+    --cb-accent: hsl(214 78% 64%);
+    --cb-accent-text: hsl(214 88% 78%);
+    --cb-surface: color-mix(in srgb, var(--cb-accent) 8.5%, var(--card, hsl(220 7% 10.5%)));
+    --cb-border: color-mix(
+      in srgb,
+      var(--cb-accent) 24%,
+      var(--shell-border, hsl(220 14% 96% / 0.085))
+    );
+    --cb-border-hover: color-mix(
+      in srgb,
+      var(--cb-accent) 36%,
+      var(--shell-border, hsl(220 14% 96% / 0.085))
+    );
+    --cb-medallion-bg: color-mix(in srgb, var(--cb-accent) 16%, var(--card, hsl(220 7% 10.5%)));
+    --cb-halo: color-mix(in srgb, var(--cb-accent) 36%, transparent);
+    --cb-sheen-soft: color-mix(in srgb, var(--cb-accent) 9%, transparent);
+    --cb-sheen-peak: color-mix(in srgb, var(--cb-accent) 18%, hsl(0 0% 100% / 0.1));
+    --cb-fg: var(--foreground, hsl(220 10% 94%));
+    --cb-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cb-radius: var(--radius-card-well, 14px);
+
+    position: relative;
+    width: 100%;
+    border-radius: var(--cb-radius);
+    background: var(--cb-surface);
+    border: 1px solid var(--cb-border);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 20% 2% / 0.45),
+      inset 0 1px 0 hsl(220 16% 100% / 0.07)
+    );
+    color: var(--cb-fg);
+    font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      background-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow var(--motion-panel, 180ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-callout-box:hover {
+    border-color: var(--cb-border-hover);
+  }
+
+  .thesa-callout-box[data-tone="tip"] {
+    --cb-accent: var(--success, hsl(152 56% 46%));
+    --cb-accent-text: var(--success-text, hsl(152 68% 70%));
+  }
+
+  .thesa-callout-box[data-tone="caution"] {
+    --cb-accent: var(--gold, hsl(38 72% 60%));
+    --cb-accent-text: var(--gold, hsl(38 72% 60%));
+  }
+
+  .thesa-callout-box[data-tone="important"] {
+    --cb-accent: hsl(256 76% 68%);
+    --cb-accent-text: hsl(256 88% 82%);
+  }
+
+  .thesa-callout-box__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: inherit;
+  }
+
+  .thesa-callout-box__sheen {
+    position: absolute;
+    top: -35%;
+    bottom: -35%;
+    left: 0;
+    width: 48%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transform: translate3d(-135%, 0, 0);
+    background: linear-gradient(
+      108deg,
+      transparent 0%,
+      transparent 22%,
+      var(--cb-sheen-soft) 40%,
+      var(--cb-sheen-peak) 50%,
+      var(--cb-sheen-soft) 60%,
+      transparent 78%,
+      transparent 100%
+    );
+  }
+
+  .thesa-callout-box__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .thesa-callout-box__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 15px;
+    text-align: left;
+  }
+
+  .thesa-callout-box__header--trigger {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    border-radius: var(--cb-radius);
+    transition: background-color var(--motion-menu, 120ms) var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-callout-box__header--trigger:hover {
+    background: color-mix(in srgb, var(--cb-accent) 6%, transparent);
+  }
+
+  .thesa-callout-box__header--trigger:focus-visible {
+    outline: 2px solid var(--cb-fg);
+    outline-offset: -2px;
+  }
+
+  .thesa-callout-box__medallion-wrap {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .thesa-callout-box__halo {
+    position: absolute;
+    inset: -7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: radial-gradient(circle, var(--cb-halo) 0%, transparent 72%);
+    opacity: 0.52;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-callout-box__medallion {
+    position: relative;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--cb-medallion-bg);
+    color: var(--cb-accent-text);
+    box-shadow: var(
+      --shadow-inset,
+      inset 0 1px 2px hsl(220 24% 1% / 0.55),
+      inset 0 -1px 0 hsl(220 16% 100% / 0.05)
+    );
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .thesa-callout-box__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-heading-weight, 600);
+    letter-spacing: -0.012em;
+    line-height: 1.35;
+    color: var(--cb-fg);
+  }
+
+  .thesa-callout-box__chevron-pill {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: color-mix(in srgb, var(--cb-accent) 12%, transparent);
+    color: var(--cb-accent-text);
+    flex-shrink: 0;
+  }
+
+  .thesa-callout-box__chevron {
+    display: block;
+    transform-origin: center;
+  }
+
+  /* Smooth CSS grid-template-rows collapse without animating height */
+  .thesa-callout-box__collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 260ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .thesa-callout-box[data-open="false"] .thesa-callout-box__collapse {
+    grid-template-rows: 0fr;
+  }
+
+  .thesa-callout-box__collapse-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .thesa-callout-box__body {
+    padding: 0 16px 14px 61px;
+    font-size: var(--text-body-s, 0.8125rem);
+    line-height: 1.55;
+    color: var(--cb-muted);
+  }
+
+  .thesa-callout-box__body p {
+    margin: 0;
+  }
+
+  .thesa-callout-box__body code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    padding: 1px 5px;
+    border-radius: var(--radius-2, 6px);
+    background: color-mix(in srgb, var(--cb-accent) 12%, transparent);
+    color: var(--cb-fg);
+  }
+
+  /* Light Mode: pastel daylight-tinted white cards, crisp glyph medallions, pearlescent sheen */
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box {
+    --cb-accent: hsl(216 72% 46%);
+    --cb-accent-text: hsl(216 74% 38%);
+    --cb-surface: color-mix(in srgb, var(--cb-accent) 6%, hsl(0 0% 100%));
+    --cb-border: color-mix(in srgb, var(--cb-accent) 20%, hsl(220 18% 18% / 0.06));
+    --cb-border-hover: color-mix(in srgb, var(--cb-accent) 32%, hsl(220 18% 18% / 0.08));
+    --cb-medallion-bg: color-mix(in srgb, var(--cb-accent) 12%, hsl(0 0% 100%));
+    --cb-halo: color-mix(in srgb, var(--cb-accent) 26%, transparent);
+    --cb-sheen-soft: color-mix(in srgb, var(--cb-accent) 10%, transparent);
+    --cb-sheen-peak: hsl(0 0% 100% / 0.88);
+    box-shadow: var(
+      --shadow-sm,
+      0 1px 2px hsl(220 24% 18% / 0.045),
+      0 0 0 1px hsl(220 18% 18% / 0.055)
+    );
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box[data-tone="tip"] {
+    --cb-accent: var(--success, hsl(152 60% 36%));
+    --cb-accent-text: var(--success-text, hsl(152 64% 28%));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box[data-tone="caution"] {
+    --cb-accent: var(--gold, hsl(36 82% 40%));
+    --cb-accent-text: hsl(34 80% 32%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box[data-tone="important"] {
+    --cb-accent: hsl(256 62% 52%);
+    --cb-accent-text: hsl(256 64% 42%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box__medallion {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cb-accent) 20%, hsl(220 18% 18% / 0.05));
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-callout-box__body {
+    color: hsl(220 12% 36%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-callout-box,
+    .thesa-callout-box__header--trigger,
+    .thesa-callout-box__collapse {
+      transition: none;
+    }
+
+    .thesa-callout-box__sheen {
+      display: none;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-callout-box,
+  [data-reduced-motion="true"] .thesa-callout-box__header--trigger,
+  [data-reduced-motion="true"] .thesa-callout-box__collapse {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-callout-box__sheen {
+    display: none;
+  }
+}

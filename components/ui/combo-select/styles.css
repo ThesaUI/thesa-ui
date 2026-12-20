@@ -1,0 +1,341 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .thesa-combo-select {
+    --cs-surface: var(--card, hsl(220 7% 10.5%));
+    --cs-fg: var(--foreground, hsl(220 10% 94%));
+    --cs-muted: var(--muted-foreground, hsl(220 7% 61%));
+    --cs-border: var(--shell-border, hsl(220 14% 96% / 0.085));
+    --cs-border-strong: var(--shell-border-strong, hsl(220 14% 96% / 0.17));
+    --cs-capsule: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 10%, transparent);
+    --cs-ring: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 16%, transparent);
+    --cs-glow: color-mix(in srgb, var(--foreground, hsl(220 10% 94%)) 26%, transparent);
+    --cs-error-text: var(--destructive-text, hsl(0 84% 76%));
+    --cs-radius: var(--radius-4, 10px);
+    --cs-panel-radius: var(--radius-5, 12px);
+    --cs-option-radius: var(--radius-3, 8px);
+
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 240px;
+    font-family: var(--font-sans, sans-serif);
+    color: var(--cs-fg);
+    isolation: isolate;
+  }
+
+  .thesa-combo-select__effect {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .thesa-combo-select__label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    letter-spacing: -0.01em;
+    color: var(--cs-fg);
+    line-height: 1.3;
+    user-select: none;
+  }
+
+  .thesa-combo-select__required {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--cs-error-text);
+  }
+
+  .thesa-combo-select__trigger {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4, 12px);
+    width: 100%;
+    min-height: 42px;
+    padding: 0 13px;
+    background: var(--cs-surface);
+    color: var(--cs-fg);
+    border: 1px solid var(--cs-border);
+    border-radius: var(--cs-radius);
+    box-shadow: var(--shadow-sm, none);
+    font-size: var(--text-body-s, 0.8125rem);
+    font-weight: var(--thesa-ui-weight, 500);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      background-color var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      box-shadow var(--motion-menu, 120ms) var(--ease-out, ease-out),
+      transform var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-combo-select__trigger:hover:not(:disabled) {
+    border-color: var(--cs-border-strong);
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 12px -4px var(--cs-glow);
+    transform: translateY(-1px);
+  }
+
+  .thesa-combo-select__trigger:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .thesa-combo-select[data-open="true"] .thesa-combo-select__trigger {
+    border-color: color-mix(in srgb, var(--cs-fg) 42%, var(--cs-border-strong));
+    box-shadow:
+      var(--shadow-sm, none),
+      0 0 0 3px var(--cs-ring),
+      0 0 16px -4px var(--cs-glow);
+    transform: translateY(0);
+  }
+
+  .thesa-combo-select__trigger:focus-visible {
+    outline: 2px solid var(--foreground, hsl(220 10% 94%));
+    outline-offset: 2px;
+  }
+
+  .thesa-combo-select__value-group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2, 8px);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .thesa-combo-select__value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-combo-select__value--placeholder {
+    color: var(--cs-muted);
+    font-weight: 400;
+  }
+
+  .thesa-combo-select__trigger-meta {
+    flex-shrink: 0;
+    padding: 2px 7px;
+    border-radius: var(--thesa-btn-radius, 9999px);
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    font-family: var(--font-mono, monospace);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    color: var(--cs-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thesa-combo-select__chevron {
+    flex-shrink: 0;
+    color: var(--cs-muted);
+    will-change: transform;
+    transition: color var(--motion-menu, 120ms) var(--ease-out, ease-out);
+  }
+
+  .thesa-combo-select[data-open="true"] .thesa-combo-select__chevron {
+    color: var(--cs-fg);
+  }
+
+  .thesa-combo-select__panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--cs-surface);
+    border: 1px solid var(--cs-border-strong);
+    border-radius: var(--cs-panel-radius);
+    box-shadow:
+      var(--shadow-lg, none),
+      inset 0 1px 0 hsl(0 0% 100% / 0.12);
+    transform-origin: top center;
+  }
+
+  .thesa-combo-select__listbox {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+    max-height: 248px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Gliding sculpted highlight capsule bar */
+  .thesa-combo-select__highlight {
+    position: absolute;
+    top: 0;
+    left: 5px;
+    right: 5px;
+    height: 36px;
+    border-radius: var(--cs-option-radius);
+    background: var(--cs-capsule);
+    border: 1px solid color-mix(in srgb, var(--cs-fg) 18%, transparent);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      0 0 12px -4px var(--cs-glow);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition: height 160ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform, opacity;
+  }
+
+  .thesa-combo-select__option {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2, 8px);
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: var(--cs-option-radius);
+    font-size: var(--text-body-s, 0.8125rem);
+    color: var(--cs-fg);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .thesa-combo-select__option[data-selected="true"] {
+    font-weight: var(--thesa-heading-weight, 600);
+  }
+
+  .thesa-combo-select__option[data-disabled="true"] {
+    color: var(--cs-muted);
+    opacity: 0.44;
+    cursor: not-allowed;
+  }
+
+  .thesa-combo-select__option-copy {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2, 8px);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .thesa-combo-select__option-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .thesa-combo-select__option-meta {
+    flex-shrink: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-caption, 0.75rem);
+    color: var(--cs-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .thesa-combo-select__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--cs-fg);
+    filter: drop-shadow(0 0 5px var(--cs-glow));
+  }
+
+  .thesa-combo-select[data-disabled="true"] {
+    opacity: 0.48;
+  }
+
+  .thesa-combo-select[data-disabled="true"] .thesa-combo-select__trigger {
+    cursor: not-allowed;
+    background: var(--surface-ghost, hsl(220 14% 96% / 0.05));
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Crisp daylight pure white trigger, popover & silk highlight capsule */
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select {
+    --cs-surface: hsl(0 0% 100%);
+    --cs-border: hsl(220 16% 84%);
+    --cs-border-strong: hsl(220 16% 76%);
+    --cs-capsule: hsl(220 18% 94%);
+    --cs-ring: hsl(220 26% 48% / 0.14);
+    --cs-glow: transparent;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__trigger {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 84%);
+    box-shadow: var(--shadow-sm);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__trigger:hover:not(:disabled) {
+    border-color: hsl(220 16% 74%);
+    box-shadow: var(--shadow-md);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select[data-open="true"] .thesa-combo-select__trigger {
+    border-color: hsl(222 20% 16%);
+    box-shadow:
+      0 0 0 3px hsl(220 26% 48% / 0.14),
+      0 2px 6px -1px hsl(220 22% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__trigger-meta {
+    background: hsl(220 18% 95%);
+    color: hsl(220 10% 42%);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__panel {
+    background: hsl(0 0% 100%);
+    border-color: hsl(220 16% 84%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__highlight {
+    background: hsl(220 18% 94%);
+    border: 0;
+    box-shadow: inset 0 0 0 1px hsl(220 18% 18% / 0.06);
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select__check {
+    color: hsl(222 18% 12%);
+    filter: none;
+  }
+
+  :is(.light, :where(:root:not(.dark))) .thesa-combo-select[data-disabled="true"] .thesa-combo-select__trigger {
+    background: hsl(220 18% 95%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thesa-combo-select__trigger,
+    .thesa-combo-select__chevron,
+    .thesa-combo-select__highlight {
+      transition: none;
+    }
+
+    .thesa-combo-select__highlight,
+    .thesa-combo-select__chevron {
+      will-change: auto;
+    }
+  }
+
+  [data-reduced-motion="true"] .thesa-combo-select__trigger,
+  [data-reduced-motion="true"] .thesa-combo-select__chevron,
+  [data-reduced-motion="true"] .thesa-combo-select__highlight {
+    transition: none;
+  }
+
+  [data-reduced-motion="true"] .thesa-combo-select__highlight,
+  [data-reduced-motion="true"] .thesa-combo-select__chevron {
+    will-change: auto;
+  }
+}
